@@ -14787,7 +14787,7 @@ function applyI18n(root = document) {
   if (root === document) document.title = t("page.title");
 }
 
-return { LANGUAGES, getLang, locale, setLang, setUnits, onLangChange, t, num, tr, clueText, statWords, unitText, countryName, localNames, placeName, tOr, tapWords, applyI18n };
+return { LANGUAGES, getLang, locale, setLang, setUnits, onLangChange, t, num, tr, clueText, statWords, unitText, NAME_OVERRIDES, countryName, localNames, placeName, tOr, tapWords, applyI18n };
 })();
 
 // ---- camp-pixels.js
@@ -25023,29 +25023,50 @@ function scoreHighs(values, find, iso) {
 // ---------------------------------------------------------------------------
 const normalizeAnswer = text => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim().replace(/^the /, "");
-function editDistance(a, b) {
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+// How many typing mistakes apart two texts are: a letter added, dropped or changed, or two
+// letters swapped ("Ukranie"), each one mistake (optimal string alignment).
+function typoDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) {
-    let previous = row[0];
-    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const kept = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
-      previous = kept;
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     }
   }
-  return row[b.length];
+  return d[a.length][b.length];
 }
+// The mistakes a name of this length may have and still count (as in Daily, ui.js isCloseMatch):
+// none under 4 letters, one up to 8, two from 9.
+const typoLimit = length => (length < 4 ? 0 : length > 8 ? 2 : 1);
+const digitsOf = text => text.replace(/[^0-9]/g, "");
 // The answer a typed text means: { text, points } or null. Exact (or another spelling), then
-// a small typo (one letter per six), then a longer form written in full.
+// a small typo, then a longer form written in full. A typo counts only for the one answer it
+// is closest to (two answers as close: neither), is never another country's name, and never changes a number ("Vitamin B6" is
+// not "Vitamin B12"). Since 2 December 2026 a swap is one mistake and the limit is Daily's
+// (before: one mistake per six letters, a swap two; "Ukranie" was refused).
 function matchIceberg(question, typed) {
   const want = normalizeAnswer(typed);
   if (!want) return null;
   const entries = Object.entries(question.answers || {}).flatMap(([points, list]) => list.map(text => ({ text, points: Number(points), forms: [text, ...(question.aliases?.[text] || [])].map(normalizeAnswer) })));
-  return entries.find(entry => entry.forms.includes(want))
-    || entries.find(entry => entry.forms.some(form => form.length >= 5 && editDistance(form, want) <= Math.floor(form.length / 6)))
-    || entries.find(entry => entry.forms.some(form => form.length >= 6 && ` ${want} `.includes(` ${form} `)))
-    || null;
+  const exact = entries.find(entry => entry.forms.includes(want));
+  if (exact) return exact;
+  // Another real country is never a typo of an answer ("Iceland" isn't "Ireland", "North
+  // Korea" isn't "South Korea"): `question.others` lists every country name that isn't one.
+  if (question.others?.includes(want)) return null;
+  let best = null, bestDistance = Infinity, tie = false;
+  for (const entry of entries) {
+    const distance = Math.min(...entry.forms.map(form => {
+      if (digitsOf(form) !== digitsOf(want)) return Infinity;
+      const d = typoDistance(form, want);
+      return d <= typoLimit(form.length) ? d : Infinity;
+    }));
+    if (distance < bestDistance) { best = entry; bestDistance = distance; tie = false; }
+    else if (distance === bestDistance && distance < Infinity) tie = true;
+  }
+  if (best && !tie) return best;
+  return entries.find(entry => entry.forms.some(form => form.length >= 6 && ` ${want} `.includes(` ${form} `))) || null;
 }
 
 // ---------------------------------------------------------------------------
@@ -25270,7 +25291,7 @@ const rematchHost = state => rematchIn(state)[0] || null; // seat a while it's i
 const rematchReady = state => rematchIn(state).filter(seat => state.rematch?.ready?.[seat]);
 
 
-return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
+return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, typoDistance, typoLimit, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
 })();
 
 // ---- stats-data.js
@@ -39070,6 +39091,7 @@ return { ROUND_PICTURES };
 // ---- ui.js
 __modules["ui.js"] = (() => {
 const { sounds } = __modules["audio.js"];
+const { typoDistance } = __modules["duel-rules.js"];
 const { countryName, getLang, localNames, locale, onLangChange, placeName, t } = __modules["i18n.js"];
 
 const input = document.getElementById("countryInput");
@@ -39984,23 +40006,8 @@ function getMatchRank(query, label) {
   return distance <= maximumDistance ? 3 + distance : Infinity;
 }
 
-function editDistance(left, right) {
-  const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
-  for (let row = 1; row <= left.length; row += 1) {
-    let diagonal = previous[0];
-    previous[0] = row;
-    for (let column = 1; column <= right.length; column += 1) {
-      const above = previous[column];
-      previous[column] = Math.min(
-        previous[column] + 1,
-        previous[column - 1] + 1,
-        diagonal + (left[row - 1] === right[column - 1] ? 0 : 1)
-      );
-      diagonal = above;
-    }
-  }
-  return previous[right.length];
-}
+// A swap of two letters is one mistake, as in Versus (duel-rules.js; 2 December 2026).
+const editDistance = typoDistance;
 
 // Plain-text arrows (not emoji) so they sit nicely in the monospace chips.
 const DIRECTION_ARROWS = { N: "↑", NE: "↗", E: "→", SE: "↘", S: "↓", SW: "↙", W: "←", NW: "↖" };
@@ -51332,6 +51339,8 @@ function matchDeepCut(round, text) {
   const forms = answer => [answer.text, ...answer.aliases];
   const exact = answers.find(answer => forms(answer).some(form => normalizeCountryName(form) === typed));
   if (exact) return { answer: exact };
+  // Another real country is never a typo of an answer ("Iceland" isn't "Ireland").
+  if (COUNTRIES.some(country => [country.name, ...country.aliases, ...localNames(country)].some(name => normalizeCountryName(name) === typed))) return { closest: null };
   const close = answers.find(answer => forms(answer).some(form => isCloseMatch(text, form)));
   if (close) return { answer: close };
   // A longer form written in full ("Harry Potter and the Half-Blood Prince").
