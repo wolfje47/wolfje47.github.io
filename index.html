@@ -11393,6 +11393,12 @@ __modules["content-nl.js"] = (() => {
 // Built from numbered translation lists; edit by hand as needed.
 
 const NL_TEXT = {
+  // Daily Day 22 (Flying Colours), new Iceberg, 2 December 2026.
+  "Name a country that borders Brazil.": "Noem een land dat aan Brazilië grenst.",
+  "Brazil's neighbours": "De buren van Brazilië",
+  "Brazil borders every country in South America except Chile and Ecuador. It also borders France: French Guiana, across the Oyapock River, is part of France.": "Brazilië grenst aan elk land in Zuid-Amerika behalve Chili en Ecuador. Het grenst ook aan Frankrijk: Frans-Guyana, aan de overkant van de rivier de Oyapock, hoort bij Frankrijk.",
+  "Not touching": "Raakt niet",
+  "Chile, Ecuador": "Chili, Ecuador",
   // Pre-season, redone 2026-11-22 (extremes-proposals.js, casual-proposals.js).
   "Origin Story": "Hoe het begon",
   "Year the brand was founded": "Jaar waarin het merk begon",
@@ -20846,20 +20852,24 @@ const DAYS = {
       ]
     },
     deepcut: {
-      question: "Name the colour of one of the five Olympic rings.",
+      // 2 December 2026 (team): was "Name the colour of one of the five Olympic rings.",
+      // which has nothing to do with geography. Neighbours from border-data.js (the globe's
+      // own map); France borders Brazil through French Guiana.
+      countries: ["BR"],
+      question: "Name a country that borders Brazil.",
       answers: {
-        1000: ["Black"],
-        800: ["Green"],
-        600: ["Yellow"],
-        400: ["Blue"],
-        200: ["Red"]
+        200: ["Argentina", "Colombia"],
+        400: ["Peru", "Venezuela", "Bolivia"],
+        600: ["Paraguay", "Uruguay"],
+        800: ["Guyana", "Suriname"],
+        1000: ["France"]
       },
-      aliases: {},
+      aliases: { France: ["French Guiana"] },
       info: {
-        title: "The Olympic rings",
-        text: "Pierre de Coubertin drew the five rings in 1913. Together with the white background, he said, their colours could make the flag of every nation taking part at the time.",
-        facts: [["Rings", "5"], ["Drawn in", "1913"], ["Designer", "Pierre de Coubertin"]],
-        picture: "Olympic symbols"
+        title: "Brazil's neighbours",
+        text: "Brazil borders every country in South America except Chile and Ecuador. It also borders France: French Guiana, across the Oyapock River, is part of France.",
+        facts: [["Neighbours", "10"], ["Longest border", "Bolivia"], ["Not touching", "Chile, Ecuador"]],
+        picture: "Oyapock River Bridge"
       }
     },
     paint: {
@@ -23371,6 +23381,7 @@ const DAILY_DAYS = {
     name: "Flying Colours",
     theme: "Flags.",
     from: "2026-11-30",
+    replaced: ["iceberg"],
     journey: "balloon",
     highs: ["ownboss", "highest", "Where are the most workers their own boss?"],
     pin: {
@@ -23386,14 +23397,24 @@ const DAILY_DAYS = {
     },
     mystery: "PL",
     iceberg: {
-      question: "Name the colour of one of the five Olympic rings.",
-      answers: { "200": ["Red"], "400": ["Blue"], "600": ["Yellow"], "800": ["Green"], "1000": ["Black"] },
-      aliases: {  },
+      // 2 December 2026 (team): was "Name the colour of one of the five Olympic rings.",
+      // which has nothing to do with geography. Neighbours from border-data.js (the globe's
+      // own map); France borders Brazil through French Guiana.
+      countries: ["BR"],
+      question: "Name a country that borders Brazil.",
+      answers: {
+        "200": ["Argentina", "Colombia"],
+        "400": ["Peru", "Venezuela", "Bolivia"],
+        "600": ["Paraguay", "Uruguay"],
+        "800": ["Guyana", "Suriname"],
+        "1000": ["France"]
+      },
+      aliases: { France: ["French Guiana"] },
       info: {
-        title: "The Olympic rings",
-        text: "Pierre de Coubertin drew the five rings in 1913. Together with the white background, he said, their colours could make the flag of every nation taking part at the time.",
-        facts: [["Rings", "5"], ["Drawn in", "1913"], ["Designer", "Pierre de Coubertin"]],
-        picture: "Olympic symbols"
+        title: "Brazil's neighbours",
+        text: "Brazil borders every country in South America except Chile and Ecuador. It also borders France: French Guiana, across the Oyapock River, is part of France.",
+        facts: [["Neighbours", "10"], ["Longest border", "Bolivia"], ["Not touching", "Chile, Ecuador"]],
+        picture: "Oyapock River Bridge"
       }
     }
   },
@@ -38739,7 +38760,7 @@ const ROUND_PICTURES = {
   "2026-11-30": {
     mystery: {"src":"pictures/2026-11-30-mystery.webp","width":640,"height":372,"credit":"Emptywords","license":"CC BY-SA 4.0","link":"https://commons.wikimedia.org/wiki/File:Aleja_Niepdleglosci_Warsaw_2022_aerial_(cropped).jpg","article":"Warsaw","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Aleja_Niepdleglosci_Warsaw_2022_aerial_%28cropped%29.jpg/960px-Aleja_Niepdleglosci_Warsaw_2022_aerial_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
     pinpoint: {"src":"pictures/2026-11-30-pinpoint.webp","width":640,"height":396,"credit":"Gerd Eichmann","license":"CC BY-SA 4.0","link":"https://commons.wikimedia.org/wiki/File:Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg","article":"Kathmandu","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg/960px-Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
-    deepcut: {"src":"pictures/2026-11-30-deepcut.webp","width":640,"height":296,"credit":"Original author: Pierre de Coubertin (1863-1937)","license":"Public domain","link":"https://commons.wikimedia.org/wiki/File:Olympic_rings_without_rims.svg","article":"Olympic symbols","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Olympic_rings_without_rims.svg/960px-Olympic_rings_without_rims.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
+    deepcut: {"src":"pictures/2026-11-30-deepcut.webp","width":640,"height":360,"credit":"Rômulo Ferreira","license":"CC BY 2.0","link":"https://commons.wikimedia.org/wiki/File:Oiapoque_(30690937688).jpg","article":"Oyapock River Bridge","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Oiapoque_%2830690937688%29.jpg/960px-Oiapoque_%2830690937688%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
     paint: {"src":"pictures/2026-11-30-paint.webp","width":640,"height":427,"credit":"NASA Landsat image","license":"Public domain","link":"https://commons.wikimedia.org/wiki/File:Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders,_annotated_with_major_rivers.jpg","article":"Himalayas","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg/960px-Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
     rank: {"src":"pictures/2026-11-30-rank.webp","width":640,"height":320,"credit":"MapGrid (old version SKopp, Zscout370 and Ranking Update)","license":"Public domain","link":"https://commons.wikimedia.org/wiki/File:Flag_of_Malaysia.svg","article":"Flag of Malaysia","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Flag_of_Malaysia.svg/960px-Flag_of_Malaysia.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"}
   },
@@ -38949,7 +38970,7 @@ const ROUND_PICTURES = {
     pin: {"src":"pictures/daily-2026-11-22-pin.webp","width":640,"height":342,"credit":"Rafael Rabello de Barros","license":"CC BY-SA 3.0","link":"https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg","article":"Rio de Janeiro","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/960px-Cidade_Maravilhosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
     paint: {"src":"pictures/2026-11-30-paint.webp","width":640,"height":427,"credit":"NASA Landsat image","license":"Public domain","link":"https://commons.wikimedia.org/wiki/File:Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders,_annotated_with_major_rivers.jpg","article":"Himalayas","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg/960px-Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
     mystery: {"src":"pictures/2026-11-30-mystery.webp","width":640,"height":372,"credit":"Emptywords","license":"CC BY-SA 4.0","link":"https://commons.wikimedia.org/wiki/File:Aleja_Niepdleglosci_Warsaw_2022_aerial_(cropped).jpg","article":"Warsaw","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Aleja_Niepdleglosci_Warsaw_2022_aerial_%28cropped%29.jpg/960px-Aleja_Niepdleglosci_Warsaw_2022_aerial_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
-    iceberg: {"src":"pictures/2026-11-30-deepcut.webp","width":640,"height":296,"credit":"Original author: Pierre de Coubertin (1863-1937)","license":"Public domain","link":"https://commons.wikimedia.org/wiki/File:Olympic_rings_without_rims.svg","article":"Olympic symbols","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Olympic_rings_without_rims.svg/960px-Olympic_rings_without_rims.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"}
+    iceberg: {"src":"pictures/2026-11-30-deepcut.webp","width":640,"height":360,"credit":"Rômulo Ferreira","license":"CC BY 2.0","link":"https://commons.wikimedia.org/wiki/File:Oiapoque_(30690937688).jpg","article":"Oyapock River Bridge","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Oiapoque_%2830690937688%29.jpg/960px-Oiapoque_%2830690937688%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"}
   },
   "daily:2026-11-23": {
     pin: {"src":"pictures/daily-2026-11-23-pin.webp","width":640,"height":400,"credit":"Ajay Suresh from New York, NY, USA","license":"CC BY 2.0","link":"https://commons.wikimedia.org/wiki/File:Boston_-Massachusetts_State_House_(48718911666).jpg","article":"Boston","remote":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Boston_-Massachusetts_State_House_%2848718911666%29.jpg/960px-Boston_-Massachusetts_State_House_%2848718911666%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"},
