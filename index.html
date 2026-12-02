@@ -6301,6 +6301,21 @@ h1, h2, h3 { font-weight: normal; }
 #scoreBurst .burst-chip.is-done { color: var(--ink); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
 #scoreBurst .burst-chip .stamp-icon { width: auto; height: 18px; }
 
+/* Camp colours on top of the drawer (2 December 2026, the team: colours should be easier to
+   see and to use): bigger swatches in one row each, named after what you have on, and a note
+   when an item comes in its own colours. */
+.camp-colours { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.camp-colours[hidden] { display: none !important; }
+.camp-colours .camp-row > span { color: var(--muted); }
+.camp-colours .camp-swatch { width: 34px; height: 34px; }
+.camp-own-colours { margin: 0; color: var(--muted); font: 14px var(--font-body, "Space Grotesk", sans-serif); }
+@media (max-width: 760px) {
+  .camp-colours { padding: 8px 10px; gap: 8px; }
+  .camp-colours .camp-swatches { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+  .camp-colours .camp-swatch { flex: 0 0 auto; width: 32px; height: 32px; }
+  .camp-own-colours { font-size: 12px; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -7643,6 +7658,9 @@ const EN = {
   "camp.rule.world": ({ n, pct }) => n === "1" ? `finish a day in the world's top ${pct}%` : `finish ${n} days in the world's top ${pct}%`,
   "camp.rule.online1v1": ({ n }) => n === "1" ? "win an online 1v1 match" : `win ${n} online 1v1 matches`,
   "camp.rule.onlineParty": ({ n }) => n === "1" ? "win an online Party" : `win ${n} online Parties`,
+  "camp.row.colourOf": "{item} · colour",
+  "camp.ownColours": "{item} comes in its own colours.",
+  "camp.ownColoursFinish": "Your finish colours the tent: pick {normal} to choose fabric and trim.",
   "camp.hint": "Tap anything in your camp to change it",
   "camp.locked": "🔒 LOCKED",
   "camp.toUnlock": "To unlock: {how}.",
@@ -7657,7 +7675,7 @@ const EN = {
   "camp.row.hatColor": "Hat colour",
   "camp.row.outfitColor": "Colour",
   "camp.row.legs": "Trousers",
-  "camp.row.gearColor": "Scarf colour",
+  "camp.row.gearColor": "Colour",
   "camp.row.color": "Fabric",
   "camp.row.accent": "Trim",
   "camp.row.pattern": "Pattern",
@@ -7702,6 +7720,9 @@ const EN = {
   "camp.item.hat.beanie": "Beanie",
   "camp.item.hat.bobble": "Bobble hat",
   "camp.item.hat.cap": "Cap",
+  "camp.item.hat.bandana": "Bandana",
+  "camp.item.hat.headband": "Headband",
+  "camp.item.hat.bucket": "Bucket hat",
   "camp.item.hat.pith": "Pith helmet",
   "camp.item.hat.aviator": "Aviator cap",
   "camp.item.hat.furhood": "Fur hood",
@@ -7712,17 +7733,25 @@ const EN = {
   "camp.item.outfit.parka": "Parka",
   "camp.item.outfit.puffer": "Puffer",
   "camp.item.outfit.vest": "Fleece vest",
+  "camp.item.outfit.sweater": "Wool sweater",
+  "camp.item.outfit.raincoat": "Raincoat",
+  "camp.item.outfit.hoodie": "Hoodie",
   "camp.item.outfit.flight": "Flight jacket",
   "camp.item.outfit.uniform": "Expedition uniform",
   "camp.item.outfit.wetsuit": "Diving suit",
   "camp.item.gear.none": "Nothing",
   "camp.item.gear.scarf": "Scarf",
+  "camp.item.gear.map": "Map",
+  "camp.item.gear.bottle": "Water bottle",
+  "camp.item.gear.compass": "Compass",
   "camp.item.gear.binoculars": "Binoculars",
   "camp.item.gear.camera": "Camera",
   "camp.item.gear.lantern": "Lantern",
   "camp.item.gear.iceaxe": "Ice axe",
   "camp.item.gear.medal": "Gold medal",
   "camp.item.pet.none": "Nobody",
+  "camp.item.pet.cat": "Cat",
+  "camp.item.pet.duck": "Duck",
   "camp.item.pet.penguin": "Penguin",
   "camp.item.pet.husky": "Husky",
   "camp.item.pet.llama": "Llama",
@@ -7740,12 +7769,17 @@ const EN = {
   "camp.item.finish.golden": "Solid gold",
   "camp.item.prop.none": "Nothing",
   "camp.item.prop.radio": "Radio",
+  "camp.item.prop.guitar": "Guitar",
+  "camp.item.prop.cooler": "Cool box",
+  "camp.item.prop.chair": "Camping chair",
   "camp.item.prop.lantern": "Lantern post",
   "camp.item.prop.globe": "Globe",
   "camp.item.prop.sled": "Sled",
   "camp.item.prop.telescope": "Telescope",
   "camp.item.biome.alpine": "Alpine night",
   "camp.item.biome.beach": "Sunset beach",
+  "camp.item.biome.lake": "Lakeside",
+  "camp.item.biome.forest": "Pine forest",
   "camp.item.biome.desert": "Dunes",
   "camp.item.biome.jungle": "Rainforest",
   "camp.item.biome.everest": "Base Camp",
@@ -7753,6 +7787,8 @@ const EN = {
   "camp.item.biome.moon": "The Moon",
   "camp.item.effect.none": "Nothing",
   "camp.item.effect.snow": "Snow",
+  "camp.item.effect.leaves": "Falling leaves",
+  "camp.item.effect.rain": "Rain",
   "camp.item.effect.fireflies": "Fireflies",
   "camp.item.effect.bubbles": "Bubbles",
   "camp.item.effect.shooting": "Shooting stars",
@@ -7848,7 +7884,7 @@ const EN = {
   "round.deepcut": "Iceberg",
   "round.deepcut.task": "Name one answer. The more niche the better.",
   "round.paint": "Paint the Map",
-  "round.paint.task": "Paint every country that fits. Five misses and you're out.",
+  "round.paint.task": "Paint every country that fits. Each one scores; three misses and you're out.",
   "round.rank": "Rank 'Em",
   "round.rank.task": "Put the five countries in order.",
   "round.extreme.task": "One click. The closer you get, the more points.",
@@ -9271,7 +9307,7 @@ const EN = {
   "playtest.howTitle": "HOW A DAY WORKS",
   "playtest.rule.extreme": "One question about a statistic. Click the country with the highest (or lowest) value. The closer it ranks to #1, the more points.",
   "playtest.rule.pin": "Drop a pin where the place is. The closer you get, the more points.",
-  "playtest.rule.paint": "Click every country that fits the question. A wrong one costs 200; five wrong and the round ends.",
+  "playtest.rule.paint": "Click every country that fits the question. Every right one scores its share of 1,000; three wrong and the round ends.",
   "playtest.rule.mystery": "Guess the country from its clues. Every wrong guess opens a new clue and costs 200.",
   "playtest.rule.iceberg": "Name one answer to the question. The more niche your answer, the more points. Answers that aren't on the list cost nothing.",
   "playtest.rulesFoot": "Every round is worth up to 1,000 points. There's no clock: take your time.",
@@ -9579,6 +9615,9 @@ const NL = {
   "camp.rule.world": ({ n, pct }) => n === "1" ? `eindig een dag in de top ${pct}% van de wereld` : `eindig ${n} dagen in de top ${pct}% van de wereld`,
   "camp.rule.online1v1": ({ n }) => n === "1" ? "win een online 1v1-match" : `win ${n} online 1v1-matches`,
   "camp.rule.onlineParty": ({ n }) => n === "1" ? "win een online Party" : `win ${n} online Party's`,
+  "camp.row.colourOf": "{item} · kleur",
+  "camp.ownColours": "{item} heeft zijn eigen kleuren.",
+  "camp.ownColoursFinish": "Je afwerking kleurt de tent: kies {normal} om stof en rand te kiezen.",
   "camp.hint": "Tik iets in je kamp aan om het te veranderen",
   "camp.locked": "🔒 OP SLOT",
   "camp.toUnlock": "Vrijspelen: {how}.",
@@ -9593,7 +9632,7 @@ const NL = {
   "camp.row.hatColor": "Kleur van je muts",
   "camp.row.outfitColor": "Kleur",
   "camp.row.legs": "Broek",
-  "camp.row.gearColor": "Kleur van je sjaal",
+  "camp.row.gearColor": "Kleur",
   "camp.row.color": "Stof",
   "camp.row.accent": "Rand",
   "camp.row.pattern": "Patroon",
@@ -9638,6 +9677,9 @@ const NL = {
   "camp.item.hat.beanie": "Muts",
   "camp.item.hat.bobble": "Pompommuts",
   "camp.item.hat.cap": "Pet",
+  "camp.item.hat.bandana": "Bandana",
+  "camp.item.hat.headband": "Hoofdband",
+  "camp.item.hat.bucket": "Vissershoedje",
   "camp.item.hat.pith": "Tropenhelm",
   "camp.item.hat.aviator": "Pilotenmuts",
   "camp.item.hat.furhood": "Bontkap",
@@ -9648,17 +9690,25 @@ const NL = {
   "camp.item.outfit.parka": "Parka",
   "camp.item.outfit.puffer": "Donsjas",
   "camp.item.outfit.vest": "Fleecebodywarmer",
+  "camp.item.outfit.sweater": "Wollen trui",
+  "camp.item.outfit.raincoat": "Regenjas",
+  "camp.item.outfit.hoodie": "Hoodie",
   "camp.item.outfit.flight": "Vliegeniersjas",
   "camp.item.outfit.uniform": "Expeditie-uniform",
   "camp.item.outfit.wetsuit": "Duikpak",
   "camp.item.gear.none": "Niets",
   "camp.item.gear.scarf": "Sjaal",
+  "camp.item.gear.map": "Kaart",
+  "camp.item.gear.bottle": "Drinkfles",
+  "camp.item.gear.compass": "Kompas",
   "camp.item.gear.binoculars": "Verrekijker",
   "camp.item.gear.camera": "Camera",
   "camp.item.gear.lantern": "Lantaarn",
   "camp.item.gear.iceaxe": "IJsbijl",
   "camp.item.gear.medal": "Gouden medaille",
   "camp.item.pet.none": "Niemand",
+  "camp.item.pet.cat": "Kat",
+  "camp.item.pet.duck": "Eend",
   "camp.item.pet.penguin": "Pinguïn",
   "camp.item.pet.husky": "Husky",
   "camp.item.pet.llama": "Lama",
@@ -9676,12 +9726,17 @@ const NL = {
   "camp.item.finish.golden": "Massief goud",
   "camp.item.prop.none": "Niets",
   "camp.item.prop.radio": "Radio",
+  "camp.item.prop.guitar": "Gitaar",
+  "camp.item.prop.cooler": "Koelbox",
+  "camp.item.prop.chair": "Kampeerstoel",
   "camp.item.prop.lantern": "Lantaarnpaal",
   "camp.item.prop.globe": "Globe",
   "camp.item.prop.sled": "Slee",
   "camp.item.prop.telescope": "Telescoop",
   "camp.item.biome.alpine": "Bergnacht",
   "camp.item.biome.beach": "Strand bij zonsondergang",
+  "camp.item.biome.lake": "Aan het meer",
+  "camp.item.biome.forest": "Dennenbos",
   "camp.item.biome.desert": "Duinen",
   "camp.item.biome.jungle": "Regenwoud",
   "camp.item.biome.everest": "Base Camp",
@@ -9689,6 +9744,8 @@ const NL = {
   "camp.item.biome.moon": "De maan",
   "camp.item.effect.none": "Niets",
   "camp.item.effect.snow": "Sneeuw",
+  "camp.item.effect.leaves": "Vallende bladeren",
+  "camp.item.effect.rain": "Regen",
   "camp.item.effect.fireflies": "Vuurvliegjes",
   "camp.item.effect.bubbles": "Luchtbellen",
   "camp.item.effect.shooting": "Vallende sterren",
@@ -9784,7 +9841,7 @@ const NL = {
   "round.deepcut": "IJsberg",
   "round.deepcut.task": "Noem één antwoord. Hoe onbekender, hoe beter.",
   "round.paint": "Kleur de kaart",
-  "round.paint.task": "Kleur elk land dat past. Vijf missers en je ligt eruit.",
+  "round.paint.task": "Kleur elk land dat past. Elk land telt; drie missers en je ligt eruit.",
   "round.rank": "Op volgorde",
   "round.rank.task": "Zet de vijf landen in de juiste volgorde.",
   "round.extreme.task": "Eén klik. Hoe dichterbij, hoe meer punten.",
@@ -11259,7 +11316,7 @@ const NL = {
   "playtest.howTitle": "ZO WERKT EEN DAG",
   "playtest.rule.extreme": "Eén vraag over een statistiek. Klik het land met de hoogste (of laagste) waarde. Hoe dichter het bij #1 staat, hoe meer punten.",
   "playtest.rule.pin": "Zet een speld waar de plek ligt. Hoe dichterbij, hoe meer punten.",
-  "playtest.rule.paint": "Klik elk land aan dat bij de vraag past. Een fout kost 200; vijf fouten en de ronde is voorbij.",
+  "playtest.rule.paint": "Klik elk land aan dat bij de vraag past. Elk goed land is zijn deel van 1.000 waard; drie fouten en de ronde is voorbij.",
   "playtest.rule.mystery": "Raad het land aan de hand van aanwijzingen. Elke foute gok opent een nieuwe aanwijzing en kost 200.",
   "playtest.rule.iceberg": "Noem één antwoord op de vraag. Hoe onbekender je antwoord, hoe meer punten. Antwoorden die niet op de lijst staan kosten niets.",
   "playtest.rulesFoot": "Elke ronde is tot 1.000 punten waard. Er is geen klok: neem je tijd.",
@@ -14884,6 +14941,8 @@ const BIOMES = {
   desert: { night: false, sky: ["#2a1846", "#6a2c5a", "#c4505a", "#ff9a5a", "#ffc07a"], ground: "#f0c07a", groundS: "#d9a25a" },
   jungle: { night: false, sky: ["#5cc4f4", "#7fd4ff", "#a8e4ff", "#d4f4ff"], ground: "#4aa64a", groundS: "#3a8a3a" },
   aurora: { night: true, sky: ["#03050f", "#060a1e", "#0a1030", "#101a44"], ground: "#cfdcf2", groundS: "#9fb3d6" },
+  forest: { night: false, sky: ["#2a5a7a", "#4a86a8", "#86b8c8", "#cfe6e0"], ground: "#4f8a42", groundS: "#3f7234" },
+  lake: { night: false, sky: ["#283a7a", "#4a62a8", "#8a9ad0", "#e8c8b8"], ground: "#5e9a4a", groundS: "#4a823a" },
   everest: { night: false, sky: ["#1c2350", "#3a3a7a", "#8a5a9a", "#e88a7a", "#ffc890"], ground: "#e8ecf6", groundS: "#c3cde3" },
   moon: { night: true, sky: ["#000000", "#03040a", "#05070f", "#080a16"], ground: "#9a9fa8", groundS: "#767b86" }
 };
@@ -14930,6 +14989,16 @@ function drawBiome(ctx, id, t = 0) {
     ridge(ctx, 7, GROUND - 18, 8, "#2f8a5a", 0.8);
     for (let i = 0; i < 16; i++) { const x = Math.floor(r() * W), y = GROUND - 12 - Math.floor(r() * 10); blob(ctx, x, y, 5 + (i % 3), i % 2 ? "#1f6a44" : "#2a7a4a"); }
     palm(ctx, 4, 26); palm(ctx, 120, 28);
+  } else if (id === "forest") {
+    // A pine forest on rolling hills (2 December 2026).
+    ridge(ctx, 17, GROUND - 14, 8, "#3a6a5a", 0.7);
+    for (let i = 0; i < 22; i++) { const x = Math.floor(r() * W), h = 10 + Math.floor(r() * 12), base = GROUND - Math.floor(r() * 4); pine(ctx, x, base, h, i % 2 ? "#1f4a32" : "#2a5a3a"); }
+  } else if (id === "lake") {
+    // A lake below the hills, with the sky in it (2 December 2026).
+    ridge(ctx, 23, GROUND - 22, 9, "#4a5a8a", 0.8);
+    for (let i = 0; i < 10; i++) { const x = Math.floor(r() * W); pine(ctx, x, GROUND - 13, 6 + Math.floor(r() * 4), "#2a4a3a"); }
+    ctx.fillStyle = "#3a62a8"; ctx.fillRect(0, GROUND - 12, W, 12);
+    for (let i = 0; i < 22; i++) { const x = Math.floor(r() * W), y = GROUND - 11 + Math.floor(r() * 10); ctx.fillStyle = Math.sin(t / 400 + i) > 0.2 ? "#8ab0e0" : "#5a82c8"; ctx.fillRect(x, y, 2 + (i % 3), 1); }
   } else if (id === "aurora") {
     ridge(ctx, 13, GROUND - 8, 6, "#9fb6d8", 0.6);
   } else if (id === "moon") {
@@ -14960,6 +15029,11 @@ function mountains(ctx, seed, base, col, snow, behind) {
 }
 function dunes(ctx, seed, base, col, freq) { ctx.fillStyle = col; for (let x = 0; x < W; x++) { const y = Math.round(base + Math.sin(x * freq + seed) * 3 + Math.sin(x * freq * 2.3 + seed) * 1.5); ctx.fillRect(x, y, 1, GROUND - y + 1); } }
 function blob(ctx, cx, cy, r, col) { ctx.fillStyle = col; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) ctx.fillRect(cx + x, cy + y, 1, GROUND - cy - y > 0 ? 1 : 0); ctx.fillRect(cx - r, cy, r * 2, GROUND - cy); }
+function pine(ctx, x, base, h, col) {
+  ctx.fillStyle = col;
+  for (let k = 0; k < h; k++) { const w = Math.max(1, Math.round((k / h) * h * 0.5)); ctx.fillRect(x - Math.floor(w / 2), base - h + k, w, 1); }
+  ctx.fillStyle = "#4a3020"; ctx.fillRect(x, base, 1, 2);
+}
 function palm(ctx, x, top) {
   ctx.fillStyle = "#8a5a32"; for (let y = top; y < GROUND + 2; y++) ctx.fillRect(x + Math.round(Math.sin((y - top) / 9) * 2), y, 2, 1);
   ctx.fillStyle = "#2f8a4a"; [[-8, 2], [-5, -1], [0, -3], [5, -1], [8, 2]].forEach(([dx, dy]) => { for (let i = 0; i <= 8; i++) ctx.fillRect(x + Math.round(dx * i / 8), top + Math.round(dy * i / 8 + (i * i) / 22), 2, 1); });
@@ -14968,6 +15042,8 @@ function palm(ctx, x, top) {
 // ---------- Effects ----------
 function drawEffect(ctx, id, t, biome) {
   const r = rng(99);
+  if (id === "rain") for (let i = 0; i < 50; i++) { const x = (r() * W + W - (t * 0.05) % W) % W; const y = (r() * H + t * 0.08) % H; ctx.fillStyle = "rgba(191,225,255,0.6)"; ctx.fillRect(Math.round(x), Math.round(y), 1, 2); }
+  if (id === "leaves") for (let i = 0; i < 16; i++) { const x = (r() * W + Math.sin(t / 700 + i) * 6 + W) % W; const y = (r() * H + t * 0.01) % H; ctx.fillStyle = ["#ff9f43", "#e8343f", "#ffd45c", "#c4502a"][i % 4]; ctx.fillRect(Math.round(x), Math.round(y), 2, 1); }
   if (id === "snow") for (let i = 0; i < 46; i++) { const sp = 0.006 + r() * 0.01; const x = (r() * W + Math.sin(t / 900 + i) * 3 + W) % W; const y = (r() * H + t * sp) % H; ctx.fillStyle = i % 4 ? "#ffffff" : "#cfdcf2"; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   if (id === "fireflies") for (let i = 0; i < 16; i++) { const x = 6 + r() * (W - 12) + Math.sin(t / 1200 + i * 2) * 6; const y = 30 + r() * 30 + Math.cos(t / 1500 + i) * 4; if (Math.sin(t / 380 + i * 1.7) > 0.1) { ctx.fillStyle = "rgba(200,255,120,0.35)"; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); ctx.fillStyle = "#e6ff8a"; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } }
   if (id === "shooting") { const p = (t % 3600) / 900; if (p < 1) { const x0 = 20 + ((Math.floor(t / 3600) * 37) % 60), y0 = 4; for (let i = 0; i < 9; i++) { ctx.fillStyle = i === 0 ? "#ffffff" : `rgba(255,240,200,${0.8 - i * 0.09})`; ctx.fillRect(Math.round(x0 + p * 40 - i), Math.round(y0 + p * 16 - i * 0.4), 1, 1); } } }
@@ -15139,11 +15215,14 @@ const TENT_STYLE_IDS = ["aframe", "dome", "bell", "yurt", "igloo", "balloon"];
 const AVATAR_IDS = ["custom"];
 const FLAG_CELLS = 40; // 8 × 5
 const FLAG_COLOR_COUNT = 12;
+// One palette for everything you colour yourself (2 December 2026, the team: the colour rows
+// differed per item). It holds every colour the separate lists had, so no saved look changes.
+const CLOTH_COLORS = ["#ff5a5a", "#ff9f43", "#ffd45c", "#a8f060", "#36d6b0", "#2bb3a3", "#45e3ff", "#5b8cff", "#b48cff", "#ff6b9d", "#f4f1e8", "#8a5a32", "#2b313b", "#0b1020"];
 const LOOK_PARTS = {
   tent: {
     style: TENT_STYLE_IDS,
-    color: ["#ff9f43", "#ff5a5a", "#ff6b9d", "#b48cff", "#5b8cff", "#45e3ff", "#36d6b0", "#a8f060", "#ffd45c", "#f4f1e8", "#8a5a32", "#2b313b"],
-    accent: ["#ffd45c", "#f4f1e8", "#ff5a5a", "#45e3ff", "#36d6b0", "#b48cff", "#0b1020", "#ff9f43"],
+    color: CLOTH_COLORS,
+    accent: CLOTH_COLORS,
     pattern: ["plain", "stripe", "zigzag", "dots", "stars", "split", "patch"],
     finish: ["normal", "aurora", "golden"]
   },
@@ -15157,19 +15236,19 @@ const LOOK_PARTS = {
     hair: ["short", "long", "bun", "spiky", "curly", "braids", "ponytail", "afro", "mohawk", "bob", "buzz", "bald"],
     hairColor: ["#2a1a10", "#5c3a1f", "#8a5a32", "#d9a441", "#c4502a", "#e8ecf6", "#5b8cff", "#ff6b9d", "#36d6b0"],
     face: ["none", "freckles", "glasses", "shades", "moustache", "beard"],
-    hat: ["none", "beanie", "bobble", "cap", "pith", "aviator", "furhood", "miner", "santa", "diving", "crown"],
-    hatColor: ["#ff5a5a", "#ffd45c", "#36d6b0", "#5b8cff", "#ff6b9d", "#f4f1e8", "#b48cff", "#2b313b"],
-    outfit: ["parka", "puffer", "vest", "flight", "uniform", "wetsuit"],
-    outfitColor: ["#2bb3a3", "#ff6b9d", "#ff9f43", "#5b8cff", "#ffd45c", "#b48cff", "#ff5a5a", "#2b313b", "#f4f1e8"],
+    hat: ["none", "beanie", "bobble", "cap", "bucket", "headband", "bandana", "pith", "aviator", "furhood", "miner", "santa", "diving", "crown"],
+    hatColor: CLOTH_COLORS,
+    outfit: ["parka", "puffer", "vest", "hoodie", "raincoat", "sweater", "flight", "uniform", "wetsuit"],
+    outfitColor: CLOTH_COLORS,
     legs: ["#5c3a1f", "#2b313b", "#1f3f8a", "#7a8a3a", "#8a94a8"],
-    gear: ["none", "scarf", "binoculars", "camera", "lantern", "iceaxe", "medal"],
-    gearColor: ["#ff5a5a", "#ffd45c", "#36d6b0", "#5b8cff", "#ff6b9d", "#f4f1e8", "#b48cff"]
+    gear: ["none", "scarf", "compass", "bottle", "map", "binoculars", "camera", "lantern", "iceaxe", "medal"],
+    gearColor: CLOTH_COLORS
   },
   camp: {
-    pet: ["none", "penguin", "husky", "llama", "parrot", "fox", "yeti"],
-    prop: ["none", "radio", "lantern", "globe", "sled", "telescope"],
-    biome: ["alpine", "beach", "desert", "jungle", "everest", "aurora", "moon"],
-    effect: ["none", "snow", "fireflies", "bubbles", "shooting", "sparkle"]
+    pet: ["none", "duck", "cat", "penguin", "husky", "llama", "parrot", "fox", "yeti"],
+    prop: ["none", "radio", "chair", "cooler", "guitar", "lantern", "globe", "sled", "telescope"],
+    biome: ["alpine", "beach", "forest", "lake", "desert", "jungle", "everest", "aurora", "moon"],
+    effect: ["none", "snow", "rain", "leaves", "fireflies", "bubbles", "shooting", "sparkle"]
   }
 };
 // Titles (the locker, camp-items.js SETS): Rookie for everyone, one per set you complete.
@@ -15219,7 +15298,7 @@ function cleanLook(value = {}) {
   const look = {
     style: pick(tent.style, OLD_STYLES[v.style] || v.style, "dome"),
     avatar: "custom",
-    accent: pick(tent.accent, v.accent),
+    accent: pick(tent.accent, v.accent, "#ffd45c"),
     pattern: pick(tent.pattern, v.pattern),
     finish: pick(tent.finish, v.finish),
     explorer: cleanExplorer(v.avatar === "none" ? null : v.explorer, v.avatar),
@@ -15234,7 +15313,7 @@ function cleanLook(value = {}) {
 }
 const cleanColor = (value, fallback = LOOK_PARTS.tent.color[0]) => pick(LOOK_PARTS.tent.color, value, fallback);
 
-return { TENT_STYLE_IDS, AVATAR_IDS, FLAG_CELLS, FLAG_COLOR_COUNT, LOOK_PARTS, TITLE_IDS, DEFAULT_FLAG, DEFAULT_EXPLORER, cleanLook, cleanColor };
+return { TENT_STYLE_IDS, AVATAR_IDS, FLAG_CELLS, FLAG_COLOR_COUNT, CLOTH_COLORS, LOOK_PARTS, TITLE_IDS, DEFAULT_FLAG, DEFAULT_EXPLORER, cleanLook, cleanColor };
 })();
 
 // ---- camp-art.js
@@ -15276,7 +15355,7 @@ function drawExplorer(e, { pose, blink, frame }) {
   const hairM = M(e.hairColor, light(e.hairColor, 0.25), shade(e.hairColor, 0.32));
   const hatM = M(e.hatColor, light(e.hatColor, 0.35), shade(e.hatColor, 0.3));
   const cuffM = M(shade(e.hatColor, 0.12), e.hatColor, shade(e.hatColor, 0.4));
-  const coat = wet ? "#1d2a3a" : e.outfit === "flight" ? "#7a4a2a" : e.outfitColor;
+  const coat = wet ? "#1d2a3a" : e.outfitColor;
   const jacket = M(coat, light(coat, 0.28), shade(coat, 0.3));
   const sleeve = e.outfit === "vest" ? M("#d8dce6", "#f4f6fb", "#9aa6c4") : jacket;
   const legC = wet ? "#1d2a3a" : e.legs;
@@ -15302,12 +15381,12 @@ function drawExplorer(e, { pose, blink, frame }) {
 
   // Body and arms.
   s.rect(9, 21, 23, 35, jacket); s.put(9, 21, null); s.put(23, 21, null);
-  if (e.outfit === "parka" || e.outfit === "uniform") s.rect(9, 35, 23, 37, jacket);
+  if (["parka", "uniform", "raincoat"].includes(e.outfit)) s.rect(9, 35, 23, e.outfit === "raincoat" ? 39 : 37, jacket);
   if (armUpL) { s.stroke(7.5, 24, 4.5 - up, 14, 1.8, sleeve); s.ell(4.5 - up, 12, 2.2, 2.1, glove); }
   else { s.rect(6, 23, 9, 32, sleeve); s.put(6, 23, null); s.ell(7.6, 34, 2.3, 2.2, glove); }
   if (armUpR) { s.stroke(24.5, 24, 27.5 + up, 14, 1.8, sleeve); s.ell(27.5 + up, 12, 2.2, 2.1, glove); }
   else { s.rect(23, 23, 26, 32, sleeve); s.put(26, 23, null); s.ell(24.4, 34, 2.3, 2.2, glove); }
-  if (e.outfit !== "parka" && e.outfit !== "uniform") s.rect(9, 35, 23, 36, M("#3a2414", "#5c3a1f", "#1f130a"));
+  if (!["parka", "uniform", "raincoat"].includes(e.outfit)) s.rect(9, 35, 23, 36, M("#3a2414", "#5c3a1f", "#1f130a"));
 
   // Outfit details.
   const o = e.outfit, dk = c => shade(c, 0.22), dk2 = c => shade(c, 0.4);
@@ -15330,7 +15409,25 @@ function drawExplorer(e, { pose, blink, frame }) {
     [[11, 24], [12, 24], [11, 25], [20, 24], [21, 24], [21, 25]].forEach(([x, y]) => s.dot(x, y, "#f1e6cf"));
     for (let y = 24; y <= 34; y++) s.dot(14 + Math.round((y - 24) * 0.25), y, "#c9c3b5");
     if (!armUpL) s.rect(6, 31, 9, 32, M("#f1e6cf", "#ffffff", "#c9b88f")); if (!armUpR) s.rect(23, 31, 26, 32, M("#f1e6cf", "#ffffff", "#c9b88f"));
-    [[19, 29], [20, 29], [21, 29]].forEach(([x, y]) => s.dot(x, y, shade("#7a4a2a", 0.3)));
+    [[19, 29], [20, 29], [21, 29]].forEach(([x, y]) => s.dot(x, y, shade(coat, 0.3)));
+  } else if (o === "hoodie") {
+    // A hood lying behind the neck, a kangaroo pocket and drawstrings.
+    s.ell(16, 21.5, 8.4, 2.6, M(shade(coat, 0.12), coat, shade(coat, 0.4)));
+    for (let x = 12; x <= 20; x++) { s.dot(x, 29, dk(coat)); s.dot(x, 33, dk(coat)); }
+    for (let y = 29; y <= 33; y++) { s.dot(11, y, dk(coat)); s.dot(21, y, dk(coat)); }
+    [[14, 23], [14, 24], [14, 25], [18, 23], [18, 24], [18, 25]].forEach(([x, y]) => s.dot(x, y, "#f4f1e8"));
+  } else if (o === "raincoat") {
+    // A long coat with toggles down the front and a collar.
+    for (let y = 22; y <= 39; y++) s.dot(16, y, dk2(coat));
+    [24, 28, 32, 36].forEach(y => { s.dot(15, y, "#f4f1e8"); s.dot(17, y, "#f4f1e8"); });
+    s.rect(10, 21, 22, 22, M(light(coat, 0.15), light(coat, 0.35), shade(coat, 0.2)));
+    if (!armUpL) s.rect(6, 31, 9, 32, M(shade(coat, 0.15), coat, shade(coat, 0.4))); if (!armUpR) s.rect(23, 31, 26, 32, M(shade(coat, 0.15), coat, shade(coat, 0.4)));
+  } else if (o === "sweater") {
+    // Knitted rows, a ribbed collar and cuffs.
+    s.rect(11, 21, 21, 22, M(shade(coat, 0.15), coat, shade(coat, 0.35)));
+    for (let y = 25; y <= 33; y += 4) for (let x = 10; x <= 22; x++) if ((x + y) % 2 === 0) s.dot(x, y, light(coat, 0.35));
+    for (let x = 10; x <= 22; x += 2) s.dot(x, 29, dk(coat));
+    if (!armUpL) { s.dot(7, 31, dk(coat)); s.dot(8, 31, dk(coat)); } if (!armUpR) { s.dot(24, 31, dk2(coat)); s.dot(25, 31, dk2(coat)); }
   } else if (o === "uniform") {
     [[13, 24], [13, 27], [13, 30], [13, 33], [19, 24], [19, 27], [19, 30], [19, 33]].forEach(([x, y]) => s.dot(x, y, "#ffd45c"));
     for (let y = 22; y <= 36; y++) s.dot(16, y, dk(coat));
@@ -15345,7 +15442,7 @@ function drawExplorer(e, { pose, blink, frame }) {
     if (!armUpR) for (let y = 23; y <= 32; y++) s.dot(25, y, shade(st, 0.25));
     s.rect(10, 20, 22, 22, BRASS);
   }
-  if (o !== "parka" && o !== "uniform" && !wet) { [[15, 35], [16, 35], [17, 35], [15, 36], [17, 36]].forEach(([x, y]) => s.dot(x, y, "#ffd45c")); }
+  if (!["parka", "uniform", "raincoat"].includes(o) && !wet) { [[15, 35], [16, 35], [17, 35], [15, 36], [17, 36]].forEach(([x, y]) => s.dot(x, y, "#ffd45c")); }
   if (!wet) { [[12, 44], [13, 44], [12, 45], [20, 44], [19, 44], [20, 45]].forEach(([x, y]) => s.dot(x, y, "#e8d8b8")); }
   [[12, 40], [13, 40], [19, 40], [20, 40]].forEach(([x, y]) => s.dot(x, y, shade(legC, 0.25)));
 
@@ -15358,16 +15455,27 @@ function drawExplorer(e, { pose, blink, frame }) {
   }
   if (g === "binoculars") {
     s.line(12, 21, 12, 26, "#20263a"); s.line(20, 21, 20, 26, "#20263a");
-    s.rect(11, 26, 14, 30, DARK); s.rect(18, 26, 21, 30, DARK); s.rect(14, 27, 18, 28, DARK);
+    const body = M(e.gearColor, light(e.gearColor, 0.3), shade(e.gearColor, 0.35));
+    s.rect(11, 26, 14, 30, body); s.rect(18, 26, 21, 30, body); s.rect(14, 27, 18, 28, DARK);
     [[12, 30], [13, 30], [19, 30], [20, 30]].forEach(([x, y]) => s.dot(x, y, "#5b8cff")); s.dot(12, 27, "#6a7488"); s.dot(19, 27, "#6a7488");
   }
   if (g === "camera") {
     s.line(11, 21, 15, 26, "#20263a");
-    s.rect(14, 26, 22, 31, DARK); s.rect(15, 25, 17, 25, DARK); s.ell(19, 28.5, 2.2, 2.2, M("#5a6480", "#8a94a8", "#2b313b"));
+    s.rect(14, 26, 22, 31, M(e.gearColor, light(e.gearColor, 0.3), shade(e.gearColor, 0.35))); s.rect(15, 25, 17, 25, DARK); s.ell(19, 28.5, 2.2, 2.2, M("#5a6480", "#8a94a8", "#2b313b"));
     s.dot(19, 28, "#8fb3ff"); s.dot(18, 28, "#cfe8ff"); s.dot(21, 26, "#f4f1e8"); s.dot(15, 27, "#ff5a5a");
   }
+  // Common gear (2 December 2026): a compass on a cord, a water bottle on the hip, a map in hand.
+  if (g === "compass") {
+    s.line(12, 21, 15, 27, e.gearColor); s.line(20, 21, 17, 27, e.gearColor);
+    s.ell(16, 29.5, 2.6, 2.6, BRASS); s.dot(16, 29, "#f4f1e8"); s.dot(16, 30, "#f4f1e8"); s.dot(16, 28, "#ff5a5a");
+  }
+  if (g === "bottle") {
+    s.line(12, 21, 21, 31, shade(e.gearColor, 0.3));
+    s.rect(21, 31, 23, 36, M(e.gearColor, light(e.gearColor, 0.35), shade(e.gearColor, 0.35))); s.rect(21, 30, 23, 30, DARK); s.dot(21, 33, light(e.gearColor, 0.6));
+  }
   if (g === "medal") {
-    s.line(12, 21, 15, 27, "#ff5a5a"); s.line(13, 21, 16, 27, "#ff5a5a"); s.line(20, 21, 17, 27, "#5b8cff"); s.line(19, 21, 16, 27, "#5b8cff");
+    const ribbon = e.gearColor, ribbon2 = light(e.gearColor, 0.4);
+    s.line(12, 21, 15, 27, ribbon); s.line(13, 21, 16, 27, ribbon); s.line(20, 21, 17, 27, ribbon2); s.line(19, 21, 16, 27, ribbon2);
     s.ell(16, 29.5, 2.4, 2.4, GOLD); s.dot(16, 29, "#fff1a8");
   }
   // Held in the right hand.
@@ -15376,6 +15484,13 @@ function drawExplorer(e, { pose, blink, frame }) {
     const wood = M("#8a5a32", "#b07a4a", "#5c3a1f"), steel = M("#c9d3e6", "#ffffff", "#8a94a8");
     if (armUpR) { s.stroke(hx, hy - 9, hx, hy + 6, 0.6, wood); s.rect(Math.round(hx) - 3, Math.round(hy) - 10, Math.round(hx) + 3, Math.round(hy) - 9, steel); s.dot(Math.round(hx) + 4, Math.round(hy) - 8, "#c9d3e6"); }
     else { s.rect(27, 22, 27, 41, wood); s.rect(24, 21, 30, 22, steel); s.put(30, 23, steel); s.put(24, 20, steel); s.ell(24.4, 34, 2.3, 2.2, glove); }
+  }
+  if (g === "map") {
+    const paper = M("#efe4c8", "#fffaf0", "#c4b48e");
+    const mx = Math.round(hx) - 4, my = Math.round(hy) + (armUpR ? -8 : -3);
+    s.rect(mx, my, mx + 7, my + 6, paper);
+    for (let x = mx + 2; x <= mx + 6; x += 2) s.dot(x, my + 2, e.gearColor);
+    s.dot(mx + 5, my + 4, e.gearColor); s.dot(mx + 3, my + 4, "#36d6b0"); s.dot(mx + 4, my + 1, "#5b8cff"); s.dot(mx + 6, my + 5, "#ff5a5a");
   }
   if (g === "lantern") {
     const lx = Math.round(hx) - 2, ly = Math.round(hy) + (armUpR ? -9 : 2);
@@ -15400,7 +15515,7 @@ function drawExplorer(e, { pose, blink, frame }) {
   // Hair.
   const hair = e.hat === "diving" || e.hat === "furhood" ? "none" : e.hair;
   // Under a hat nothing sticks out above it: no spikes, no bun, no curly crown (24 November 2026).
-  const hatted = e.hat !== "none";
+  const hatted = e.hat !== "none" && e.hat !== "headband";
   const cap = () => { s.ell(16, 12, 8.6, 6.8, hairM, (x, y) => y <= 12); s.rect(8, 12, 9, 16, hairM); s.rect(23, 12, 24, 16, hairM); };
   if (hair === "short" || hair === "bun" || hair === "long" || hair === "braids") { cap(); [[11, 13], [12, 13], [14, 13], [19, 13], [20, 13], [21, 13]].forEach(([x, y]) => s.put(x, y, hairM)); }
   if (hair === "long") { s.rect(7, 13, 9, 27, hairM); s.rect(23, 13, 25, 27, hairM); s.put(7, 27, null); s.put(25, 27, null); }
@@ -15535,6 +15650,21 @@ function drawExplorer(e, { pose, blink, frame }) {
     s.dot(16, 4, shade(hc, 0.3)); s.dot(14, 7, light(hc, 0.45)); s.dot(15, 7, light(hc, 0.45)); s.dot(18, 8, "#ffd45c");
     for (let y = 5; y <= 11; y++) s.dot(16, y, shade(hc, 0.15));
   }
+  // Common hats (2 December 2026): a bucket hat, a headband and a bandana.
+  if (h === "bucket") {
+    s.ell(16, 10, 7.6, 6.2, hatM, (x, y) => y <= 10);
+    s.ell(16, 11.4, 11, 2.3, M(shade(hc, 0.15), hc, shade(hc, 0.45)), (x, y) => y >= 11);
+    s.rect(9, 9, 23, 9, M(shade(hc, 0.35))); s.dot(13, 5, light(hc, 0.4)); s.dot(14, 5, light(hc, 0.4));
+  }
+  if (h === "headband") {
+    s.rect(7, 9, 25, 10, hatM); s.dot(26, 10, hc); s.dot(27, 11, hc); s.dot(26, 12, shade(hc, 0.3));
+    for (let x = 9; x <= 23; x += 3) s.dot(x, 9, light(hc, 0.4));
+  }
+  if (h === "bandana") {
+    s.ell(16, 10.5, 8.6, 6.8, hatM, (x, y) => y <= 10);
+    s.stroke(24, 10, 27, 14, 0.9, hatM); s.stroke(24, 10, 26.5, 15.5, 0.8, hatM);
+    [[11, 5], [14, 7], [18, 5], [21, 8], [16, 9], [12, 9]].forEach(([x, y]) => s.dot(x, y, "#f4f1e8"));
+  }
   if (h === "santa") {
     const red = M("#e8343f", "#ff6a70", "#a8202a");
     s.ell(16, 10.5, 8.4, 6.8, red, (x, y) => y <= 10);
@@ -15547,19 +15677,18 @@ function drawExplorer(e, { pose, blink, frame }) {
     const kh = M("#d9c08a", "#f0dca6", "#a88a54");
     s.ell(16, 10, 8.4, 7, kh, (x, y) => y <= 9);
     s.ell(16, 10.8, 12, 2.4, M("#c4a96e", "#e0c890", "#8a7040"), (x, y) => y >= 10);
-    s.rect(8, 8, 24, 9, M("#7a5a32", "#9a7a4a", "#4a3418"));
+    s.rect(8, 8, 24, 9, hatM);
     s.dot(13, 4, "#f0dca6"); s.dot(14, 4, "#f0dca6"); s.dot(16, 2, "#a88a54");
   }
   if (h === "miner") {
-    const yel = M("#ffd45c", "#fff1a8", "#c99a2e");
-    s.ell(16, 10.5, 8.4, 7.4, yel, (x, y) => y <= 10);
-    s.rect(6, 10, 26, 12, M("#e0b040", "#ffd45c", "#9a7020")); s.put(6, 10, null); s.put(26, 10, null);
+    s.ell(16, 10.5, 8.4, 7.4, hatM, (x, y) => y <= 10);
+    s.rect(6, 10, 26, 12, cuffM); s.put(6, 10, null); s.put(26, 10, null);
     s.ell(16, 6.5, 2.8, 2.6, DARK);
     s.dot(15, 6, "#fff6c8"); s.dot(16, 6, "#ffffff"); s.dot(17, 6, "#fff6c8"); s.dot(15, 7, "#ffe48a"); s.dot(16, 7, "#fff6c8"); s.dot(17, 7, "#ffe48a");
-    for (let y = 4; y <= 9; y++) s.dot(21, y, "#c99a2e");
+    for (let y = 4; y <= 9; y++) s.dot(21, y, shade(hc, 0.25));
   }
   if (h === "aviator") {
-    const leather = M("#7a4a2a", "#a06a40", "#4a2a14");
+    const leather = hatM;
     s.ell(16, 11.4, 8.8, 7.8, leather, (x, y) => y <= 12);
     s.rect(7, 12, 9, 19, leather); s.rect(23, 12, 25, 19, leather);
     for (let y = 13; y <= 19; y++) { s.dot(9, y, "#f1e6cf"); s.dot(23, y, "#f1e6cf"); }
@@ -15567,7 +15696,7 @@ function drawExplorer(e, { pose, blink, frame }) {
     s.ell(12, 8.6, 2.8, 2.4, BRASS); s.ell(20, 8.6, 2.8, 2.4, BRASS);
     [[11, 8], [12, 8], [13, 8], [11, 9], [12, 9], [13, 9]].forEach(([x, y]) => s.dot(x, y, "#45e3ff")); [[19, 8], [20, 8], [21, 8], [19, 9], [20, 9], [21, 9]].forEach(([x, y]) => s.dot(x, y, "#45e3ff"));
     s.dot(11, 8, "#bff6ff"); s.dot(19, 8, "#bff6ff");
-    for (let x = 13; x <= 19; x++) s.dot(x, 5, shade("#7a4a2a", 0.15));
+    for (let x = 13; x <= 19; x++) s.dot(x, 5, shade(hc, 0.15));
   }
   if (h === "crown") {
     const band = (x, y) => true;
@@ -15656,6 +15785,26 @@ function drawPet(id, f) {
     s.dot(3, 5, ink); s.dot(0, 8, ink); s.dot(2, 1, "#ffb0c8");
     return s;
   }
+  // Common companions (2 December 2026): a duck and a cat.
+  if (id === "duck") {
+    const s = new HD(16, 14), y = M("#ffd45c", "#fff1a8", "#c99a2e"), or = M("#ff9f43", "#ffc48a", "#c4702a");
+    s.ell(9.5, 9, 5.6, 3.8, y); s.ell(5, 5, 3, 3, y); s.stroke(2, 5.5, 0.6, 6, 0.9, or);
+    s.ell(10.5, 8.5, 3, 1.8, M("#e0b040", "#ffd45c", "#9a7020"));
+    s.rect(7, 13, 8, 13, or); s.rect(11, 13, 12, 13, or);
+    s.dot(4, 4, "#1a1020"); s.dot(14, f ? 6 : 7, "#ffd45c");
+    return s;
+  }
+  if (id === "cat") {
+    const s = new HD(20, 18), c = M("#ff9f43", "#ffc48a", "#c4702a"), dk = "#c4702a";
+    s.ell(10, 12, 5, 5, c); s.ell(7, 6, 4, 3.6, c);
+    s.stroke(4.5, 4, 4, 1, 1, c); s.stroke(9.5, 4, 10.5, 1, 1, c);
+    s.rect(7, 15, 8, 17, c); s.rect(11, 15, 12, 17, c);
+    if (f) s.stroke(15, 15, 18, 9, 1, c); else s.stroke(15, 15, 19, 12, 1, c);
+    s.ell(7.5, 12.5, 2, 3.4, M("#f4f1e8", "#ffffff", "#c9c3b5"));
+    [[10, 10], [12, 11], [10, 13], [13, 13]].forEach(([x, y]) => s.dot(x, y, dk));
+    s.dot(5, 6, "#36d6b0"); s.dot(9, 6, "#36d6b0"); s.dot(7, 7, "#ff6b9d"); s.dot(4, 2, "#ffb0c8"); s.dot(10, 2, "#ffb0c8");
+    return s;
+  }
   if (id === "parrot") {
     const s = new HD(10, 16), r = M("#e8343f", "#ff6a70", "#a8202a");
     s.ell(5, 5, 3.4, 3.6, r); s.ell(5.5, 9.5, 3, 4, r);
@@ -15684,6 +15833,28 @@ function drawPet(id, f) {
 function propSprite(id, frame = 0) { if (!id || id === "none") return null; return cached("prop" + id + (frame % 6), () => fin(drawProp(id, frame))); }
 function drawProp(id, frame) {
   if (id === "telescope") return hdTelescope();
+  // Common props (2 December 2026): a camping chair, a cool box and a guitar.
+  if (id === "chair") {
+    const s = new HD(18, 20), fabric = M("#2bb3a3", "#5fe0cf", "#1c7a70"), metal = M("#8a94a8", "#b4bccc", "#5e6880");
+    s.stroke(3, 19, 14, 10, 0.6, metal); s.stroke(14, 19, 3, 10, 0.6, metal);
+    s.rect(2, 9, 15, 11, fabric); s.rect(3, 2, 14, 9, fabric); s.rect(1, 8, 2, 9, metal); s.rect(15, 8, 16, 9, metal);
+    for (let y = 3; y <= 8; y += 2) s.dot(8, y, "#1c7a70");
+    return s;
+  }
+  if (id === "cooler") {
+    const s = new HD(20, 14), box = M("#5b8cff", "#8fb3ff", "#2d5fc4"), lid = M("#f4f1e8", "#ffffff", "#c9c3b5");
+    s.rect(1, 5, 18, 13, box); s.rect(0, 3, 19, 5, lid); s.rect(7, 1, 12, 1, DARK); s.rect(7, 2, 7, 2, DARK); s.rect(12, 2, 12, 2, DARK);
+    s.dot(3, 9, "#cfe8ff"); s.dot(4, 9, "#cfe8ff");
+    return s;
+  }
+  if (id === "guitar") {
+    const s = new HD(14, 30), wood = M("#d8a060", "#f0c890", "#a06a30"), neck = M("#5c3a1f", "#8a5a32", "#3a2414");
+    s.ell(7, 22, 5.6, 6.4, wood); s.ell(7, 15, 4.2, 4.4, wood);
+    s.rect(6, 1, 7, 15, neck); s.rect(5, 0, 8, 2, neck);
+    s.ell(7, 18, 1.6, 1.6, M("#2a1a10")); s.rect(5, 25, 8, 25, M("#3a2414"));
+    for (let y = 3; y <= 24; y += 1) s.dot(7, y, "rgba(240,240,230,0.55)");
+    return s;
+  }
   if (id === "radio") {
     const s = new HD(22, 20), body = M("#c4502a", "#e8784a", "#8a3418"), wood = M("#8a5a32", "#b07a4a", "#5c3a1f");
     s.rect(1, 7, 20, 18, body); s.rect(2, 19, 19, 19, wood); s.stroke(5, 7, 7, 3.5, 0.6, DARK); s.stroke(16, 7, 14, 3.5, 0.6, DARK); s.rect(7, 3, 14, 3, DARK);
@@ -15905,6 +16076,8 @@ function drawScene(ctx, look, t, opts = {}) {
 }
 function drawEffectHD(ctx, id, t) {
   const r = rng(99);
+  if (id === "rain") for (let i = 0; i < 90; i++) { const x = (r() * (W + 40) - (t * 0.12) % 40 + W) % W; const y = (r() * H + t * (0.18 + r() * 0.06)) % H; ctx.fillStyle = i % 3 ? "rgba(191,225,255,0.55)" : "rgba(255,255,255,0.7)"; for (let k = 0; k < 4; k++) ctx.fillRect(Math.round(x - k * 0.5), Math.round(y - k), 1, 1); }
+  if (id === "leaves") for (let i = 0; i < 26; i++) { const sp = 0.012 + r() * 0.016; const x = (r() * W + Math.sin(t / 700 + i) * 10 + t * 0.006 + W) % W; const y = (r() * H + t * sp) % H; const c = ["#ff9f43", "#e8343f", "#ffd45c", "#c4502a"][i % 4]; ctx.fillStyle = c; const flip = Math.sin(t / 300 + i) > 0; ctx.fillRect(Math.round(x), Math.round(y), flip ? 2 : 1, flip ? 1 : 2); ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1); }
   if (id === "snow") for (let i = 0; i < 120; i++) { const sp = 0.015 + r() * 0.024; const big = i % 6 === 0; const x = (r() * W + Math.sin(t / 900 + i) * 4 + W) % W; const y = (r() * H + t * sp) % H; ctx.fillStyle = i % 4 ? "#ffffff" : "#cfdcf2"; ctx.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big ? 2 : 1); }
   if (id === "fireflies") for (let i = 0; i < 20; i++) { const x = 8 + r() * (W - 16) + Math.sin(t / 1200 + i * 2) * 9; const y = 70 + r() * 75 + Math.cos(t / 1500 + i) * 8; if (Math.sin(t / 380 + i * 1.7) > 0.1) { ctx.fillStyle = "rgba(200,255,120,0.3)"; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 1, 5, 3); ctx.fillRect(Math.round(x) - 1, Math.round(y) - 2, 3, 5); ctx.fillStyle = "#e6ff8a"; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } }
   if (id === "shooting") { const p = (t % 3600) / 900; if (p < 1) { const x0 = 45 + ((Math.floor(t / 3600) * 37) % 150), y0 = 9; for (let i = 0; i < 22; i++) { ctx.fillStyle = i === 0 ? "#ffffff" : `rgba(255,240,200,${0.85 - i * 0.05})`; ctx.fillRect(Math.round(x0 + p * 96 - i), Math.round(y0 + p * 39 - i * 0.4), 1, 1); } } }
@@ -23989,7 +24162,7 @@ const DAILY_PINS = {
  "2026-11-01": {
   "lat": 51.75194444,
   "lon": -1.25777778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Oxford",
   "url": "https://en.wikipedia.org/wiki/Oxford",
@@ -24014,7 +24187,7 @@ const DAILY_PINS = {
  "2026-11-02": {
   "lat": 40.8358,
   "lon": 14.2486,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Naples",
   "url": "https://en.wikipedia.org/wiki/Naples",
@@ -24039,7 +24212,7 @@ const DAILY_PINS = {
  "2026-11-03": {
   "lat": 41.3808,
   "lon": 2.1228,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Camp Nou",
   "url": "https://en.wikipedia.org/wiki/Camp_Nou",
@@ -24064,7 +24237,7 @@ const DAILY_PINS = {
  "2026-11-04": {
   "lat": 62.03,
   "lon": 129.73,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Yakutsk",
   "url": "https://en.wikipedia.org/wiki/Yakutsk",
@@ -24114,7 +24287,7 @@ const DAILY_PINS = {
  "2026-11-06": {
   "lat": 45.4375,
   "lon": 12.33583333,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Venice",
   "url": "https://en.wikipedia.org/wiki/Venice",
@@ -24139,7 +24312,7 @@ const DAILY_PINS = {
  "2026-11-07": {
   "lat": 39.91583333,
   "lon": 116.39083333,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Forbidden City",
   "url": "https://en.wikipedia.org/wiki/Forbidden_City",
@@ -24164,7 +24337,7 @@ const DAILY_PINS = {
  "2026-11-08": {
   "lat": 43.5513,
   "lon": 7.0128,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Cannes",
   "url": "https://en.wikipedia.org/wiki/Cannes",
@@ -24189,7 +24362,7 @@ const DAILY_PINS = {
  "2026-11-09": {
   "lat": 29.6539,
   "lon": 91.1175,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Lhasa",
   "url": "https://en.wikipedia.org/wiki/Lhasa",
@@ -24214,7 +24387,7 @@ const DAILY_PINS = {
  "2026-11-10": {
   "lat": 40.75,
   "lon": 14.48611111,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Pompeii",
   "url": "https://en.wikipedia.org/wiki/Pompeii",
@@ -24239,7 +24412,7 @@ const DAILY_PINS = {
  "2026-11-11": {
   "lat": 55.75166667,
   "lon": 37.61777778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Kremlin",
   "url": "https://en.wikipedia.org/wiki/Kremlin",
@@ -24286,7 +24459,7 @@ const DAILY_PINS = {
  "2026-11-13": {
   "lat": 41.90083333,
   "lon": 12.48305556,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Trevi Fountain",
   "url": "https://en.wikipedia.org/wiki/Trevi_Fountain",
@@ -24311,7 +24484,7 @@ const DAILY_PINS = {
  "2026-11-14": {
   "lat": 19.89,
   "lon": 102.13472222,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Luang Prabang",
   "url": "https://en.wikipedia.org/wiki/Luang_Prabang",
@@ -24336,7 +24509,7 @@ const DAILY_PINS = {
  "2026-11-15": {
   "lat": 54.3475,
   "lon": 18.64527778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Gdańsk",
   "url": "https://en.wikipedia.org/wiki/Gda%C5%84sk",
@@ -24361,7 +24534,7 @@ const DAILY_PINS = {
  "2026-11-16": {
   "lat": 51.477,
   "lon": -0.0147,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Royal Observatory, Greenwich",
   "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
@@ -24386,7 +24559,7 @@ const DAILY_PINS = {
  "2026-11-17": {
   "lat": 36.16222222,
   "lon": -86.77444444,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Nashville, Tennessee",
   "url": "https://en.wikipedia.org/wiki/Nashville,_Tennessee",
@@ -24411,7 +24584,7 @@ const DAILY_PINS = {
  "2026-11-18": {
   "lat": -27.12,
   "lon": -109.35,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Easter Island",
   "url": "https://en.wikipedia.org/wiki/Easter_Island",
@@ -24436,7 +24609,7 @@ const DAILY_PINS = {
  "2026-11-19": {
   "lat": 16.77583333,
   "lon": -3.00944444,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Timbuktu",
   "url": "https://en.wikipedia.org/wiki/Timbuktu",
@@ -24461,7 +24634,7 @@ const DAILY_PINS = {
  "2026-11-20": {
   "lat": 52.413431,
   "lon": 13.090114,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Glienicke Bridge",
   "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge",
@@ -24486,7 +24659,7 @@ const DAILY_PINS = {
  "2026-11-21": {
   "lat": 37.755,
   "lon": 14.995,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Mount Etna",
   "url": "https://en.wikipedia.org/wiki/Mount_Etna",
@@ -24511,7 +24684,7 @@ const DAILY_PINS = {
  "2026-11-22": {
   "lat": -22.91111111,
   "lon": -43.20555556,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Rio de Janeiro",
   "url": "https://en.wikipedia.org/wiki/Rio_de_Janeiro",
@@ -24536,7 +24709,7 @@ const DAILY_PINS = {
  "2026-11-23": {
   "lat": 42.36027778,
   "lon": -71.05777778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Boston",
   "url": "https://en.wikipedia.org/wiki/Boston",
@@ -24561,7 +24734,7 @@ const DAILY_PINS = {
  "2026-11-24": {
   "lat": 31.40444444,
   "lon": 30.41638889,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Rosetta",
   "url": "https://en.wikipedia.org/wiki/Rosetta",
@@ -24586,7 +24759,7 @@ const DAILY_PINS = {
  "2026-11-25": {
   "lat": 42.64027778,
   "lon": 18.10833333,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Dubrovnik",
   "url": "https://en.wikipedia.org/wiki/Dubrovnik",
@@ -24611,7 +24784,7 @@ const DAILY_PINS = {
  "2026-11-26": {
   "lat": 5.169,
   "lon": -52.6903,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Guiana Space Centre",
   "url": "https://en.wikipedia.org/wiki/Guiana_Space_Centre",
@@ -24686,7 +24859,7 @@ const DAILY_PINS = {
  "2026-11-29": {
   "lat": 50.335555555556,
   "lon": 6.9475,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Nürburgring",
   "url": "https://en.wikipedia.org/wiki/N%C3%BCrburgring",
@@ -24736,7 +24909,7 @@ const DAILY_PINS = {
  "2026-12-01": {
   "lat": 46.20166667,
   "lon": 6.14694444,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Geneva",
   "url": "https://en.wikipedia.org/wiki/Geneva",
@@ -24761,7 +24934,7 @@ const DAILY_PINS = {
  "2026-12-02": {
   "lat": 44.49388889,
   "lon": 11.34277778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Bologna",
   "url": "https://en.wikipedia.org/wiki/Bologna",
@@ -24786,7 +24959,7 @@ const DAILY_PINS = {
  "2026-12-03": {
   "lat": 51.5556,
   "lon": -0.2794,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Wembley Stadium",
   "url": "https://en.wikipedia.org/wiki/Wembley_Stadium",
@@ -24811,7 +24984,7 @@ const DAILY_PINS = {
  "2026-12-04": {
   "lat": 36.01555556,
   "lon": -114.73777778,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Hoover Dam",
   "url": "https://en.wikipedia.org/wiki/Hoover_Dam",
@@ -24861,7 +25034,7 @@ const DAILY_PINS = {
  "2026-12-06": {
   "lat": 66.5,
   "lon": 25.73333333,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Rovaniemi",
   "url": "https://en.wikipedia.org/wiki/Rovaniemi",
@@ -24886,7 +25059,7 @@ const DAILY_PINS = {
  "2026-12-07": {
   "lat": 36.0143,
   "lon": -75.6679,
-  "exact": 25,
+  "exact": 100,
   "zero": 2000,
   "article": "Wright Brothers National Memorial",
   "url": "https://en.wikipedia.org/wiki/Wright_Brothers_National_Memorial",
@@ -24972,8 +25145,9 @@ const withSpeed = (points, elapsedMs, windowMs) =>
 // ---------------------------------------------------------------------------
 // Drop a Pin: full points within `exact` km, falling evenly to 0 at `zero` km.
 // ---------------------------------------------------------------------------
+// Within 100 km is always full points (the team, 2 December 2026: more lenient; was 25 km for a spot).
 const PIN_RADII = {
-  spot: { exact: 25, zero: 2000 }, // a town, a building, a waterfall
+  spot: { exact: 100, zero: 2000 }, // a town, a building, a waterfall
   area: { exact: 100, zero: 2500 } // a lake, a canal, a mountain range
 };
 
@@ -29951,6 +30125,9 @@ const ROUND_INFO = {
 const MAX_ROUND_SCORE = 1000;
 const WRONG_PENALTY = 200;
 const MAX_GUESSES = 5;
+// Paint the Map: three wrong countries end the round; a miss costs nothing by itself
+// (the team, 2 December 2026).
+const PAINT_MAX_WRONG = 3;
 const STREAK_STEP = 0.1;
 // A perfect day: 1000 × (1.0 + 1.1 + 1.2 + 1.3 + 1.4).
 const MAX_DAILY_SCORE = ROUND_TYPES.reduce((sum, _, index) => sum + MAX_ROUND_SCORE * (1 + STREAK_STEP * index), 0);
@@ -30576,8 +30753,9 @@ function getRoundProgress(round, state) {
     case "paint": {
       const total = round.answers.length;
       const allFound = state.found.length >= total;
-      const done = allFound || state.finished || state.wrong.length >= MAX_GUESSES;
-      const score = Math.max(0, Math.round(MAX_ROUND_SCORE * state.found.length / total) - WRONG_PENALTY * state.wrong.length);
+      const done = allFound || state.finished || state.wrong.length >= PAINT_MAX_WRONG;
+      // Every right country scores its share of 1,000 (5 countries: 200 each; 3: 333).
+      const score = Math.round(MAX_ROUND_SCORE * state.found.length / total);
       return { done, solved: allFound, wrong: state.wrong.length, score, found: state.found.length, total };
     }
     case "rank": {
@@ -30630,7 +30808,7 @@ function getDayScore(plan, states) {
   };
 }
 
-return { PRESEASON, PRESEASON_DATES, hasPreseasonDay, isPreseasonMonth, MODES, MAIN_MODE, MODE_INFO, ROUND_TYPES, DAILY_ROUND_TYPES, ROUND_INFO, MAX_ROUND_SCORE, WRONG_PENALTY, MAX_GUESSES, STREAK_STEP, MAX_DAILY_SCORE, SPEED_WINDOW_MS, getSpeedWindow, MAX_SPEED_BONUS, getSpeedMultiplier, getMaxScore, RANK_METRICS, JOURNEY_TYPES, getJourney, getRankMetric, getCountry, evaluateGuess, getNeighbourHardness, getPaintPoolEntry, resolveRound, resolvePlan, getDayInfo, getDayRevision, getRoundKeys, getDailyPlan, hasDailyDay, hasExtremeDay, DEEP_CUT_TIERS, getDeepCutAnswers, getGuessSummary, getPinpointClues, createRoundState, getRankHints, getRoundProgress, getDayScore };
+return { PRESEASON, PRESEASON_DATES, hasPreseasonDay, isPreseasonMonth, MODES, MAIN_MODE, MODE_INFO, ROUND_TYPES, DAILY_ROUND_TYPES, ROUND_INFO, MAX_ROUND_SCORE, WRONG_PENALTY, MAX_GUESSES, PAINT_MAX_WRONG, STREAK_STEP, MAX_DAILY_SCORE, SPEED_WINDOW_MS, getSpeedWindow, MAX_SPEED_BONUS, getSpeedMultiplier, getMaxScore, RANK_METRICS, JOURNEY_TYPES, getJourney, getRankMetric, getCountry, evaluateGuess, getNeighbourHardness, getPaintPoolEntry, resolveRound, resolvePlan, getDayInfo, getDayRevision, getRoundKeys, getDailyPlan, hasDailyDay, hasExtremeDay, DEEP_CUT_TIERS, getDeepCutAnswers, getGuessSummary, getPinpointClues, createRoundState, getRankHints, getRoundProgress, getDayScore };
 })();
 
 // ---- community.js
@@ -41017,16 +41195,16 @@ const CATEGORIES = [
     ],
     items: [item("none"), item("freckles"), item("glasses"), item("shades", "rare", streak(5)), item("moustache"), item("beard")] },
   { id: "hat", area: "head", target: "explorer.hat", colors: "explorer.hatColor",
-    items: [item("none"), item("beanie"), item("bobble"), item("cap"),
+    items: [item("none"), item("beanie"), item("bobble"), item("cap"), item("bucket"), item("headband", "common", days(1)), item("bandana", "common", days(3)),
       item("pith", "rare", points(50000)), item("aviator", "rare", points(25000)), item("furhood", "rare", streak(7)),
       item("miner", "epic", online1v1(1)), item("santa", "seasonal", december()), item("diving", "legendary", bestPct(95)), item("crown", "legendary", world(5, 30))] },
   { id: "outfit", area: "body", target: "explorer.outfit", colors: "explorer.outfitColor", colors2: "explorer.legs",
-    items: [item("parka"), item("puffer"), item("vest"), item("flight", "rare", points(100000)), item("uniform", "epic", days(50)), item("wetsuit", "epic", bestPct(70))] },
+    items: [item("parka"), item("puffer"), item("vest"), item("hoodie"), item("raincoat", "common", days(4)), item("sweater", "common", perfectRounds(5)), item("flight", "rare", points(100000)), item("uniform", "epic", days(50)), item("wetsuit", "epic", bestPct(70))] },
   { id: "gear", area: "body", target: "explorer.gear", colors: "explorer.gearColor",
-    items: [item("none"), item("scarf"), item("binoculars", "rare", points(250000)), item("camera", "rare", days(10)), item("lantern", "rare", online1v1(10)),
+    items: [item("none"), item("scarf"), item("compass", "common", days(2)), item("bottle", "common", days(5)), item("map", "common", points(10000)), item("binoculars", "rare", points(250000)), item("camera", "rare", days(10)), item("lantern", "rare", online1v1(10)),
       item("iceaxe", "epic", world(25, 1)), item("medal", "epic", onlineParty(1))] },
   { id: "pet", area: "pet", target: "pet",
-    items: [item("none"), item("penguin", "rare", days(15)), item("husky", "rare", streak(30)), item("llama", "rare", perfectRounds(25)),
+    items: [item("none"), item("duck", "common", days(2)), item("cat", "common", streak(3)), item("penguin", "rare", days(15)), item("husky", "rare", streak(30)), item("llama", "rare", perfectRounds(25)),
       item("parrot", "epic", friends1v1(15)), item("fox", "epic", onlineParty(30)), item("yeti", "legendary", world(1, 1))] },
   { id: "tent", area: "tent", target: "style", colors: "color", colors2: "accent",
     items: [item("aframe"), item("dome"), item("bell", "rare", world(10, 5)), item("yurt", "rare", days(20)),
@@ -41035,15 +41213,35 @@ const CATEGORIES = [
     items: [item("normal"), item("aurora", "epic", streak(45)), item("golden", "legendary", perfectDays(3))] },
   { id: "flag", area: "flag", flagEditor: true, items: [] },
   { id: "prop", area: "prop", target: "prop",
-    items: [item("none"), item("radio"), item("lantern", "rare", online1v1(25)), item("globe", "rare", days(30)), item("sled", "rare", streak(60)),
+    items: [item("none"), item("radio"), item("chair"), item("cooler", "common", perfectRounds(3)), item("guitar", "common", days(8)), item("lantern", "rare", online1v1(25)), item("globe", "rare", days(30)), item("sled", "rare", streak(60)),
       item("telescope", "epic", perfectRounds(10))] },
   { id: "biome", area: "sky", target: "biome",
-    items: [item("alpine"), item("beach"), item("desert", "rare", days(7)), item("jungle", "rare", friendsParty(5)),
+    items: [item("alpine"), item("beach"), item("forest"), item("lake", "common", days(3)), item("desert", "rare", days(7)), item("jungle", "rare", friendsParty(5)),
       item("everest", "epic", world(5, 10)), item("aurora", "epic", streak(100)), item("moon", "legendary", online1v1(100))] },
   { id: "effect", area: "sky", target: "effect",
-    items: [item("none"), item("snow"), item("fireflies", "rare", friends1v1(3)), item("bubbles", "epic", setDone("diver")),
+    items: [item("none"), item("snow"), item("rain", "common", days(1)), item("leaves", "common", days(6)), item("fireflies", "rare", friends1v1(3)), item("bubbles", "epic", setDone("diver")),
       item("shooting", "epic", onlineParty(15)), item("sparkle", "legendary", world(1, 5))] }
 ];
+// Items that come in their own colours: their colour rows do nothing, so the creator hides
+// them and says so (2 December 2026, the team: "you change the colour but nothing happens").
+// `colors` / `colors2` per category; a function of the look where it depends on more.
+const OWN_COLOURS = {
+  hat: { colors: ["none", "santa", "diving", "crown", "furhood"] },
+  gear: { colors: ["none", "lantern", "iceaxe"] },
+  outfit: { colors2: ["wetsuit"] },
+  tent: { colors: ["igloo"], colors2: ["igloo"] }
+};
+// Does this colour row (`which`: "colors" or "colors2") change anything for the look as it is?
+function colourApplies(catId, which, look) {
+  const c = CAT[catId];
+  if (!c?.[which]) return false;
+  const current = c.target ? c.target.split(".").reduce((o, k) => o?.[k], look) : null;
+  if (OWN_COLOURS[catId]?.[which]?.includes(current)) return false;
+  if (catId === "tent" && look.finish && look.finish !== "normal") return false;
+  if (catId === "hair" && current === "bald" && !["moustache", "beard"].includes(look.explorer?.face)) return false;
+  return true;
+}
+
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
 // The sets: one per way of playing. Own all four and the set's title is yours (a title shows
@@ -41181,7 +41379,7 @@ const ruleParams = (it, fmt = String) => Object.fromEntries(Object.entries(it.ea
 // everyone starts as a Rookie, so only an earned title is shown.
 const titleText = look => (TITLE_IDS.includes(look?.title) && look.title !== "rookie" ? t(`title.${look.title}`) : "");
 
-return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, ruleParams, titleText };
+return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, ruleParams, titleText };
 })();
 
 // ---- capital-data.js
@@ -46142,7 +46340,7 @@ __modules["camp-creator.js"] = (() => {
 // leaves it as it was. Opened from My tent and the Versus lobby (engine.js).
 const { sounds } = __modules["audio.js"];
 const { W, H, GROUND, drawScene, drawItemThumb, drawSilhouette, flagSprite, fitSprite, FLAG_COLORS, FLAG_PRESETS } = __modules["camp-art.js"];
-const { CATEGORIES, CAT, RARITY, itemKey, progressOf, refreshUnlocks, ruleParams } = __modules["camp-items.js"];
+const { CATEGORIES, CAT, RARITY, colourApplies, itemKey, progressOf, refreshUnlocks, ruleParams } = __modules["camp-items.js"];
 const { LOOK_PARTS } = __modules["look-parts.js"];
 const { getTentLook, setTentColor, setTentLook } = __modules["base.js"];
 const { num, t } = __modules["i18n.js"];
@@ -46276,7 +46474,7 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
     listOf(path).forEach(color => {
       const b = el("button", "camp-swatch" + (getPath(look, path) === color ? " is-on" : ""));
       b.type = "button"; b.style.background = color; b.setAttribute("aria-label", color);
-      b.addEventListener("click", () => { sounds.playClick(); remember(); setPath(look, path, color); renderPanel(); });
+      b.addEventListener("click", () => { sounds.playClick(); remember(); setPath(look, path, color); pose = "wave"; poseUntil = performance.now() + 900; renderPanel(); });
       list.append(b);
     });
     const row = el("div", "camp-row");
@@ -46336,11 +46534,18 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
       return row;
     }));
     extrasTitle.hidden = !c.sections;
-    const rows = [];
-    if (c.colors) rows.push(swatchRow(t(`camp.row.${c.colors.replace("explorer.", "")}`), c.colors));
-    if (c.colors2) rows.push(swatchRow(t(`camp.row.${c.colors2.replace("explorer.", "")}`), c.colors2));
-    if (c.id === "tent") rows.push(chipRow(t("camp.row.pattern"), "pattern", id => t(`camp.pattern.${id}`)));
-    extras.replaceChildren(...rows);
+    // Colours sit on top, named after what you have on, and only when they change something
+    // (2 December 2026, the team: some colours did nothing).
+    const colourRows = [], rowName = path => t(`camp.row.${path.replace("explorer.", "")}`);
+    const itemName = current != null ? t(`camp.item.${c.id}.${current}`) : "";
+    if (c.colors) {
+      if (colourApplies(c.id, "colors", look)) colourRows.push(swatchRow(["gender", "tent"].includes(c.id) ? rowName(c.colors) : t("camp.row.colourOf", { item: itemName }), c.colors));
+      else if (current !== "none" && current !== "bald") colourRows.push(el("p", "camp-own-colours", c.id === "tent" && look.finish !== "normal" ? t("camp.ownColoursFinish", { normal: t("camp.item.finish.normal") }) : t("camp.ownColours", { item: itemName })));
+    }
+    if (c.colors2 && colourApplies(c.id, "colors2", look)) colourRows.push(swatchRow(rowName(c.colors2), c.colors2));
+    colourBox.replaceChildren(...colourRows);
+    colourBox.hidden = !colourRows.length;
+    extras.replaceChildren(...(c.id === "tent" ? [chipRow(t("camp.row.pattern"), "pattern", id => t(`camp.pattern.${id}`))] : []));
     flagHost.hidden = !c.flagEditor;
     if (c.flagEditor) renderFlagEditor();
   }
@@ -46439,7 +46644,8 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
   const drawerHead = el("header", "camp-drawer-head"); drawerHead.append(drawerTitle, drawerCount);
   const grid = el("div", "camp-grid"), extras = el("div", "camp-extras"), flagHost = el("div", "camp-flag");
   const sections = el("div", "camp-extras"), extrasTitle = el("span", "camp-subtitle", t("camp.row.extras"));
-  const drawer = el("div", "camp-drawer"); drawer.append(drawerHead, sections, extrasTitle, grid, extras, flagHost);
+  const colourBox = el("div", "camp-colours");
+  const drawer = el("div", "camp-drawer"); drawer.append(drawerHead, colourBox, sections, extrasTitle, grid, extras, flagHost);
   const dice = el("button", "camp-dice", "🎲"); dice.type = "button"; dice.title = t("creator.dice");
   const undo = el("button", "camp-undo", t("camp.undo")); undo.type = "button";
   const saveButton = el("button", "camp-save", t("creator.save")); saveButton.type = "button";
@@ -48824,7 +49030,7 @@ const { setUnits } = __modules["i18n.js"];
 const { LANGUAGES, applyI18n, clueText, countryName, getLang, localNames, locale, num, onLangChange, placeName, setLang, t, tapWords, unitText } = __modules["i18n.js"];
 // Note: every module must import a given file with the same "?v=" tag, or the browser
 // loads two separate copies of it. All files use one shared tag, bumped on each release.
-const { hasDailyDay, hasExtremeDay, MAX_DAILY_SCORE, MAX_GUESSES, MAX_SPEED_BONUS, MAIN_MODE, MODES, MODE_INFO, getSpeedWindow, getMaxScore, getSpeedMultiplier, MAX_ROUND_SCORE, RANK_METRICS, getRankMetric, getJourney, STREAK_STEP, WRONG_PENALTY, ROUND_INFO, ROUND_TYPES, createRoundState, evaluateGuess, getGuessSummary, DEEP_CUT_TIERS, getDayInfo, getDeepCutAnswers, getRankHints, resolvePlan, resolveRound, getCountry, getDailyPlan, getDayRevision, getRoundKeys, getDayScore, getPinpointClues, getRoundProgress, PRESEASON_DATES } = __modules["daily.js"];
+const { hasDailyDay, hasExtremeDay, MAX_DAILY_SCORE, MAX_GUESSES, PAINT_MAX_WRONG, MAX_SPEED_BONUS, MAIN_MODE, MODES, MODE_INFO, getSpeedWindow, getMaxScore, getSpeedMultiplier, MAX_ROUND_SCORE, RANK_METRICS, getRankMetric, getJourney, STREAK_STEP, WRONG_PENALTY, ROUND_INFO, ROUND_TYPES, createRoundState, evaluateGuess, getGuessSummary, DEEP_CUT_TIERS, getDayInfo, getDeepCutAnswers, getRankHints, resolvePlan, resolveRound, getCountry, getDailyPlan, getDayRevision, getRoundKeys, getDayScore, getPinpointClues, getRoundProgress, PRESEASON_DATES } = __modules["daily.js"];
 const { showHowToSet, createFlagImage, PLAY_ART, PLAY_ART_COLORS, createPixelArt, createGuessRow, initializeCountryInput, createCountryInput, initializeMainMenu, isCloseMatch, normalizeCountryName, renderGlobeMarkerTooltip, resetCountryInput, setGuessHighlight, playGuessReveal, playClueCard, playRankReveal, getMysteryClue, showToastNotice, showSkip, onTap, updateDailyScoreUI } = __modules["ui.js"];
 
 // v3: Deep Cut and Paint the Map replaced Capital Call and Border Patrol (October 2026).
@@ -50404,9 +50610,9 @@ function render({ animateGlobe = true } = {}) {
   // Mystery Country too (a click fills in the answer box), next to typing (16 November 2026).
   const clicking = ["mystery", "pinpoint", "paint", "extreme", "pin"].includes(round.type) && !progress.done;
   globe.setClickable(clicking);
-  // Daily's Drop a Pin and Iceberg: no borders on the globe (the team's review, 22 November
-  // 2026: they gave the place or the answer away).
-  if (globe.mode === "game") globe.setBorderStrength(activeMode === "daily" && ["pin", "deepcut"].includes(round.type) ? 0 : 1);
+  // Daily's Iceberg: no borders on the globe (the team's review, 22 November 2026: they gave
+  // the answer away). Drop a Pin has its borders again, without names (the team, 2 December 2026).
+  if (globe.mode === "game") globe.setBorderStrength(activeMode === "daily" && round.type === "deepcut" ? 0 : 1);
   if (clicking) {
     setText("stageHint", t(round.type === "paint" ? "hint.paint" : round.type === "pin" ? "hint.pin" : "hint.select"));
   } else {
@@ -50456,7 +50662,9 @@ function renderScoreTile(dayScore) {
     return;
   }
   const progress = progressOf(viewIndex);
-  const worth = Math.max(0, MAX_ROUND_SCORE - WRONG_PENALTY * (progress.wrong + (plan[viewIndex].rerolled ? 1 : 0)));
+  // Paint the Map: a miss costs nothing, so the round stays worth 1,000.
+  const misses = plan[viewIndex].type === "paint" ? 0 : progress.wrong;
+  const worth = Math.max(0, MAX_ROUND_SCORE - WRONG_PENALTY * (misses + (plan[viewIndex].rerolled ? 1 : 0)));
   const shownWorth = Math.round(worth * (worth === MAX_ROUND_SCORE ? multiplier : 1));
   setText("scoreTileRoundLabel", t("tile.worth", { n: viewIndex + 1 }));
   setText("scoreTileWorth", shownWorth.toLocaleString(locale()));
@@ -50847,8 +51055,8 @@ const ROUND_RENDERERS = {
     setText("paintCount", `${state.found.length} / ${total}`);
     setText("paintCountWord", progress.done ? t(progress.solved ? "paint.complete" : "paint.over") : t("paint.found", { n: total }));
     document.getElementById("paintBarFill").style.transform = `scaleX(${state.found.length / total})`;
-    const missesLeft = MAX_GUESSES - state.wrong.length;
-    setText("paintMisses", progress.done ? "" : state.wrong.length ? t("paint.missesLeft", { n: missesLeft }) : t("paint.missesAllowed", { n: MAX_GUESSES }));
+    const missesLeft = PAINT_MAX_WRONG - state.wrong.length;
+    setText("paintMisses", progress.done ? "" : state.wrong.length ? t("paint.missesLeft", { n: missesLeft }) : t("paint.missesAllowed", { n: PAINT_MAX_WRONG }));
     document.getElementById("paintDone").disabled = progress.done;
 
     // Painted so far (no slots for the ones still to find); the rest once the round is over.
@@ -51805,7 +52013,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
-// Paint the Map: paint a clicked country, right (green) or wrong (red, -200).
+// Paint the Map: paint a clicked country, right (green) or wrong (red; three end the round).
 function paintCountry(country) {
   if (!isPlaying("paint")) return;
   lastPainted = country.iso;
