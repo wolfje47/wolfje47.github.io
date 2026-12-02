@@ -5822,6 +5822,10 @@ h1, h2, h3 { font-weight: normal; }
   /* A phone: the logo box as before (56 px), the text at most two lines and the status one,
      so the card's content fits its height on the smallest phones too (iPhone SE). */
   .main-menu .menu-hero .hero-card:not(.is-lobby):not(.is-archive) .play-tile-art { height: 56px; }
+  /* No logo box on a phone (2 December 2026, the team's choice B from mockups/menu-logo/): the
+     calendar and swords sat off centre in it, and the title and text want the width. */
+  .main-menu .menu-hero .hero-card:not(.is-lobby):not(.is-archive) #heroArt { display: none; }
+  .main-menu .menu-hero .play-tile.is-main.hero-card:not(.is-lobby):not(.is-archive) { grid-template-columns: 1fr; }
   .main-menu .menu-hero .hero-card:not(.is-lobby) #heroText { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .main-menu .menu-hero .hero-card:not(.is-lobby) #heroStatus { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .hero-rounds { gap: 4px; }
@@ -7536,6 +7540,7 @@ const EN = {
   "versus.players": "{n} PLAYERS",
   // Create your camp (camp-creator.js)
   "creator.open": "✎ EDIT YOUR CAMP",
+  "creator.signIn": "Sign in to make your own explorer and camp.",
   "creator.welcome": "I got you a basic outfit and a tent, so you can at least survive out here. Change your explorer and your camp however you like. Keep playing and you'll unlock cool new gear and companions.",
   "creator.welcomeGo": "GOT IT",
   "creator.kicker": "MY TENT",
@@ -9471,6 +9476,7 @@ const NL = {
   "versus.players": "{n} SPELERS",
   // Maak je kamp (camp-creator.js)
   "creator.open": "✎ PAS JE KAMP AAN",
+  "creator.signIn": "Log in om je eigen ontdekker en kamp te maken.",
   "creator.welcome": "Ik heb je een basisuitrusting en een tent gegeven, zodat je het hier in elk geval overleeft. Pas je ontdekker en je kamp aan zoals je wilt. Blijf spelen en je speelt coole nieuwe spullen en maatjes vrij.",
   "creator.welcomeGo": "BEGREPEN",
   "creator.kicker": "MIJN TENT",
@@ -41129,9 +41135,12 @@ function pendingDrops() {
   const rarityOf = key => { const [c, id] = key.split(":"); return CAT[c]?.items.find(it => it.id === id)?.rarity || "common"; };
   return [...earned].filter(key => !dropped.has(key)).sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
 }
+const readDropped = () => { try { return new Set(JSON.parse(localStorage.getItem(DROP_KEY) || "[]")); } catch { return new Set(); } };
+// Whether this item's crate was already opened (checked again right before each crate, so an
+// item is never dropped twice, even if two drops were started at once).
+const isDropped = key => readDropped().has(key);
 function markDropped(key) {
-  let dropped;
-  try { dropped = new Set(JSON.parse(localStorage.getItem(DROP_KEY) || "[]")); } catch { dropped = new Set(); }
+  const dropped = readDropped();
   dropped.add(key);
   try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ }
 }
@@ -41144,7 +41153,7 @@ const ruleParams = (it, fmt = String) => Object.fromEntries(Object.entries(it.ea
 // everyone starts as a Rookie, so only an earned title is shown.
 const titleText = look => (TITLE_IDS.includes(look?.title) && look.title !== "rookie" ? t(`title.${look.title}`) : "");
 
-return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, markDropped, ruleParams, titleText };
+return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, ruleParams, titleText };
 })();
 
 // ---- capital-data.js
@@ -41185,7 +41194,7 @@ __modules["base.js"] = (() => {
 // trip to Base Camp leave from there, and your account shows it. Atlas asks for it on your
 // first visit (pickBase); you can change it under My account. Kept in this browser and,
 // signed in, in the account (user metadata "base"; the account wins when you sign in).
-const { createLoadout } = __modules["camp-art.js"];
+const { ATLAS_LOOK, createLoadout } = __modules["camp-art.js"];
 const { sounds } = __modules["audio.js"];
 const { getUser, saveBase, saveLanguage, saveTent, saveTentColor, saveTentLook } = __modules["auth.js"];
 const { LOOK_PARTS, cleanColor, cleanLook } = __modules["look-parts.js"];
@@ -41216,8 +41225,28 @@ let tentLook = cleanLook((() => { try { return JSON.parse(localStorage.getItem(L
 // The explorer rank that unlocks styles, from engine.js (it knows your days).
 let levelSource = () => 0;
 const setTentLevelSource = source => { levelSource = source; };
+// Signed out (2 December 2026, team request): no camp of your own on show. Your explorer is
+// Atlas, at the camp everyone starts with, until you sign in (setGuest, from engine.js).
+let guest = true;
+const guestLook = () => ({ ...cleanLook({}), explorer: { ...ATLAS_LOOK }, color: TENT_COLORS[0] });
+const isGuestLook = () => guest;
+function setGuest(value) {
+  if (guest === Boolean(value)) return;
+  guest = Boolean(value);
+  listeners.forEach(listener => listener(getBase()));
+}
+// Signing out: this browser forgets the account's camp, so the next account to sign in here
+// doesn't get it (an account without a camp takes the browser's, syncBase).
+function forgetTentLook() {
+  tentLook = cleanLook({});
+  tentColor = TENT_COLORS[0];
+  try { localStorage.removeItem(LOOK_KEY); localStorage.removeItem(COLOR_KEY); } catch { /* storage off */ }
+  setGuest(true);
+  listeners.forEach(listener => listener(getBase()));
+}
 // Everything to draw your camp: { style, avatar, color, accent, pattern, flag, explorer? }.
-const getTentLook = () => ({ ...structuredClone(tentLook), color: tentColor });
+// The camp you made (signed in); `own: true` gives it to a guest too (the creator).
+const getTentLook = ({ own = false } = {}) => (guest && !own ? guestLook() : { ...structuredClone(tentLook), color: tentColor });
 function setTentLook(patch, { save = true } = {}) {
   const next = cleanLook({ ...tentLook, ...patch });
   if (JSON.stringify(next) === JSON.stringify(tentLook)) return;
@@ -41494,7 +41523,7 @@ function createBaseLine({ onChange = null } = {}) {
   return line;
 }
 
-return { TENT_COLORS, getTentColor, setTentLevelSource, getTentLook, setTentLook, defaultBaseIso, setTentColor, getBase, onBaseChange, tentSpots, getTent, tentLonLat, setBase, syncBase, pickBase, createBaseLine };
+return { TENT_COLORS, getTentColor, setTentLevelSource, isGuestLook, setGuest, forgetTentLook, getTentLook, setTentLook, defaultBaseIso, setTentColor, getBase, onBaseChange, tentSpots, getTent, tentLonLat, setBase, syncBase, pickBase, createBaseLine };
 })();
 
 // ---- crew-league.js
@@ -46327,7 +46356,7 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
   const lockerButton = el("button", "camp-locker-open", t("locker.open"));
   lockerButton.type = "button";
   // The locker may change your title: take it over when it closes.
-  lockerButton.addEventListener("click", () => { sounds.playClick(); openLocker?.({ then: () => { look.title = getTentLook().title; stats = getStats(); renderPanel(); } }); });
+  lockerButton.addEventListener("click", () => { sounds.playClick(); openLocker?.({ then: () => { look.title = getTentLook({ own: true }).title; stats = getStats(); renderPanel(); } }); });
   lockerButton.hidden = !openLocker;
   // Just the title (26 November 2026, team request: no MY TENT above it).
   head.append(el("h2", "", t("creator.title")), lockerButton, close_);
@@ -46422,7 +46451,7 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
   close_.addEventListener("click", () => { sounds.playClick(); close(); });
 
   function open({ then = null } = {}) {
-    look = clone(getTentLook());
+    look = clone(getTentLook({ own: true }));
     stats = getStats();
     owned = stats ? refreshUnlocks(stats).owned : new Set(CATEGORIES.flatMap(c => c.items.filter(it => !it.earn).map(it => itemKey(c.id, it.id))));
     history = []; cat = "gender"; onClose = then;
@@ -46456,7 +46485,7 @@ __modules["supply-drop.js"] = (() => {
 // so the crate, the parachute and the camp have the same pixels as the creator.
 const { sounds } = __modules["audio.js"];
 const { W, H, SPOTS, drawScene, drawItemThumb, crateSprite, parachuteSprite, BIOMES } = __modules["camp-art.js"];
-const { CAT, RARITY, markDropped, ruleParams } = __modules["camp-items.js"];
+const { CAT, RARITY, isDropped, markDropped, ruleParams } = __modules["camp-items.js"];
 const { getTentLook, setTentLook } = __modules["base.js"];
 const { num, t } = __modules["i18n.js"];
 
@@ -46465,10 +46494,12 @@ const setPath = (obj, path, value) => { const keys = path.split("."); const last
 
 // Shows a crate for every key ("hat:diving") in turn. Resolves when the last one is done.
 function showSupplyDrops(keys) {
-  const queue = keys.filter(key => { const [c, id] = key.split(":"); return CAT[c]?.items.some(it => it.id === id); });
-  if (!queue.length) return Promise.resolve();
+  const known = key => { const [c, id] = key.split(":"); return CAT[c]?.items.some(it => it.id === id); };
+  const queue = [...new Set(keys)].filter(key => known(key) && !isDropped(key));
+  // One drop at a time: a second call while crates are on screen does nothing.
+  if (!queue.length || document.querySelector(".supply-drop")) return Promise.resolve();
   return new Promise(resolve => {
-    let look = structuredClone(getTentLook());
+    let look = structuredClone(getTentLook({ own: true }));
     let phase = "fall", t0 = performance.now(), raf = 0, current = null, rar = "#ffd45c";
     const overlay = el("div", "supply-drop");
     overlay.setAttribute("role", "dialog");
@@ -46528,6 +46559,7 @@ function showSupplyDrops(keys) {
       }, 450);
     }
     function next() {
+      while (queue.length && isDropped(queue[0])) queue.shift(); // opened elsewhere meanwhile
       if (queue.length) start();
       else finish();
     }
@@ -46633,7 +46665,7 @@ function createLocker({ getStats = () => null } = {}) {
   function render() {
     const stats = getStats();
     const owned = stats ? refreshUnlocks(stats).owned : new Set();
-    const look = getTentLook();
+    const look = getTentLook({ own: true });
     const doneSets = SETS.filter(set => set.items.every(([c, id]) => owned.has(itemKey(c, id)))).map(set => set.id);
     const titles = ["rookie", ...doneSets];
 
@@ -46652,7 +46684,7 @@ function createLocker({ getStats = () => null } = {}) {
       const b = el("button", "locker-title" + (look.title === id ? " is-on" : "") + (mine ? "" : " is-locked"), (mine ? "" : "🔒 ") + t(`title.${id}`));
       b.type = "button";
       b.disabled = !mine;
-      b.addEventListener("click", () => { sounds.playClick(); const { color, ...rest } = getTentLook(); setTentLook({ ...rest, title: id }); render(); });
+      b.addEventListener("click", () => { sounds.playClick(); const { color, ...rest } = getTentLook({ own: true }); setTentLook({ ...rest, title: id }); render(); });
       titleRow.append(b);
     });
     const titleBox = el("section", "locker-section");
@@ -46754,7 +46786,7 @@ function shouldOfferFirstPitch(account) {
 // Shows the first pitch. `onPitched()` runs after the passport (e.g. to choose a base).
 function showFirstPitch({ onPitched = null } = {}) {
   return new Promise(resolve => {
-    let look = structuredClone(getTentLook());
+    let look = structuredClone(getTentLook({ own: true }));
     let step = 0, hold = 0, holding = false, phase = "steps", t0 = 0, raf = 0, waveUntil = 0;
     const overlay = el("div", "first-pitch");
     overlay.setAttribute("role", "dialog");
@@ -48741,7 +48773,7 @@ const { initializeCommunity } = __modules["social.js"];
 const { initChallenges } = __modules["challenge.js"];
 const { createDuel } = __modules["duel-view.js"];
 const { initLiveInvites, openLivePicker } = __modules["live-invite.js"];
-const { createBaseLine, defaultBaseIso, getBase, getTent, getTentColor, getTentLook, onBaseChange, pickBase, setBase, setTentLevelSource, syncBase, tentLonLat } = __modules["base.js"];
+const { createBaseLine, defaultBaseIso, getBase, getTent, getTentColor, forgetTentLook, getTentLook, onBaseChange, pickBase, setBase, setGuest, setTentLevelSource, syncBase, tentLonLat } = __modules["base.js"];
 const { initCrewCard } = __modules["crew-card.js"];
 const { celebrateTent, createExplorerHead, createTentCanvas, tentLevel, tentToCelebrate } = __modules["tents.js"];
 const { createCampCreator } = __modules["camp-creator.js"];
@@ -52710,7 +52742,7 @@ function renderLobby(card) {
     if (titleText(look)) item.append(Object.assign(document.createElement("small"), { className: "lobby-title", textContent: titleText(look) }));
     if (mine) {
       const edit = Object.assign(document.createElement("button"), { type: "button", className: "lobby-tent-edit", textContent: t("lobby.editTent") });
-      edit.addEventListener("click", () => { sounds.playClick(); tentCreator.open(); });
+      edit.addEventListener("click", () => { sounds.playClick(); openCampCreator(); });
       item.append(edit);
     } else item.append(Object.assign(document.createElement("small"), { textContent: t("lobby.joined") }));
     return item;
@@ -54170,6 +54202,7 @@ if (authRedirectError) {
 document.getElementById("signOutButton").addEventListener("click", async () => {
   sounds.playClick();
   const cleared = await signOutAndForgetDays();
+  forgetTentLook();
   renderAccount(null);
   community?.onAccountChange(null);
   crewCard?.forget();
@@ -54181,6 +54214,7 @@ initAuth(account => {
   // Signed in: the account's language wins; an account without one takes this browser's.
   if (account) {
     syncBase(account);
+    setGuest(false);
     const accountLanguage = getAccountLanguage(account);
     if (accountLanguage) setLang(accountLanguage);
     else saveLanguage(getLang());
@@ -54190,6 +54224,7 @@ initAuth(account => {
     else if (getUnits() !== "metric") saveUnits(getUnits());
     renderSettings();
   }
+  if (!account) setGuest(true);
   renderAccount(account);
   if (account) mergeAccountDays();
   if (account && shouldOfferFirstPitch(account)) offerFirstPitch();
@@ -54327,7 +54362,17 @@ const campStats = () => collectStats(mode => archive.loadDays(mode), { today, ve
 const locker = createLocker({ getStats: campStats });
 const tentCreator = createCampCreator({ getStats: campStats, openLocker: options => locker.open(options), isGuest: () => !getUser() });
 // Your Versus matches count for the camp's unlocks: loaded first when signed in.
-document.addEventListener("open-tent-creator", () => (getUser() ? loadVersusHistory().catch(() => {}) : Promise.resolve()).then(() => tentCreator.open()));
+// A guest has no camp of their own (Atlas stands in, base.js): EDIT YOUR CAMP asks them to
+// sign in first (2 December 2026, team request).
+function openCampCreator() {
+  if (!getUser()) {
+    document.getElementById("accountModal").classList.remove("hidden");
+    showToastNotice(t("creator.signIn"));
+    return;
+  }
+  loadVersusHistory().catch(() => {}).then(() => tentCreator.open());
+}
+document.addEventListener("open-tent-creator", openCampCreator);
 // The lobby lives on the VERSUS card: every change redraws it (and the pill, the dot).
 duel.onChange(match => {
   if (match?.state?.phase === "lobby" && duelLobbyShown !== match.id) { duelLobbyShown = match.id; selectHero("duel"); }
@@ -54380,19 +54425,25 @@ function offerFirstPitch() {
 }
 // Supply drops (supply-drop.js): items you earned with this game, one crate each.
 let droppingSupplies = false;
+// The guard is set before the first await: two menus shown in quick succession used to both
+// get past it and drop the same item twice (playtest, 2 December 2026: the Santa hat twice).
 async function checkSupplyDrop() {
   if (droppingSupplies) return false;
-  if (getUser()) await loadVersusHistory().catch(() => {});
-  refreshUnlocks(campStats());
-  const keys = pendingDrops();
-  if (!keys.length) return false;
   droppingSupplies = true;
-  await new Promise(resolve => setTimeout(resolve, 1400)); // once the globe has settled
-  const menuShown = !document.getElementById("mainMenu").classList.contains("hidden");
-  if (!menuShown || document.querySelector(".modal-overlay:not(.hidden), .base-overlay, .camp-creator:not(.hidden)")) { droppingSupplies = false; return false; }
-  await showSupplyDrops(keys);
-  droppingSupplies = false;
-  return true;
+  try {
+    if (getUser()) await loadVersusHistory().catch(() => {});
+    refreshUnlocks(campStats());
+    if (!pendingDrops().length) return false;
+    await new Promise(resolve => setTimeout(resolve, 1400)); // once the globe has settled
+    const menuShown = !document.getElementById("mainMenu").classList.contains("hidden");
+    if (!menuShown || document.querySelector(".modal-overlay:not(.hidden), .base-overlay, .camp-creator:not(.hidden)")) return false;
+    const keys = pendingDrops(); // again: only what is still unopened now
+    if (!keys.length) return false;
+    await showSupplyDrops(keys);
+    return true;
+  } finally {
+    droppingSupplies = false;
+  }
 }
 let celebratingTent = false;
 async function checkTentUpgrade() {
