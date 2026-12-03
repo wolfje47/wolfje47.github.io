@@ -6657,6 +6657,9 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 }
 
 .hero-card.is-locked .play-tile-go { --tile: var(--cyan); }
+/* The locked Crew card's chips (3 December 2026): what a crew gives you, each with its icon. */
+.hero-crew-perks span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--muted); }
+.hero-crew-perks .px-ic { width: 12px; height: 12px; color: var(--gold); }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -9791,7 +9794,7 @@ const EN = {
   "crew.aloneNote": "No crew yet",
   "crew.aloneScene": "Camping alone tonight. Pitch a crew around this fire.",
   "crew.aloneHead": "NO CREW YET",
-  "crew.aloneText": "A crew is a few friends around one fire. Every month you race for the top of the season table, each week you get a 1v1 duel inside the crew, and you can nudge and cheer each other on.",
+  "crew.aloneText": "A crew is a few friends around one fire. Every month you race for the top of the season table, and you can see how you do against each of them in Versus.",
   "crew.start": "START A CREW",
   "crew.joinPlaceholder": "Crew or friend code",
   "crew.join": "JOIN",
@@ -9870,7 +9873,7 @@ const EN = {
   "crew.lockedText": "Crews need an account. Sign in to set up your tent and battle your friends every month.",
   "crew.lockedHint": "Sign in to join a crew",
   "crew.notNow": "NOT NOW",
-  "crew.perkSeason": "SEASON TABLE",
+  "crew.perkSeason": "MONTHLY SEASON TABLE",
   "crew.perkDuels": "WEEKLY DUELS",
   "crew.perkNudges": "NUDGES",
   "account.setupHead": "LOG IN AND SET UP YOUR TENT",
@@ -9880,7 +9883,10 @@ const EN = {
   "account.perk2b": "Crews and friends",
   "account.perk2": ": a season table, weekly duels, nudges",
   "account.perk3b": "Your days saved",
-  "account.perk3": " on every device, streak included"
+  "account.perk3": " on every device, streak included",
+  "card.topPercent": "TOP % THIS MONTH",
+  "crew.whyVersus": "Head-to-head · your Versus record against each friend",
+  "crew.perkVersus": "HEAD-TO-HEAD IN VERSUS"
 };
 
 return { EN };
@@ -11894,7 +11900,7 @@ const NL = {
   "crew.aloneNote": "Nog geen crew",
   "crew.aloneScene": "Vannacht alleen op kamp. Verzamel een crew rond dit vuur.",
   "crew.aloneHead": "NOG GEEN CREW",
-  "crew.aloneText": "Een crew is een paar vrienden rond één vuur. Elke maand strijd je om de top van het seizoen, elke week heb je een 1-tegen-1-duel binnen de crew, en je kunt elkaar porren en aanmoedigen.",
+  "crew.aloneText": "Een crew is een paar vrienden rond één vuur. Elke maand strijd je om de top van de seizoenstabel, en je ziet hoe je het tegen elk van hen doet in Versus.",
   "crew.start": "START EEN CREW",
   "crew.joinPlaceholder": "Crew- of vriendcode",
   "crew.join": "DOE MEE",
@@ -11973,7 +11979,7 @@ const NL = {
   "crew.lockedText": "Voor een crew heb je een account nodig. Log in, zet je tent op en strijd elke maand tegen je vrienden.",
   "crew.lockedHint": "Log in om bij een crew te gaan",
   "crew.notNow": "NU NIET",
-  "crew.perkSeason": "SEIZOENSTABEL",
+  "crew.perkSeason": "SEIZOENSTABEL PER MAAND",
   "crew.perkDuels": "WEKELIJKSE DUELS",
   "crew.perkNudges": "PORREN",
   "account.setupHead": "LOG IN EN ZET JE TENT OP",
@@ -11983,7 +11989,10 @@ const NL = {
   "account.perk2b": "Crews en vrienden",
   "account.perk2": ": een seizoenstabel, wekelijkse duels, porren",
   "account.perk3b": "Je dagen bewaard",
-  "account.perk3": " op elk apparaat, je reeks ook"
+  "account.perk3": " op elk apparaat, je reeks ook",
+  "card.topPercent": "TOP % DEZE MAAND",
+  "crew.whyVersus": "Onderling · je Versus-stand tegen elke vriend",
+  "crew.perkVersus": "ONDERLING IN VERSUS"
 };
 
 return { NL };
@@ -43868,7 +43877,7 @@ const { addFriend, addToGroup, createGroup, getFriends, getGroupBoard, getGroups
 const { createAtlasSprite, isAtlasQuiet } = __modules["atlas.js"];
 const { createBadge, createMedal, getGroupMedal } = __modules["badges.js"];
 const { createBaseLine, getTent, getTentLook } = __modules["base.js"];
-const { FREE_MISSES, daysLeft, duelTable, isWeekend, monthEnd, seasonTable, weekDuels } = __modules["crew-league.js"];
+const { FREE_MISSES, daysLeft, isWeekend, monthEnd, seasonTable } = __modules["crew-league.js"];
 const { cleanColor, cleanLook } = __modules["look-parts.js"];
 const { RANK_TIERS, formatTopPercent, getDayStats, getMonthBadge, getTopPercent } = __modules["community.js"];
 const { isPreseasonMonth } = __modules["daily.js"];
@@ -44383,9 +44392,10 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const board = state.boards.get(group.id);
       if (board?.error) parts.push(element("p", "crew-card crew-empty", board.error.message));
       else {
+        // (No weekly duels any more, 3 December 2026, team request: too much. The season
+        // table is what counts; head-to-head is Versus, on the player card.)
+        if (state.view === "duels") state.view = "season";
         parts.push(createBoard(group, board.people));
-        const duel = createDuelLine(group, board.people);
-        if (duel) parts.push(duel);
       }
     }
     body.replaceChildren(...parts);
@@ -44435,7 +44445,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const link = inviteLink(state.profile.invite_code);
     code.append(element("span", "field-label", t("crew.yourCode")), element("b", "", state.profile.invite_code), keyButton("btn-secondary", navigator.share ? "share" : "link", t(navigator.share ? "camp.share" : "community.copyLink"), () => shareInvite(link)));
     const why = element("ul", "crew-why");
-    ["crew.whySeason", "crew.whyDuels", "crew.whyNudge"].forEach(key => why.appendChild(element("li", "", t(key))));
+    ["crew.whySeason", "crew.whyVersus"].forEach(key => why.appendChild(element("li", "", t(key))));
     card.append(code, why);
     return card;
   }
@@ -44479,7 +44489,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const firstDay = getDays()[0]?.dateKey || today;
     const tabs = element("div", "crew-tabs");
     tabs.setAttribute("role", "tablist");
-    [["season", t("community.season")], ["week", t("community.week")], ["day", t("crew.today")], ["duels", t("duels.tab")], ["history", t("community.history")]].forEach(([key, label]) => {
+    [["season", t("community.season")], ["week", t("community.week")], ["day", t("crew.today")], ["history", t("community.history")]].forEach(([key, label]) => {
       const tab = button(`crew-tab${state.view === key ? " is-active" : ""}`, label, () => { state.view = key; renderPanel(); });
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-selected", String(state.view === key));
@@ -44498,7 +44508,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         const weekEnd = addDays(weekStart, options.weekdays ? 4 : 6);
         content.append(element("p", "crew-rule", t("community.perDay", { range: formatRange(weekStart, weekEnd) })), createRanking(standings(people, weekStart, weekEnd), people, me, { perDay: true }));
       } else if (state.view === "day") content.appendChild(createDayView(people, me, options));
-      else if (state.view === "duels") content.appendChild(createDuels(group, people, me, firstDay, options));
       else content.appendChild(createHistory(people, firstDay, me, options));
     }
     // Rows in the older lists (week, a past day, duels) open the card too.
@@ -44633,27 +44642,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return box;
   }
 
-  // THIS WEEK'S DUEL under the board: you, the days won, your rival; a click opens DUELS.
-  function createDuelLine(group, people) {
-    if (people.length < 2) return null;
-    const me = getUser().id;
-    const week = weekDuels(people, group.id, mondayOf(today), today, leagueOptions(group));
-    const duel = week.duels.find(item => item.a.id === me || item.b.id === me);
-    const line = button("crew-card crew-duel-line", "", () => { state.view = "duels"; renderPanel(); });
-    line.appendChild(element("span", "field-label", t("crew.duelLine")));
-    if (!duel) {
-      line.appendChild(element("small", "", t("crew.noDuel")));
-      return line;
-    }
-    const flip = duel.b.id === me;
-    const them = flip ? duel.a : duel.b;
-    const mine = flip ? duel.winsB : duel.winsA, theirs = flip ? duel.winsA : duel.winsB;
-    const score = element("b", "crew-duel-score");
-    score.append(element("span", mine > theirs ? "is-up" : "", String(mine)), "–", element("span", theirs > mine ? "is-down" : "", String(theirs)));
-    line.append(createHeadshot(getTentLook(), 26, "crew-row-head"), score, createHeadshot(them.look || {}, 26, "crew-row-head"), element("span", "crew-duel-name", them.name));
-    return line;
-  }
-
   // ----- Sheets over the camp: invite, friends, crew settings, a new crew, your crews -----
 
   function openSheet(kind) {
@@ -44775,34 +44763,48 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return row;
   };
 
+  // The player card (3 December 2026, team request): DAILY is about the season table (place,
+  // season score, days this season, average and best day, this month's shield; on your own
+  // card your top % this month first), VERSUS only the head-to-head between the two of you
+  // (on your own card your record). No weekly duels, no Daily head-to-head.
   async function openCard(person) {
     const me = getUser()?.id;
     const isMe = person.isSelf || person.id === me;
     const look = isMe ? getTentLook() : person.look ? { ...cleanLook(person.look), color: person.look.color } : cleanLook({});
     const group = currentGroup();
+    const people = group ? state.boards.get(group.id)?.people || [] : [];
+    // Your own card from the crew's board when there is one (the same days the table uses).
+    if (isMe && person.isSelf) person = people.find(item => item.id === me) || person;
     const tier = tierOf(person);
+    const month = today.slice(0, 7);
     const scores = [...person.days.values()];
     const best = scores.length ? Math.max(...scores) : null;
-    const months = [...new Set([...person.days.keys()].map(dateKey => dateKey.slice(0, 7)))].filter(month => !isPreseasonMonth(month)).sort();
-    const shields = months.map(month => {
-      const tierIn = isMe ? getMonthBadge(getDays(), month).tier : getMonthBadge([...person.days.entries()].filter(([dateKey]) => dateKey.startsWith(month)).map(([dateKey, score]) => ({ dateKey, completed: true, topPercent: topPercentOf(dateKey, score) })), month).tier;
-      return { tier: tierIn, label: tierIn ? t("card.shieldOf", { name: tierIn.name, month: monthName(month) }) : monthName(month) };
+    const months = [...new Set([...person.days.keys()].map(dateKey => dateKey.slice(0, 7)))].filter(item => !isPreseasonMonth(item)).sort();
+    const shields = months.map(item => {
+      const tierIn = isMe ? getMonthBadge(getDays(), item).tier : getMonthBadge([...person.days.entries()].filter(([dateKey]) => dateKey.startsWith(item)).map(([dateKey, score]) => ({ dateKey, completed: true, topPercent: topPercentOf(dateKey, score) })), item).tier;
+      return { tier: tierIn, label: tierIn ? t("card.shieldOf", { name: tierIn.name, month: monthName(item) }) : monthName(item) };
     });
-    const daily = {
-      key: "daily", label: t("card.daily"), shields,
-      cells: [
-        [t("card.days"), String(scores.length)],
-        [t("card.avg"), scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length).toLocaleString(locale()) : "—"],
-        [t("card.best"), best === null ? "—" : best.toLocaleString(locale())],
-        [t("card.streak"), t("card.streakDays", { n: streakOf(person.days) })],
-        [t("card.shieldNow"), tier ? tier.name : "—"],
-        [t("card.seasonDays"), String([...person.days.keys()].filter(dateKey => dateKey.startsWith(today.slice(0, 7))).length)]
-      ],
-      note: isMe ? null : t("card.dailyNote")
-    };
+    const season = group ? seasonOf(group, people) : [];
+    const entry = season.find(row => row.person.id === person.id);
+    const cells = [];
+    // Your own card: which top % player you are this month (your average top %).
+    if (isMe) {
+      const badge = getMonthBadge(getDays(), month);
+      cells.push([t("card.topPercent"), badge.percent === null ? "—" : formatTopPercent(badge.percent)]);
+    }
+    if (group) {
+      cells.push([t("card.place"), entry ? t("card.placeOf", { place: t("community.ordinal", { n: entry.place }), n: people.length }) : "—"]);
+      cells.push([t("card.seasonScore"), entry ? entry.score.toLocaleString(locale()) : "—"]);
+    }
+    cells.push([t("card.seasonDays"), String([...person.days.keys()].filter(dateKey => dateKey.startsWith(month)).length)]);
+    cells.push([t("card.avg"), scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length).toLocaleString(locale()) : "—"]);
+    cells.push([t("card.best"), best === null ? "—" : best.toLocaleString(locale())]);
+    if (cells.length < 6) cells.push([t("card.shieldNow"), tier ? tier.name : "—"]);
+    const daily = { key: "daily", label: t("card.daily"), shields, cells: cells.slice(0, 6) };
     // VERSUS: your own record, or the two of you against each other.
     const rows = signedIn() ? await versusRows() : [];
     let versus;
+    let h2h = null;
     if (isMe) {
       let record = null;
       try { record = versusRecord ? versusRecord(rows, me) : null; } catch { record = null; }
@@ -44811,56 +44813,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         cells: [[t("card.matches"), String(record.matches)], [t("card.won"), `${Math.round(record.wins / record.matches * 100)}%`], [t("card.vStreak"), record.streak ? `${record.streak.kind}${record.streak.n}` : "—"], [t("card.partyWins"), String(record.partyWins)], [t("card.bestMatch"), record.best.toLocaleString(locale())], [t("card.lastFive"), wlRow(record.last.map(result => (result.won ? "W" : result.drew ? "D" : "L")))]]
       } : { key: "versus", label: t("card.versus"), cells: [], note: t("card.versusNoneYou") };
     } else {
-      const h2h = headToHead(rows, me, person.id);
+      h2h = headToHead(rows, me, person.id);
       versus = h2h.matches ? {
-        key: "versus", label: t("card.versus"), note: t("card.versusTheirs"),
+        key: "versus", label: t("card.versus"),
         cells: [[t("card.together"), String(h2h.matches)], [t("card.youWon"), String(h2h.mine)], [t("card.theyWon", { name: person.name.toUpperCase() }), String(h2h.theirs)], [t("card.lastFive"), wlRow(h2h.last)]]
       } : { key: "versus", label: t("card.versus"), cells: [], note: t("card.versusNone") };
-    }
-    // CREW: this crew's season, duels and podiums.
-    const tabs = [daily, versus];
-    let tag = "";
-    if (group) {
-      const people = state.boards.get(group.id)?.people || [];
-      const options = leagueOptions(group);
-      const firstDay = getDays()[0]?.dateKey || today;
-      const season = seasonOf(group, people);
-      const entry = season.find(row => row.person.id === person.id);
-      const duels = duelTable(people, group.id, today.slice(0, 7), today, firstDay, options).table.find(row => row.person.id === person.id);
-      let podiums = 0, won = 0;
-      for (let month = firstDay.slice(0, 7); month < today.slice(0, 7); month = addDays(`${month}-28`, 7).slice(0, 7)) {
-        if (isPreseasonMonth(month)) continue;
-        const place = seasonTable(people, month, monthEnd(month), firstDay, options).find(row => row.person.id === person.id)?.place;
-        if (place && place <= 3) podiums += 1;
-        if (place === 1) won += 1;
-      }
-      tag = `[${initials(group.name)}]`;
-      tabs.push({
-        key: "crew", label: t("card.crew"),
-        cells: [
-          [t("card.crewName"), group.name],
-          [t("card.place"), entry ? t("card.placeOf", { place: t("community.ordinal", { n: entry.place }), n: people.length }) : "—"],
-          [t("card.seasonScore"), entry ? entry.score.toLocaleString(locale()) : "—"],
-          [t("card.seasonDays"), String(entry?.played || 0)],
-          [t("card.duels"), duels ? t("duels.record", { w: duels.won, d: duels.drawn, l: duels.lost }) : "—"],
-          [t("card.podiums"), `${podiums} · ${t("card.seasonsWon")} ${won}`]
-        ]
-      });
-    }
-    // You against them in Daily: the days you both played, who scored more.
-    let vsLine = null;
-    if (!isMe && me) {
-      const mine = state.boards.get(group?.id)?.people?.find(item => item.id === me)?.days || selfPerson().days;
-      let up = 0, down = 0;
-      person.days.forEach((score, dateKey) => {
-        const yours = mine.get(dateKey);
-        if (yours == null) return;
-        if (yours > score) up += 1;
-        else if (yours < score) down += 1;
-      });
-      const h2h = headToHead(rows, me, person.id);
-      vsLine = [[t("card.vsDaily"), `${up}–${down}`]];
-      if (h2h.matches) vsLine.push([t("card.vsVersus"), `${h2h.mine}–${h2h.theirs}`]);
     }
     const below = element("div", "pcard-below");
     const actions = [];
@@ -44871,7 +44828,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       }
     } else {
       const played = person.days.has(today);
-      const iPlayed = (state.boards.get(group?.id)?.people?.find(item => item.id === me)?.days || new Map()).has(today);
+      const iPlayed = (people.find(item => item.id === me)?.days || new Map()).has(today);
       if (group && !played && !weekendOff()) {
         const poke = keyButton("btn-primary", "bell", t(nudged.has(person.id) ? "card.nudged" : "card.nudge"), () => nudge(person, poke));
         poke.disabled = nudged.has(person.id);
@@ -44881,12 +44838,13 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     }
     const titleWord = titleText(look) || t("card.rookie");
     openPlayerCard(modal, {
-      look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag, tier,
+      look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag: group ? `[${initials(group.name)}]` : "", tier,
       title: `${titleWord.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`,
       closeLabel: t("card.close"),
       versusHead: t("card.vsHead", { name: person.name.toUpperCase() }),
-      versus: vsLine,
-      tabs, actions, below
+      // Under the banner: only your head-to-head in Versus.
+      versus: h2h?.matches ? [[t("card.vsVersus"), `${h2h.mine}–${h2h.theirs}`]] : null,
+      tabs: [daily, versus], actions, below
     });
   }
 
@@ -45033,99 +44991,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         showToastNotice(error.message);
       }
     });
-    return card;
-  }
-
-  // DUELS: one rival a week (crew-league.js): your duel day by day, every duel of the week,
-  // and the season's table (3 a win, 1 a draw).
-  function createDuels(group, people, me, firstDay, options) {
-    const box = element("div", "crew-duels");
-    if (people.length < 2) {
-      box.appendChild(element("p", "community-empty", t("duels.needTwo")));
-      return box;
-    }
-    const week = weekDuels(people, group.id, mondayOf(today), today, options);
-    const mine = week.duels.find(duel => duel.a.id === me || duel.b.id === me);
-    if (mine) box.appendChild(createMyDuel(mine, me));
-    else box.appendChild(element("p", "crew-duel-note", t(week.resting.some(person => person.id === me) ? "duels.resting" : "duels.nextWeek")));
-
-    if (week.duels.length > (mine ? 1 : 0)) {
-      box.appendChild(element("span", "field-label", t("duels.thisWeek")));
-      const list = element("ol", "crew-duel-list");
-      week.duels.forEach(duel => {
-        const row = element("li", `crew-duel-row${duel === mine ? " is-you" : ""}`);
-        const side = (person, wins, other) => {
-          const cell = element("span", `crew-duel-side${wins > other && duel.over ? " is-winner" : ""}`);
-          cell.append(createHeadshot(person.id === me ? getTentLook() : person.look, 26, "crew-duel-head"), element("span", "", person.id === me ? t("crew.you") : person.name));
-          return cell;
-        };
-        const [left, leftWins, right, rightWins] = duel.b.id === me ? [duel.b, duel.winsB, duel.a, duel.winsA] : [duel.a, duel.winsA, duel.b, duel.winsB];
-        row.append(side(left, leftWins, rightWins), element("b", "crew-duel-score", `${leftWins}–${rightWins}`), side(right, rightWins, leftWins));
-        list.appendChild(row);
-      });
-      box.appendChild(list);
-      if (week.resting.length) box.appendChild(element("p", "community-range", t("duels.rests", { name: week.resting.map(person => person.name).join(", ") })));
-    }
-
-    const { table } = duelTable(people, group.id, today.slice(0, 7), today, firstDay, options);
-    box.appendChild(element("span", "field-label", t("duels.season", { month: monthName(today.slice(0, 7)) })));
-    if (!table.length) box.appendChild(element("p", "community-range", t("duels.noneYet")));
-    else {
-      const list = element("ol", "board-list community-board crew-duel-table");
-      table.forEach(entry => {
-        const row = element("li", "board-row");
-        row.classList.toggle("is-you", entry.person.id === me);
-        const medal = getGroupMedal(entry.place);
-        const rank = element("span", "board-rank");
-        if (medal) rank.appendChild(createMedal(medal, 26));
-        else rank.textContent = `#${entry.place}`;
-        const record = element("span", "board-extra", t("duels.record", { w: entry.won, d: entry.drawn, l: entry.lost }));
-        record.title = t("duels.days", { won: entry.daysFor, lost: entry.daysAgainst });
-        row.append(rank, memberName(entry.person), record, element("strong", "board-score", t("duels.points", { n: entry.points })));
-        list.appendChild(row);
-      });
-      box.appendChild(list);
-    }
-    box.appendChild(element("p", "community-range", t(options.weekdays ? "duels.ruleWork" : "duels.rule")));
-    return box;
-  }
-
-  // Your duel this week: both of you, the days won, and each day of the week.
-  function createMyDuel(duel, me) {
-    const flip = duel.b.id === me; // you on the left
-    const you = flip ? duel.b : duel.a;
-    const them = flip ? duel.a : duel.b;
-    const yourWins = flip ? duel.winsB : duel.winsA;
-    const theirWins = flip ? duel.winsA : duel.winsB;
-    const card = element("div", "crew-duel");
-    const face = (person, look, label) => {
-      const side = element("div", "crew-duel-face");
-      const ring = element("span", "crew-face-ring");
-      ring.appendChild(createHeadshot(look, 40, "crew-face-head"));
-      side.append(ring, element("small", "", label));
-      return side;
-    };
-    const score = element("div", "crew-duel-big");
-    score.append(element("strong", "", `${yourWins}–${theirWins}`), element("small", "", t("duels.daysWon")));
-    card.append(face(you, getTentLook(), t("crew.you")), score, face(them, them.look || {}, them.name));
-    const lead = yourWins - theirWins;
-    let status;
-    if (duel.over) status = lead > 0 ? t("duels.youWon", { name: them.name }) : lead < 0 ? t("duels.theyWon", { name: them.name }) : t("duels.drawn", { name: them.name });
-    else status = `${lead > 0 ? t("duels.youLead") : lead < 0 ? t("duels.theyLead", { name: them.name }) : t("duels.level")} · ${t("duels.left", { n: duel.open })}`;
-    card.appendChild(element("p", `crew-duel-status${duel.over ? (lead > 0 ? " is-win" : lead < 0 ? " is-loss" : "") : ""}`, status));
-    const days = element("div", "crew-duel-days");
-    duel.days.forEach(day => {
-      const yours = flip ? day.b : day.a;
-      const theirs = flip ? day.a : day.b;
-      const won = day.winner && (day.winner === "a") !== flip;
-      const cell = element("span", `crew-duel-day${day.open ? " is-open" : day.winner ? (won ? " is-you" : " is-them") : " is-none"}${day.date === today ? " is-today" : ""}`);
-      cell.appendChild(element("b", "", new Date(`${day.date}T00:00:00Z`).toLocaleDateString(locale(), { weekday: "narrow", timeZone: "UTC" })));
-      cell.appendChild(element("small", "", day.open ? "·" : day.winner ? (won ? "✓" : "✕") : "–"));
-      const fmt = value => (value === null ? t("duels.missed") : value.toLocaleString(locale()));
-      cell.title = day.future ? "" : `${t("crew.you")} ${fmt(yours)} · ${them.name} ${day.date === today && theirs === null ? t("duels.notYet") : fmt(theirs)}`;
-      days.appendChild(cell);
-    });
-    card.appendChild(days);
     return card;
   }
 
@@ -45624,7 +45489,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       // Signed out the card is locked (engine.js renderHero): what a crew gives you, as chips.
       if (!signedIn()) {
         const perks = element("div", "hero-crew-perks");
-        ["crew.perkSeason", "crew.perkDuels", "crew.perkNudges"].forEach(key => perks.appendChild(element("span", "", t(key))));
+        [["star", "crew.perkSeason"], ["swords", "crew.perkVersus"]].forEach(([icon, key]) => {
+          const chip = element("span");
+          chip.append(pixelIcon(icon), t(key));
+          perks.appendChild(chip);
+        });
         parts.push(perks);
       } else parts.push(element("p", "hero-crew-text", note));
       if (signedIn() && data && !data.error && !data.friends.length) parts.push(button("hero-side", t(navigator.share ? "camp.share" : "community.copyLink"), event => { event.stopPropagation(); shareInvite(inviteLink(data.profile.invite_code)); }));
@@ -45656,10 +45525,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         const index = season.findIndex(row => row.person.id === me);
         const you = season[index] || null;
         const other = you ? (index > 0 ? season[index - 1] : season[1]) : null;
-        const week = weekDuels(people, group.id, mondayOf(today), today, options);
-        const duel = week.duels.find(item => item.a.id === me || item.b.id === me);
-        const mine = duel && (duel.a.id === me ? { rival: duel.b.name, won: duel.winsA, lost: duel.winsB } : { rival: duel.a.name, won: duel.winsB, lost: duel.winsA });
-        const record = duelTable(people, group.id, month, today, firstDay, options).table.find(row => row.person.id === me);
         const weekend = options.weekdays && isWeekend(today);
         return {
           id: group.id,
@@ -45668,8 +45533,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           score: you?.score ?? null,
           days: you?.played || 0,
           gap: other ? { ahead: index === 0, n: Math.abs(you.score - other.score), name: other.person.name } : null,
-          duel: mine || null,
-          record: record ? { w: record.won, d: record.drawn, l: record.lost } : null,
           today: weekend ? null : { played: people.filter(person => person.days.has(today)).length, total: people.length, waiting: people.filter(person => person.id !== me && !person.days.has(today)) },
           daysLeft: daysLeft(month, today, options),
           work: options.weekdays
@@ -55163,12 +55026,9 @@ function renderCrewPanel() {
     return value;
   };
   const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
-  const duel = crew.duel ? (() => { const value = panelEl("b", "", t("crew.duelVs", { name: crew.duel.rival })); value.append(panelEl("span", crew.duel.won > crew.duel.lost ? "is-win" : "", `${crew.duel.won}–${crew.duel.lost}`)); return value; })() : null;
   body.replaceChildren(
     head,
     panelBig([[crew.place ? t("community.ordinal", { n: crew.place }) : "–", t("crew.place")], [crew.score === null ? "–" : num(crew.score), t("crew.score")], [num(crew.days), t("crew.days")]]),
-    ...(duel ? [panelLine(t("crew.duel"), duel)] : []),
-    ...(crew.record ? [panelLine(t("crew.record"), t("crew.recordValue", crew.record))] : []),
     ...(crew.gap ? [panelLine(t("crew.season"), t(crew.gap.ahead ? "community.ahead" : "community.behind", { n: num(crew.gap.n), name: crew.gap.name }))] : []),
     ...(crew.today ? [panelLine(t("crew.today"), todayValue())] : []),
     ...(data.reaction ? [panelLine(t("crew.reaction"), t("crew.reactionValue", data.reaction))] : []),
