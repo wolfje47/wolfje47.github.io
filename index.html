@@ -6661,6 +6661,13 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 .hero-crew-perks span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--muted); }
 .hero-crew-perks .px-ic { width: 12px; height: 12px; color: var(--gold); }
 
+/* Versus chat (3 December 2026): a line under the stickers, and messages float up as
+   speech bubbles like the stickers do. */
+.duel-chat { margin-top: 2px; }
+.duel-chat input { min-width: 0; }
+.duel-chat-pop { animation-duration: 4.2s; max-width: min(260px, 70vw); }
+.duel-chat-text { padding: 6px 10px; border: 2px solid var(--who, var(--text)); border-radius: 10px; background: rgba(4, 6, 13, 0.92); color: var(--text); font: 14px/1.3 var(--font-body, "Space Grotesk", sans-serif); text-align: center; overflow-wrap: anywhere; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -9424,7 +9431,9 @@ const EN = {
   "duel.orType": "Or type a country…",
   "duel.noFigure": "There's no figure for {name} in this ranking.",
   "duel.highsRank": "#{rank} {name}",
+  "duel.icebergHintGlobe": "Type a country or click it on the globe. The first one on the list counts.",
   "duel.icebergHint": "Type an answer. The first one on the list counts.",
+  "duel.icebergPlaceholderGlobe": "Type or pick a country…",
   "duel.icebergPlaceholder": "Your answer…",
   "duel.icebergSend": "SEND",
   "duel.icebergWrong": "“{text}” isn't one of the answers. Try another.",
@@ -9541,6 +9550,9 @@ const EN = {
   "duel.noBorder": "{a} doesn't border {b}.",
   "duel.undo": "↶ Undo the last country",
   "duel.more": "More",
+  "duel.chatPlaceholder": "Say something nice…",
+  "duel.chatSend": "SEND",
+  "duel.chatClean": "Keep it friendly: no swearing.",
   "duel.stickers": "Send a sticker",
   "duel.sticker.gg": "GG",
   "duel.sticker.fire": "On fire",
@@ -9566,6 +9578,9 @@ const EN = {
   "duel.theyWin": "{name} wins the round",
   "duel.draw": "A draw",
   "duel.speed": "{base} × {x} for speed",
+  "duel.pinPeek": "Everyone's pins",
+  "duel.pinPlaced": "Pin placed",
+  "duel.showPlace": "SHOW THE PLACE ›",
   "duel.noAnswer": "No answer",
   "duel.km": "{km} {unit} away",
   "duel.guessed": n => `Guessed ${n.value}: ${n.n} ${Number(n.n) === 1 ? "country" : "countries"} in between`,
@@ -11538,7 +11553,9 @@ const NL = {
   "duel.orType": "Of typ een land…",
   "duel.noFigure": "Er is geen cijfer voor {name} in deze ranglijst.",
   "duel.highsRank": "#{rank} {name}",
+  "duel.icebergHintGlobe": "Typ een land of klik het aan op de globe. Het eerste dat op de lijst staat, telt.",
   "duel.icebergHint": "Typ een antwoord. Het eerste dat op de lijst staat, telt.",
+  "duel.icebergPlaceholderGlobe": "Typ of kies een land…",
   "duel.icebergPlaceholder": "Jouw antwoord…",
   "duel.icebergSend": "STUUR",
   "duel.icebergWrong": "“{text}” is geen van de antwoorden. Probeer een ander.",
@@ -11650,6 +11667,9 @@ const NL = {
   "duel.noBorder": "{a} grenst niet aan {b}.",
   "duel.undo": "↶ Laatste land ongedaan maken",
   "duel.more": "Meer",
+  "duel.chatPlaceholder": "Zeg iets aardigs…",
+  "duel.chatSend": "STUUR",
+  "duel.chatClean": "Hou het vriendelijk: niet schelden.",
   "duel.stickers": "Stuur een sticker",
   "duel.sticker.gg": "GG",
   "duel.sticker.fire": "In vuur en vlam",
@@ -11675,6 +11695,9 @@ const NL = {
   "duel.theyWin": "{name} wint de ronde",
   "duel.draw": "Gelijkspel",
   "duel.speed": "{base} × {x} voor snelheid",
+  "duel.pinPeek": "Ieders speld",
+  "duel.pinPlaced": "Speld gezet",
+  "duel.showPlace": "TOON DE PLEK ›",
   "duel.noAnswer": "Geen antwoord",
   "duel.km": "{km} {unit} ernaast",
   "duel.guessed": n => `Gok ${n.value}: ${n.n} ${Number(n.n) === 1 ? "land" : "landen"} ertussen`,
@@ -19272,7 +19295,7 @@ const EXISTING_COUNTRIES = [
   { name: "Poland", aliases: ["Republic of Poland"], iso: "PL", continent: "Europe", subregion: "Central Europe", lat: 51.920, lon: 19.145, area: 312696, population: 37700000, borders: ["BY", "CZ", "DE", "LT", "RU", "SK", "UA"], isLandlocked: false, languages: ["Polish"], trivia: "Warsaw's historic center was rebuilt after World War II, reflecting the country's resilience." },
   { name: "Portugal", aliases: ["Portuguese Republic"], iso: "PT", continent: "Europe", subregion: "Southern Europe", lat: 39.400, lon: -8.224, area: 92090, population: 10400000, borders: ["ES"], isLandlocked: false, languages: ["Portuguese"], trivia: "This Atlantic-facing country was once at the center of a far-reaching maritime age." },
   { name: "Russia", aliases: ["Russian Federation"], iso: "RU", continent: "Europe", subregion: "Eastern Europe", lat: 61.524, lon: 105.319, area: 17098242, population: 144000000, borders: ["AZ", "BY", "CN", "EE", "FI", "GE", "KZ", "KP", "LV", "LT", "MN", "NO", "PL", "UA"], isLandlocked: false, languages: ["Russian"], trivia: "The world's largest country spans eleven time zones from Europe to the Pacific." },
-  { name: "Saudi Arabia", aliases: ["Kingdom of Saudi Arabia", "KSA"], iso: "SA", continent: "Asia", subregion: "Western Asia", lat: 23.886, lon: 45.079, area: 2149690, population: 37000000, borders: ["IQ", "JO", "KW", "OM", "QA", "AE", "YE"], isLandlocked: false, languages: ["Arabic"], trivia: "The holy cities of Mecca and Medina are located in this large Arabian Peninsula nation." },
+  { name: "Saudi Arabia", aliases: ["Kingdom of Saudi Arabia", "KSA", "Saudi"], iso: "SA", continent: "Asia", subregion: "Western Asia", lat: 23.886, lon: 45.079, area: 2149690, population: 37000000, borders: ["IQ", "JO", "KW", "OM", "QA", "AE", "YE"], isLandlocked: false, languages: ["Arabic"], trivia: "The holy cities of Mecca and Medina are located in this large Arabian Peninsula nation." },
   { name: "Singapore", aliases: ["Republic of Singapore"], iso: "SG", continent: "Asia", subregion: "South-eastern Asia", lat: 1.352, lon: 103.820, area: 734, population: 5900000, borders: ["MY"], isLandlocked: false, languages: ["English", "Malay", "Mandarin Chinese", "Tamil"], trivia: "This compact island city-state sits near a major maritime crossroads in Southeast Asia." },
   { name: "South Africa", aliases: ["Republic of South Africa", "RSA"], iso: "ZA", continent: "Africa", subregion: "Southern Africa", lat: -30.559, lon: 22.938, area: 1221037, population: 62000000, borders: ["BW", "LS", "MZ", "NA", "SZ", "ZW"], isLandlocked: false, languages: ["Zulu", "Xhosa", "Afrikaans", "English"], trivia: "This country has three capital cities and a coastline on both the Atlantic and Indian oceans." },
   { name: "South Korea", aliases: ["Republic of Korea", "Korea", "ROK"], iso: "KR", continent: "Asia", subregion: "Eastern Asia", lat: 35.908, lon: 127.767, area: 100210, population: 51700000, borders: ["KP"], isLandlocked: false, languages: ["Korean"], trivia: "Seoul's technology and pop culture have helped this peninsula nation reach a global audience." },
@@ -26233,6 +26256,13 @@ const DUEL_STICKERS = ["gg", "fire", "lol", "wow", "thumbs", "crown"];
 const EMOTE_LIMIT = 4;
 const EMOTE_GAP_MS = 1200;
 const EMOTE_KEEP = 24;
+// Chat (3 December 2026, team request): short messages at the same moments as stickers,
+// checked for swearing (profanity.js, also on the server). At most CHAT_LIMIT per player per
+// round (and on the end screen), not two within CHAT_GAP_MS; the last CHAT_KEEP stay.
+const CHAT_MAX = 80;
+const CHAT_LIMIT = 8;
+const CHAT_GAP_MS = 1500;
+const CHAT_KEEP = 30;
 
 // How long each round's clock runs, in ms. Bid It has two clocks: bidding, then naming.
 const DUEL_TIMES = {
@@ -26593,7 +26623,7 @@ const rematchHost = state => rematchIn(state)[0] || null; // seat a while it's i
 const rematchReady = state => rematchIn(state).filter(seat => state.rematch?.ready?.[seat]);
 
 
-return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, typoDistance, typoLimit, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
+return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, CHAT_MAX, CHAT_LIMIT, CHAT_GAP_MS, CHAT_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, typoDistance, typoLimit, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
 })();
 
 // ---- stats-data.js
@@ -35232,14 +35262,23 @@ class PixelGlobe {
   // Turn and zoom so both points are in view, with some room around them (Drop a Pin's
   // reveal: your pin and the place). Never closer than the usual close-up limit.
   showBoth(a, b, duration = 900) {
-    const va = this.latLonToVector3(a.lat, a.lon).normalize();
-    const vb = this.latLonToVector3(b.lat, b.lon).normalize();
-    const angle = Math.acos(THREE.MathUtils.clamp(va.dot(vb), -1, 1));
-    const mid = angle > 3.1 ? va.clone() : va.clone().add(vb).normalize();
+    this.showAll([a, b], duration);
+  }
+  // The same for any number of points (every pin in a Versus round, and the place).
+  showAll(points, duration = 900) {
+    const vectors = points.filter(Boolean).map(p => this.latLonToVector3(p.lat, p.lon).normalize());
+    if (!vectors.length) return;
+    // Centre on the middle of the two points farthest apart (an average would lean towards
+    // pins that sit together and push a lone one over the edge).
+    let pair = [vectors[0], vectors[0]], widest = -1;
+    vectors.forEach((a, i) => vectors.slice(i + 1).forEach(b => { const d = 1 - a.dot(b); if (d > widest) { widest = d; pair = [a, b]; } }));
+    const sum = pair[0].clone().add(pair[1]);
+    const mid = sum.length() < 0.05 ? pair[0].clone() : sum.normalize();
     const { lat, lon } = this.vectorToLatLon(mid);
+    const angle = Math.max(...vectors.map(v => Math.acos(THREE.MathUtils.clamp(v.dot(mid), -1, 1)))) * 2;
     // How far the camera must be for a point `half` radians off-centre to sit at ~45% of the
     // smaller half of the view.
-    const half = Math.min(angle / 2, 1.2);
+    const half = Math.min(angle / 2, 1.35);
     const aspect = this.camera.aspect || 1;
     const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * Math.min(1, aspect));
     const room = Math.tan(halfFov * 0.45);
@@ -43247,6 +43286,9 @@ const JOINED = /(fuck|shit|cunt|bitch|whore|kanker|klotzak|godverdom|wanker|fago
 const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s", "!": "i" };
 
 function isClean(text) {
+  // A star or hash standing in for a letter ("f*ck", "sh#t"): try it as each vowel.
+  const raw = String(text || "").toLowerCase();
+  if (/[*#]/.test(raw)) return [..."aeiou"].every(vowel => isClean(raw.replace(/[*#]/g, vowel)));
   const plain = String(text || "").toLowerCase().replace(/[013457@$!]/g, char => LEET[char]);
   const squeezed = plain.replace(/([a-z])\1+/g, "$1");
   if (WORDS.test(plain) || WORDS.test(squeezed)) return false;
@@ -45995,7 +46037,8 @@ const { COUNTRIES, TERRITORIES } = __modules["countries.js"];
 const { BORDER_KM } = __modules["border-data.js"];
 const { formatValue, getStat } = __modules["extremes.js"];
 const { DUEL_CATEGORIES, GUESS_SHOWN } = __modules["duel-categories.js"];
-const { BID_MAX, BID_MIN, BID_POINTS, BID_STRIKES, DUEL_STICKERS, EMOTE_LIMIT, DUEL_MAX_ROUND, DUEL_MAX_SPEED_BONUS, DUEL_ROUNDS, DUEL_TIMES, GRACE_MS, GUESS_COST_PER_COUNTRY, PIN_RADII, ROUTE_STEP_PENALTY, PARTY_MIN_START, activeSeats, canStep, rematchHost, rematchIn, rematchReady, rematchSeats, rivalOf, roundTime, routeGraph, seatsOf, standings } = __modules["duel-rules.js"];
+const { isClean } = __modules["profanity.js"];
+const { BID_MAX, BID_MIN, BID_POINTS, BID_STRIKES, DUEL_STICKERS, EMOTE_LIMIT, CHAT_MAX, CHAT_LIMIT, DUEL_MAX_ROUND, DUEL_MAX_SPEED_BONUS, DUEL_ROUNDS, DUEL_TIMES, GRACE_MS, GUESS_COST_PER_COUNTRY, PIN_RADII, ROUTE_STEP_PENALTY, PARTY_MIN_START, activeSeats, canStep, rematchHost, rematchIn, rematchReady, rematchSeats, rivalOf, roundTime, routeGraph, seatsOf, standings } = __modules["duel-rules.js"];
 const { getTentLook } = __modules["base.js"];
 const { stickerCanvas } = __modules["stickers.js"];
 const { callDuel, findOpenDuel, getUser, isConfigured, watchDuel } = __modules["auth.js"];
@@ -46076,7 +46119,12 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   // button), a live update doesn't rebuild it under you: it waits until you let go.
   let pressed = false;
   let renderWaiting = false;
-  panel.addEventListener("pointerdown", () => { pressed = true; });
+  // A press that never got its pointerup (it happens) stops holding redraws after PRESS_MAX_MS.
+  let pressedAt = 0;
+  const PRESS_MAX_MS = 4000;
+  panel.addEventListener("pointerdown", () => { pressed = true; pressedAt = performance.now(); });
+  // Dragging (the slider) keeps the press fresh.
+  panel.addEventListener("pointermove", () => { if (pressed) pressedAt = performance.now(); });
   const letGo = () => {
     if (!pressed) return;
     setTimeout(() => {
@@ -46143,6 +46191,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (!open && live) { onMatchStart(); show(); }
     render();
     showEmotes();
+    showChat();
     notify();
   }
   async function send(action, body = {}) {
@@ -46393,6 +46442,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (style === "highs") pickHighs(country);
     if (style === "route") addToRoute(country);
     if (style === "paint") togglePaint(country);
+    if (style === "iceberg") sendIceberg(countryName(country));
   }
   // While a round is played: your own pin, route or paint.
   function drawPlay() {
@@ -46415,6 +46465,9 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       globe.setHighlights((local.painted || []).map(iso => ({ country: COUNTRY.get(iso), color: hex(COLORS.neutral), fill: true })));
     } else if (round.style === "highs" && local.iso) {
       globe.setHighlights([{ country: COUNTRY.get(local.iso), color: hex(COLORS.you), pulse: true, focus: true }]);
+    } else if (round.style === "iceberg" && round.question.countries) {
+      // Countries you tried that aren't on the list, in red.
+      globe.setHighlights((local.misses || []).map(findCountry).filter(Boolean).map(country => ({ country, color: hex(COLORS.wrong), fill: true })));
     } else globe.setHighlights([]);
   }
 
@@ -46444,6 +46497,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       sounds.playError();
       local.misses = [...(local.misses || []), typed];
       showToastNotice(t("duel.icebergWrong", { text: typed }), { problem: true });
+      drawPlay();
       renderPanel();
     } else if (outcome?.right) sounds.playGuess();
   }
@@ -46641,7 +46695,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     top.hidden = !s || ["lobby", "versus", "done"].includes(s.phase);
     if (top.hidden) return;
     // While Blind Paint is still lighting up, the scores wait too.
-    const held = paintRevealing() ? s.rounds[s.round].result : null;
+    // And while Drop a Pin shows only everyone's pins (pinPeeking).
+    const held = paintRevealing() || pinPeeking() ? s.rounds[s.round].result : null;
     const totals = Object.fromEntries(seats().map(who => [who, s.totals[who] - (held?.[who]?.points || 0)]));
     const locks = Object.fromEntries(seats().map(who => [who, (s.phase === "play" && s.locked?.[who]) || (s.phase === "intro" && s.ready?.[who])]));
     const rival = them(totals);
@@ -46659,13 +46714,21 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
 
   function renderPanel() {
     if (!open) return;
-    if (pressed) { renderWaiting = true; return; }
+    if (pressed && performance.now() - pressedAt < PRESS_MAX_MS) {
+      renderWaiting = true;
+      setTimeout(() => { if (renderWaiting && pressed) renderPanel(); }, PRESS_MAX_MS - (performance.now() - pressedAt) + 50);
+      return;
+    }
+    pressed = false;
+    renderWaiting = false;
     const s = state();
     view.dataset.phase = s?.phase || "start";
     // No globe while it has nothing to show (29 November 2026, team request): picking a
     // category, the question card, Bid It's auction, Closest Guess and Iceberg.
     const style = s?.rounds?.[s.round]?.style;
-    view.dataset.globe = ["pick", "intro", "bid"].includes(s?.phase) || (s?.phase === "play" && ["iceberg", "guess"].includes(style)) ? "off" : "on";
+    // An Iceberg question whose answers are all countries keeps the globe: click or type.
+    const countryIceberg = style === "iceberg" && s?.rounds?.[s.round]?.question?.countries;
+    view.dataset.globe = ["pick", "intro", "bid"].includes(s?.phase) || (s?.phase === "play" && ((style === "iceberg" && !countryIceberg) || style === "guess")) ? "off" : "on";
     if (s?.phase !== "versus") leaveVersus();
     if (!isConfigured || !getUser()) return renderSignedOut();
     if (!match) return renderStart();
@@ -46686,7 +46749,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       if (s.phase === "play") { drawPlay(); focusRound(round); }
       if (s.phase === "name" || s.phase === "bid") drawList(null);
     }
-    globe.setClickable((s.phase === "play" && !s.locked[me()] && ["highs", "pin", "route", "paint"].includes(s.rounds[s.round]?.style)) || (s.phase === "name" && s.bid?.bidder === me()));
+    globe.setClickable((s.phase === "play" && !s.locked[me()] && (["highs", "pin", "route", "paint"].includes(s.rounds[s.round]?.style) || (s.rounds[s.round]?.style === "iceberg" && s.rounds[s.round].question?.countries))) || (s.phase === "name" && s.bid?.bidder === me()));
     if (s.phase === "pick") renderPick();
     else if (s.phase === "intro") renderIntro();
     else if (s.phase === "play") renderPlay();
@@ -46726,6 +46789,10 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       const country = COUNTRY.get(round.question.iso);
       globe.setHighlights([{ country, color: hex(COLORS.neutral), focus: true, fill: true }]);
       globe.rotateTo(country.lat, country.lon);
+    } else {
+      // Highs & Lows, Drop a Pin, Blind Paint, Iceberg: the whole globe again, not still
+      // zoomed in on the last round's answer.
+      globe.zoomTo(1);
     }
   }
 
@@ -46998,7 +47065,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       go.disabled = !local.iso || !ready;
       parts.push(el("p", "duel-hint", t(picked ? "duel.highsPicked" : "duel.highsHint")), chips, countryEntry(country => pickHighs(country), t("duel.orType"), !ready), go);
     } else if (round.style === "iceberg") {
-      parts.push(el("p", "duel-hint", t("duel.icebergHint")), icebergEntry(!ready));
+      parts.push(el("p", "duel-hint", t(round.question.countries ? "duel.icebergHintGlobe" : "duel.icebergHint")), icebergEntry(!ready, round.question.countries));
       if ((local.misses || []).length) {
         const misses = el("div", "duel-chips");
         local.misses.forEach(text => misses.append(el("span", "duel-chip is-wrong", text)));
@@ -47022,22 +47089,25 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   // round, so a live update doesn't wipe what you're typing.
   // Iceberg's answer box: kept across renders within a round, like countryEntry.
   let icebergBox = null;
-  function icebergEntry(disabled) {
+  function icebergEntry(disabled, countries = false) {
     if (icebergBox?.key === localKey) { icebergBox.field.disabled = disabled; return icebergBox.node; }
     const form = el("form", "input-group duel-entry");
     const field = el("input");
-    Object.assign(field, { type: "text", autocomplete: "off", placeholder: t("duel.icebergPlaceholder"), disabled, maxLength: 80 });
-    field.setAttribute("aria-label", t("duel.icebergPlaceholder"));
-    const send = button(t("duel.icebergSend"), "duel-go", () => {});
-    send.type = "submit";
-    form.append(field, send);
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
+    const placeholder = t(countries ? "duel.icebergPlaceholderGlobe" : "duel.icebergPlaceholder");
+    Object.assign(field, { type: "text", autocomplete: "off", placeholder, disabled, maxLength: 80 });
+    field.setAttribute("aria-label", placeholder);
+    // The button sends itself (a touch acts on pointerdown and swallows the click, so a
+    // submit button would never submit on a phone); Enter submits the form.
+    const submit = async () => {
       const text = field.value;
+      if (!text.trim()) return focusSoon(field);
       field.value = "";
       await sendIceberg(text);
       focusSoon(field);
-    });
+    };
+    const send = button(t("duel.icebergSend"), "duel-go", submit);
+    form.append(field, send);
+    form.addEventListener("submit", event => { event.preventDefault(); submit(); });
     icebergBox = { key: localKey, node: form, field };
     if (!disabled) focusSoon(field);
     return form;
@@ -47458,11 +47528,18 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     globe.setGuessPath([]);
     if (round.style === "pin") {
       globe.setHighlights([]);
+      const pins = [me(), ...others()].filter(who => r[who]?.pin);
+      pins.forEach(who => globe.addMarker(r[who].pin.lat, r[who].pin.lon, who === me() ? COLORS.you : colorOf(who), nameOf(who), "", { pin: true }));
+      if (pinStage === "pins") {
+        // First only everyone's pins (3 December 2026, from a playtest: it went straight to
+        // the answer and you never saw where the others put theirs).
+        if (pins.length) globe.showAll(pins.map(who => r[who].pin)); else globe.rotateTo(r.answer.lat, r.answer.lon);
+        return;
+      }
       globe.addMarker(r.answer.lat, r.answer.lon, COLORS.answer, t("duel.answer"), "✓", { pin: true });
-      if (you.pin) globe.addMarker(you.pin.lat, you.pin.lon, COLORS.you, nameOf(me()), "", { pin: true });
-      others().forEach((who, index) => { const pin = r[who]?.pin; if (pin) globe.addMarker(pin.lat, pin.lon, colorOf(who), nameOf(who), "", { pin: true }); });
-      if (you.pin) globe.setGuessPath([you.pin, { lat: r.answer.lat, lon: r.answer.lon }]);
-      if (you.pin) globe.showBoth(you.pin, r.answer); else globe.rotateTo(r.answer.lat, r.answer.lon);
+      // A line from every pin to the place: one path that goes pin, place, pin, place, …
+      globe.setGuessPath(pins.flatMap(who => [r[who].pin, r.answer]));
+      globe.showAll([...pins.map(who => r[who].pin), r.answer]);
     } else if (round.style === "route") {
       const example = [round.question.start, ...(r.answer.example || [])];
       const mine = you.route || [];
@@ -47558,6 +47635,51 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     });
     return bar;
   }
+  // Chat (3 December 2026, team request): a line of text at the same moments as stickers. The
+  // browser checks for swearing straight away (profanity.js), the referee has the last word.
+  // Kept across renders within a round, like the Iceberg box, so a live update doesn't wipe it.
+  let chatBox = null;
+  function chatEntry() {
+    const s = state();
+    const key = `${match.id}:${s.phase === "done" ? "end" : s.round}`;
+    const used = (s.chat || []).filter(entry => entry.seat === me() && entry.key === (s.phase === "done" ? "end" : String(s.round))).length;
+    if (chatBox?.key === key) { chatBox.field.disabled = used >= CHAT_LIMIT; return chatBox.node; }
+    const form = el("form", "input-group duel-entry duel-chat");
+    const field = el("input");
+    Object.assign(field, { type: "text", autocomplete: "off", enterKeyHint: "send", placeholder: t("duel.chatPlaceholder"), maxLength: CHAT_MAX, disabled: used >= CHAT_LIMIT });
+    field.setAttribute("aria-label", t("duel.chatPlaceholder"));
+    const submit = async () => {
+      const text = field.value.replace(/\s+/g, " ").trim();
+      if (!text) return;
+      if (!isClean(text)) { sounds.playError(); showToastNotice(t("duel.chatClean"), { problem: true }); return; }
+      field.value = "";
+      await move({ type: "chat", text });
+    };
+    const send = button(t("duel.chatSend"), "duel-go is-small", submit);
+    form.append(field, send);
+    form.addEventListener("submit", event => { event.preventDefault(); submit(); });
+    chatBox = { key, node: form, field };
+    return form;
+  }
+  // New messages float up like stickers, as a speech bubble with the sender's name.
+  let chatSeen = { match: null, at: 0 };
+  function showChat() {
+    const s = state();
+    if (!match || !s) return;
+    const list = s.chat || [];
+    const newest = list.reduce((max, entry) => Math.max(max, entry.at), 0);
+    if (chatSeen.match !== match.id) { chatSeen = { match: match.id, at: newest }; return; }
+    list.filter(entry => entry.at > chatSeen.at).forEach((entry, index) => {
+      const pop = el("div", `duel-emote duel-chat-pop${entry.seat === me() ? " is-you" : ""}`);
+      pop.style.setProperty("--who", colorOf(entry.seat));
+      pop.style.left = `${22 + ((seats().indexOf(entry.seat) * 19 + index * 11) % 56)}%`;
+      pop.append(el("span", "duel-chat-text", entry.text), el("span", "duel-emote-name", label(entry.seat)));
+      emoteLayer.append(pop);
+      setTimeout(() => pop.remove(), 4200);
+      if (entry.seat !== me()) sounds.playClick();
+    });
+    chatSeen.at = Math.max(chatSeen.at, newest);
+  }
   // The end screen is rebuilt when anything changes (a sticker, a rematch vote): stay on the
   // page you swiped to.
   function keepPage(pages) {
@@ -47590,6 +47712,22 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     emotesSeen.at = Math.max(emotesSeen.at, newest);
   }
 
+  let pinStage = null;
+  let pinTimer = 0;
+  const PIN_PEEK_MS = 2600;
+  function showPinPlace() {
+    clearTimeout(pinTimer);
+    if (pinStage !== "pins") return;
+    pinStage = "place";
+    render();
+  }
+  // Drop a Pin's result is in but the place isn't shown yet (also before renderReveal first
+  // ran for this round, since the top bar is drawn first).
+  function pinPeeking() {
+    const s = state();
+    if (s?.phase !== "reveal" || s.rounds[s.round]?.style !== "pin") return false;
+    return revealPlayed !== `${match.id}:${s.round}` || pinStage === "pins";
+  }
   function renderReveal() {
     const s = state();
     const round = s.rounds[s.round];
@@ -47598,8 +47736,31 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (revealPlayed !== key) {
       revealPlayed = key;
       paintView = null;
+      clearTimeout(pinTimer);
+      pinStage = round.style === "pin" ? "pins" : null;
       drawReveal(round);
-      if (round.style !== "paint") { if (r.winner === me()) sounds.playGuess(); else if (r.winner) sounds.playError(); }
+      if (pinStage) pinTimer = setTimeout(showPinPlace, PIN_PEEK_MS);
+      else if (round.style !== "paint") { if (r.winner === me()) sounds.playGuess(); else if (r.winner) sounds.playError(); }
+    }
+    // Drop a Pin: first everyone's pins, then the place (after PIN_PEEK_MS, or a click).
+    if (pinStage === "pins") {
+      const pinCols = el("div", `duel-cols${isParty() ? " is-party" : ""}`);
+      const everyone = isParty() ? seats() : [me(), them()];
+      pinCols.dataset.n = String(everyone.length);
+      for (const who of everyone) {
+        const side = el("div", "duel-side");
+        side.dataset.who = who === me() ? "you" : "them";
+        side.style.setProperty("--me", colorOf(who));
+        side.append(el("span", "duel-kicker", label(who)), el("small", "duel-detail", r[who]?.pin ? t("duel.pinPlaced") : t("duel.noAnswer")));
+        pinCols.append(side);
+      }
+      fillPanel(head(roundKicker(), t("duel.pinPeek")), pinCols, button(t("duel.showPlace"), "duel-go", showPinPlace));
+      return;
+    }
+    if (pinStage === "place") {
+      pinStage = "done";
+      drawReveal(round);
+      if (r.winner === me()) sounds.playGuess(); else if (r.winner) sounds.playError();
     }
     // Everyone, best first in a Party (you first in a 1v1).
     const order = isParty() ? [...seats()].sort((x, y) => (r[y]?.points || 0) - (r[x]?.points || 0)) : [me(), them()];
@@ -47647,7 +47808,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const ready = s.ready[me()];
     const next = button(ready ? waitingLabel() : s.round >= DUEL_ROUNDS.length - 1 ? t("duel.seeFinal") : t("duel.next"), "duel-go", () => move({ type: "ready" }));
     next.disabled = ready;
-    parts.push(stickerBar(), next);
+    parts.push(stickerBar(), chatEntry(), next);
     fillPanel(...parts);
   }
 
@@ -47723,7 +47884,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const actions = el("div", "duel-actions");
     actions.append(...doneActions(2));
     keepPage(pages);
-    fillPanel(pages, dots, stickerBar(), actions);
+    fillPanel(pages, dots, stickerBar(), chatEntry(), actions);
   }
 
   // Under both end screens: REMATCH and BACK TO THE LOBBY (the lobby on the VERSUS card),
@@ -47817,7 +47978,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const actions = el("div", "duel-actions");
     actions.append(...doneActions(size));
     keepPage(pages);
-    fillPanel(pages, dots, stickerBar(), actions);
+    fillPanel(pages, dots, stickerBar(), chatEntry(), actions);
   }
 
   // The match in a few lines to send a friend: the score, and a square per round in the
