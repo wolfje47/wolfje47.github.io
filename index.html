@@ -6610,6 +6610,54 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 .crew-sheet .community-add .field-label { grid-column: 1 / -1; }
 .crew-sheet .crew-channel { display: grid; gap: 8px; }
 
+/* ---------- Signed out (3 December 2026, team choice B from mockups/signed-out) ----------
+   CREW is locked: grey with a lock in the bar, and its card says why (SIGN IN, NOT NOW).
+   The profile chip has an empty head and SIGN IN. My Tent shows no base, camp or character:
+   an empty pitch, "Log in and set up your tent", and what an account gives you. */
+.dock-item.is-locked { cursor: not-allowed; }
+.dock-item.is-locked .dock-label, .dock-item.is-locked .dock-sub { opacity: 0.45; }
+.dock-locked, .is-locked-crew { position: relative; display: grid; place-items: center; color: #5a6390; }
+.dock-locked > .px-ic { width: 34px; height: 34px; opacity: 0.7; }
+.dock-locked .crew-lock-badge, .is-locked-crew .crew-lock-badge { position: absolute; right: -8px; bottom: -6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: #2a3150; color: var(--muted); box-shadow: 0 0 0 2px #090c1e; }
+.crew-lock-badge .px-ic { width: 11px; height: 11px; }
+.is-locked-crew { width: 56px; height: 56px; border-radius: 14px; background: #151b38; }
+.is-locked-crew > .px-ic { width: 34px; height: 34px; }
+.hero-card.is-locked { border-color: rgba(143, 155, 189, 0.45); }
+.hero-card.is-locked #heroTitle { color: var(--muted); }
+.hero-card.is-locked .play-tile-ribbon { background: #5a6390; color: var(--text); }
+.hero-crew-perks { display: flex; flex-wrap: wrap; gap: 8px; align-content: center; }
+.hero-crew-perks span { padding: 7px 9px; border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 999px; color: var(--faint); font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.menu-tent-ghost { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #151b38; color: #5a6390; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); }
+.menu-tent-ghost .px-ic { width: 16px; height: 16px; }
+#menuProfileBadge.is-sign-in { color: var(--gold); }
+.account-setup { display: grid; gap: 14px; margin-bottom: 4px; }
+.account-setup-head { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+.account-pitch-box { position: relative; display: block; width: 96px; height: 96px; overflow: hidden; border-radius: 12px; }
+.account-pitch-box::after { content: "?"; position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); color: rgba(255, 255, 255, 0.75); font: 10px var(--font-display); }
+.account-pitch { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.account-setup h3 { color: var(--gold); font: 12px/1.6 var(--font-display); letter-spacing: var(--ls-pixel); }
+.account-setup p { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.account-perks { display: grid; gap: 8px; list-style: none; }
+.account-perks li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; }
+.account-perks b { color: var(--text); font-weight: 600; }
+.account-perk-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--gold); }
+.account-perk-icon .px-ic { width: 14px; height: 14px; }
+.account-signed-out .account-stats { margin: 4px 0 10px; }
+/* Continue with Google: the reading font again (the keycap .btn had made it pixel letters), as a light key. */
+.btn.account-provider { min-height: 44px; border: 1px solid var(--glass-line); font: 600 14px var(--font-body); letter-spacing: 0; text-transform: none; }
+.btn.account-provider.is-primary { --key: #eef1f8; --key-edge: #9aa3bd; --key-shine: inset 0 1px 0 #fff; min-height: 48px; border-color: transparent; color: #10162a; font-size: 15px; }
+.btn.account-provider.is-primary:hover:not(:disabled) { background: #fff; box-shadow: 0 4px 0 var(--key-edge), 0 0 0 2px var(--cyan); }
+@media (max-width: 760px) {
+  .account-setup-head { grid-template-columns: 72px 1fr; gap: 12px; }
+  .account-pitch-box { width: 72px; height: 72px; }
+  .account-pitch-box::after { bottom: 22px; font-size: 8px; }
+  .account-setup h3 { font-size: 11px; }
+  .account-setup p { font-size: 13px; }
+  .account-perks { display: none; }
+}
+
+.hero-card.is-locked .play-tile-go { --tile: var(--cyan); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -7373,7 +7421,22 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
         <span class="menu-tent-go" aria-hidden="true">›</span>
       </button>
       <div class="account-signed-out" id="accountSignedOut">
-        <p class="account-lead" id="accountIntro" data-i18n="account.intro">Save your progress, protect your streak and take your Expedition account anywhere.</p>
+        <!-- Signed out (3 December 2026, team choice B from mockups/signed-out): an empty pitch,
+             "Log in and set up your tent" and what an account gives you. No character yet. -->
+        <div class="account-setup" id="accountIntro">
+          <div class="account-setup-head">
+            <span class="account-pitch-box" aria-hidden="true"><canvas class="account-pitch" id="accountPitch" width="48" height="48"></canvas></span>
+            <div>
+              <h3 data-i18n="account.setupHead">LOG IN AND SET UP YOUR TENT</h3>
+              <p data-i18n="account.setupText">Your explorer, your camp and your crew are waiting.</p>
+            </div>
+          </div>
+          <ul class="account-perks">
+            <li data-icon="user"><span><b data-i18n="account.perk1b">Your own explorer and camp</b><span data-i18n="account.perk1">, with gear you unlock by playing</span></span></li>
+            <li data-icon="people"><span><b data-i18n="account.perk2b">Crews and friends</b><span data-i18n="account.perk2">: a season table, weekly duels, nudges</span></span></li>
+            <li data-icon="cloud"><span><b data-i18n="account.perk3b">Your days saved</b><span data-i18n="account.perk3"> on every device, streak included</span></span></li>
+          </ul>
+        </div>
         <div class="account-providers">
           <button class="btn account-provider is-primary" type="button" data-provider="google">
             <span class="provider-mark is-google" aria-hidden="true">G</span><span data-i18n="account.google">Continue with Google</span>
@@ -9799,7 +9862,25 @@ const EN = {
   "card.editCamp": "EDIT CAMP",
   "card.rename": "RENAME",
   "card.close": "Close",
-  "card.rookie": "ROOKIE"
+  "card.rookie": "ROOKIE",
+  // Signed out (3 December 2026, mockups/signed-out): Crew locked, My Tent set-up.
+  "menu.crewLocked": "sign in first",
+  "menu.signInChip": "SIGN IN ›",
+  "crew.lockedRibbon": "LOCKED",
+  "crew.lockedText": "Crews need an account. Sign in to set up your tent and battle your friends every month.",
+  "crew.lockedHint": "Sign in to join a crew",
+  "crew.notNow": "NOT NOW",
+  "crew.perkSeason": "SEASON TABLE",
+  "crew.perkDuels": "WEEKLY DUELS",
+  "crew.perkNudges": "NUDGES",
+  "account.setupHead": "LOG IN AND SET UP YOUR TENT",
+  "account.setupText": "Your explorer, your camp and your crew are waiting.",
+  "account.perk1b": "Your own explorer and camp",
+  "account.perk1": ", with gear you unlock by playing",
+  "account.perk2b": "Crews and friends",
+  "account.perk2": ": a season table, weekly duels, nudges",
+  "account.perk3b": "Your days saved",
+  "account.perk3": " on every device, streak included"
 };
 
 return { EN };
@@ -11884,7 +11965,25 @@ const NL = {
   "card.editCamp": "KAMP AANPASSEN",
   "card.rename": "NAAM WIJZIGEN",
   "card.close": "Sluiten",
-  "card.rookie": "ROOKIE"
+  "card.rookie": "ROOKIE",
+  // Signed out (3 December 2026, mockups/signed-out): Crew locked, My Tent set-up.
+  "menu.crewLocked": "eerst inloggen",
+  "menu.signInChip": "INLOGGEN ›",
+  "crew.lockedRibbon": "OP SLOT",
+  "crew.lockedText": "Voor een crew heb je een account nodig. Log in, zet je tent op en strijd elke maand tegen je vrienden.",
+  "crew.lockedHint": "Log in om bij een crew te gaan",
+  "crew.notNow": "NU NIET",
+  "crew.perkSeason": "SEIZOENSTABEL",
+  "crew.perkDuels": "WEKELIJKSE DUELS",
+  "crew.perkNudges": "PORREN",
+  "account.setupHead": "LOG IN EN ZET JE TENT OP",
+  "account.setupText": "Je ontdekker, je kamp en je crew wachten op je.",
+  "account.perk1b": "Je eigen ontdekker en kamp",
+  "account.perk1": ", met spullen die je vrijspeelt door te spelen",
+  "account.perk2b": "Crews en vrienden",
+  "account.perk2": ": een seizoenstabel, wekelijkse duels, porren",
+  "account.perk3b": "Je dagen bewaard",
+  "account.perk3": " op elk apparaat, je reeks ook"
 };
 
 return { NL };
@@ -43574,6 +43673,9 @@ const ICONS = {
   people: ["..##.....", ".####.##.", ".####.##.", "..##.####", ".####.##.", "######...", "######.##", "######.##", "........."],
   star: ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..##.##..", ".##...##.", ".#.....#."],
   chat: [".........", "#########", "#.......#", "#.#.#.#.#", "#.......#", "#########", "..##.....", ".##......", "........."],
+  user: ["...###...", "..#####..", "..#####..", "...###...", ".........", ".#######.", "#########", "#########", "#########"],
+  cloud: [".........", "...###...", "..#####..", ".#######.", "#########", "#########", ".#######.", ".........", "........."],
+  lock: ["..###....", ".#...#...", ".#...#...", "#######..", "###.###..", "###.###..", "#######..", "#######..", "........."],
   back: [".........", "...#.....", "..##.....", ".#######.", "########.", ".#######.", "..##.....", "...#.....", "........."]
 };
 function pixelIcon(name) {
@@ -45519,9 +45621,13 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       parts.push(element("span", "hero-crew-title", `${data.group.name} · ${t("glance.week")}`));
       parts.push(ranked.length ? row : element("p", "hero-crew-text", t("glance.nobodyYet")));
     } else {
-      parts.push(element("p", "hero-crew-text", signedIn() ? note : t(isConfigured ? "glance.signedOut" : "glance.accountsOff")));
-      if (!signedIn() && isConfigured) parts.push(button("hero-side", t("account.signIn"), event => { event.stopPropagation(); document.getElementById("accountModal").classList.remove("hidden"); }));
-      else if (signedIn() && data && !data.error && !data.friends.length) parts.push(button("hero-side", t(navigator.share ? "camp.share" : "community.copyLink"), event => { event.stopPropagation(); shareInvite(inviteLink(data.profile.invite_code)); }));
+      // Signed out the card is locked (engine.js renderHero): what a crew gives you, as chips.
+      if (!signedIn()) {
+        const perks = element("div", "hero-crew-perks");
+        ["crew.perkSeason", "crew.perkDuels", "crew.perkNudges"].forEach(key => perks.appendChild(element("span", "", t(key))));
+        parts.push(perks);
+      } else parts.push(element("p", "hero-crew-text", note));
+      if (signedIn() && data && !data.error && !data.friends.length) parts.push(button("hero-side", t(navigator.share ? "camp.share" : "community.copyLink"), event => { event.stopPropagation(); shareInvite(inviteLink(data.profile.invite_code)); }));
     }
     box.replaceChildren(...parts);
   }
@@ -50756,6 +50862,7 @@ const { initCrewCard } = __modules["crew-card.js"];
 const { celebrateTent, createExplorerHead, createTentCanvas, tentLevel, tentToCelebrate } = __modules["tents.js"];
 const { createCampCreator } = __modules["camp-creator.js"];
 const { createHeadshot, createLoadout } = __modules["camp-art.js"];
+const { pixelIcon } = __modules["pixel-icons.js"];
 const { collectStats, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
 const { showSupplyDrops } = __modules["supply-drop.js"];
 const { createLocker } = __modules["camp-locker.js"];
@@ -54343,7 +54450,8 @@ startAmbient(menuTravel, {
     globe.campPlace = { lat: campLat, lon: campLon }; // where opening Crew goes (diveToBaseCamp)
     const pins = [
       // Crew is your own tent (26 November 2026, team request; was Base Camp on Everest).
-      { kind: "camp", lonLat: crewLonLat() },
+      // Signed out there's no camp yet (3 December 2026, team request): no Crew pin.
+      ...(getUser() ? [{ kind: "camp", lonLat: crewLonLat() }] : []),
       { kind: "duel", lonLat: VERSUS_LONLAT },
       ...(hasDailyDay(today) ? [{ kind: "daily", lonLat: startLonLat("daily"), country: todayPlace("daily") }] : [])
     ];
@@ -54535,11 +54643,21 @@ const HERO_INFO = {
   // My Tent: where your tent stands (the camera pans there); OPEN MY TENT opens the window.
   tent: { title: () => t("menu.account"), text: () => t("menu.tentText"), color: () => getTentColor() }
 };
+// Signed out, Crew is locked (3 December 2026, team request; mockups/signed-out): its dock
+// button and its card show a grey crew with a lock, and no character of yours.
+function lockedCrewArt(className) {
+  const art = Object.assign(document.createElement("span"), { className });
+  const lock = Object.assign(document.createElement("span"), { className: "crew-lock-badge" });
+  lock.appendChild(pixelIcon("lock"));
+  art.append(pixelIcon("people"), lock);
+  return art;
+}
 function heroArtFor(key) {
   if (key === "tent") return createLoadout(getTentLook(), { compact: true, className: "hero-art-sprite is-loadout" });
   if (key === "duel") return Object.assign(document.createElement("span"), { className: "hero-art-sprite is-swords", innerHTML: versusIconSvg() });
   if (key === "daily") return Object.assign(document.createElement("span"), { className: "hero-art-sprite is-calendar", innerHTML: calendarSvg() });
   if (key !== "camp") return createPixelArt(PLAY_ART[key] || PLAY_ART.extremes, PLAY_ART_COLORS);
+  if (!getUser()) return lockedCrewArt("hero-art-sprite is-locked-crew");
   // Crew: your own explorer's head (26 November 2026, team request).
   return createHeadshot(getTentLook(), 56, "hero-art-sprite is-head");
 }
@@ -54673,6 +54791,21 @@ function renderHero() {
       );
       return item;
     }));
+  }
+  // CREW signed out: a locked card (no camp, no crew): SIGN IN, or NOT NOW back to Daily.
+  const locked = key === "camp" && !getUser();
+  card.classList.toggle("is-locked", locked);
+  if (locked) {
+    card.style.setProperty("--tile", "#8f9bbd");
+    setText("heroRibbon", t("crew.lockedRibbon"));
+    document.getElementById("heroRibbon").hidden = false;
+    setText("heroText", t("crew.lockedText"));
+    setText("heroStatus", "");
+    go.textContent = t("account.signIn");
+    go.disabled = false;
+    go.hidden = false;
+    side.hidden = false;
+    side.textContent = t("crew.notNow");
   }
   document.getElementById("heroCrew").hidden = key !== "camp";
   document.getElementById("heroBody").hidden = !showRounds && key !== "camp";
@@ -55190,12 +55323,13 @@ function selectHero(key) {
   const focus = game || key;
   if (key !== "duel") menuFocus = focus; // DAILY's card shows this game
   renderHero();
-  if (globe.mode !== "menu") return;
+  if (globe.mode !== "menu" || (key === "camp" && !getUser())) return;
   const stop = stopOf(focus);
   globe.glideMenuTo(stop.lat, stop.lon, FLIGHT_MS, { distance: HERO_ZOOM });
 }
 document.getElementById("heroGo").addEventListener("click", () => {
   sounds.playClick();
+  if (hero.key === "camp" && !getUser()) { openMyTent(); return; }
   if (hero.key === "camp") { selectMenuCountry(null); community.open(); return; }
   if (hero.key === "tent") { openMyTent(); return; }
   if (hero.key === "duel") { createVersus(2); return; }
@@ -55207,6 +55341,7 @@ document.getElementById("heroGo").addEventListener("click", () => {
 document.getElementById("heroSide").addEventListener("click", () => {
   sounds.playClick();
   if (hero.key === "duel") { if (duel.inLobby()) leaveLobby(); else createVersus(3); return; }
+  if (hero.key === "camp" && !getUser()) { selectHero("daily"); return; }
   if (hero.key === "camp") { document.dispatchEvent(new Event("open-tent-creator")); return; }
   archive.openArchive(null, hero.key === "daily" ? dailyGame() : hero.key);
 });
@@ -55244,6 +55379,7 @@ const dock = document.getElementById("menuDock");
 dock.querySelectorAll("[data-select]").forEach(item => item.addEventListener("click", () => {
   const key = item.dataset.select;
   // MY TENT and Crew: a second click opens them, like the button on their card.
+  if (key === "camp" && !getUser() && hero.key === "camp") return; // locked: never opens Crew
   if (key === hero.key && (key === "tent" || key === "camp")) { document.getElementById("heroGo").click(); return; }
   sounds.playClick();
   selectHero(key);
@@ -55956,6 +56092,15 @@ function renderAccount(account) {
   menuAvatar.hidden = !avatar;
   if (avatar) menuAvatar.replaceChildren(avatar);
   document.getElementById("accountSignedOut").classList.toggle("hidden", Boolean(account));
+  // Signed out (3 December 2026, team choice B from mockups/signed-out): no base, camp or
+  // character; "Log in and set up your tent" with what you get, and your stats on this
+  // device under the sign-in buttons.
+  document.getElementById("accountBase").hidden = !account;
+  const stats = document.getElementById("accountStatsButton");
+  if (account) document.getElementById("accountSignedOut").before(stats);
+  else document.getElementById("accountNote").before(stats);
+  renderTentTile();
+  if (hero.key === "camp") renderHero();
   document.getElementById("accountSignedIn").classList.toggle("hidden", !account);
   if (profile) {
     setText("accountName", profile.name);
@@ -55984,8 +56129,16 @@ function tentWhere() {
 }
 function renderTentTile() {
   const spot = getTent();
-  document.getElementById("menuTentIcon").replaceChildren(createHeadshot(getTentLook(), 32, "menu-tent-canvas"));
-  document.querySelector("#menuCommunityButton .dock-art")?.replaceChildren(createHeadshot(getTentLook(), Math.round((window.matchMedia("(min-width: 761px)").matches ? 44 : 34) * Math.min(2, window.devicePixelRatio || 1)), "dock-head"));
+  const guest = !getUser();
+  // Signed out: no character yet, an empty head (3 December 2026, team request).
+  document.getElementById("menuTentIcon").replaceChildren(guest ? Object.assign(document.createElement("span"), { className: "menu-tent-ghost" }) : createHeadshot(getTentLook(), 32, "menu-tent-canvas"));
+  if (guest) document.querySelector("#menuTentIcon .menu-tent-ghost").appendChild(pixelIcon("user"));
+  const crewButton = document.getElementById("menuCommunityButton");
+  crewButton.classList.toggle("is-locked", guest);
+  crewButton.setAttribute("aria-disabled", String(guest));
+  crewButton.title = guest ? t("crew.lockedHint") : "";
+  crewButton.querySelector(".dock-sub").textContent = t(guest ? "menu.crewLocked" : "menu.crewSub");
+  crewButton.querySelector(".dock-art")?.replaceChildren(guest ? lockedCrewArt("dock-locked") : createHeadshot(getTentLook(), Math.round((window.matchMedia("(min-width: 761px)").matches ? 44 : 34) * Math.min(2, window.devicePixelRatio || 1)), "dock-head"));
   renderProfileChip();
   const where = spot ? (spot.city ? t("hud.capital", { city: spot.city, country: countryName(getCountry(spot.iso)) }) : countryName(getCountry(spot.iso))) : t("menu.tentNone");
   setText("menuTentWhere", where);
@@ -56006,10 +56159,34 @@ function renderProfileChip() {
   const badge = getMonthBadge(days, today.slice(0, 7));
   const line = document.getElementById("menuProfileBadge");
   line.replaceChildren();
-  if (badge.tier) line.append(createBadge(badge.tier, 12), badge.tier.name.toUpperCase());
+  if (!account) line.textContent = t("menu.signInChip");
+  else if (badge.tier) line.append(createBadge(badge.tier, 12), badge.tier.name.toUpperCase());
   else line.textContent = t("menu.noBadge");
+  line.classList.toggle("is-sign-in", !account);
 }
 document.getElementById("menuAccountButton").addEventListener("click", () => { sounds.playClick(); openMyTent(); });
+// My Tent signed out: an empty pitch (a dashed tent outline and a "?" under the stars, no
+// character) and the icons of what an account gives you.
+(function drawEmptyPitch() {
+  const canvas = document.getElementById("accountPitch");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, ground = Math.round(H * 0.62);
+  ctx.fillStyle = "#1a2152"; ctx.fillRect(0, 0, W, ground);
+  ctx.fillStyle = "#2c3570"; ctx.fillRect(0, Math.round(ground * 0.6), W, ground - Math.round(ground * 0.6));
+  ctx.fillStyle = "#dfe6f6"; ctx.fillRect(0, ground, W, H - ground);
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 5 ? "#c8d4ff" : "#fff6c8"; ctx.fillRect(r() * W | 0, r() * ground * 0.8 | 0, 1, 1); }
+  const cx = W / 2, base = Math.round(H * 0.8), h = 18, w = 16;
+  ctx.fillStyle = "#5a6390";
+  for (let k = 0; k <= h; k++) { if (k % 3 === 2) continue; const off = Math.round(w * k / h); ctx.fillRect(cx - off, base - h + k, 1, 1); ctx.fillRect(cx + off, base - h + k, 1, 1); }
+  for (let k = -w; k <= w; k++) if ((k + 64) % 3 !== 2) ctx.fillRect(cx + k, base, 1, 1);
+  document.querySelectorAll(".account-perks [data-icon]").forEach(item => {
+    const icon = Object.assign(document.createElement("i"), { className: "account-perk-icon" });
+    icon.appendChild(pixelIcon(item.dataset.icon));
+    item.prepend(icon);
+  });
+})();
 onBaseChange(renderTentTile);
 onLangChange(renderTentTile);
 document.getElementById("closeAccountButton").addEventListener("click", () => {
