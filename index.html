@@ -6668,6 +6668,70 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 .duel-chat-pop { animation-duration: 4.2s; max-width: min(260px, 70vw); }
 .duel-chat-text { padding: 6px 10px; border: 2px solid var(--who, var(--text)); border-radius: 10px; background: rgba(4, 6, 13, 0.92); color: var(--text); font: 14px/1.3 var(--font-body, "Space Grotesk", sans-serif); text-align: center; overflow-wrap: anywhere; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
 
+/* The day streak (6 December 2026, mockups/streak, pick A): a pixel flame and the count after
+   your name, the restore pop-up (a sheet on a phone) and the end screen's "+1". streak-view.js. */
+:root { --streak: #ff8a3d; }
+.streak-px { display: block; image-rendering: pixelated; flex: none; }
+.menu-profile-text b { display: flex; align-items: center; gap: 6px; max-width: none; overflow: visible; }
+.menu-profile-name { flex: none; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .menu-profile-name { max-width: 88px; } }
+.streak { display: inline-flex; flex: none; align-items: center; gap: 3px; color: var(--streak); font: 700 13px/1 var(--font-mono); }
+.streak .streak-n { transform: translateY(1px); }
+.streak.is-due { color: var(--muted); }
+.streak.is-broken { color: var(--faint); cursor: pointer; border-radius: 4px; }
+.streak.is-broken:hover, .streak.is-broken:focus-visible { color: var(--text); outline: 1px dashed var(--faint); outline-offset: 2px; }
+
+.streak-restore { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px; background: rgba(3, 5, 12, 0.72); animation: streak-fade 0.18s ease-out; }
+.streak-restore-card { --accent: var(--streak); width: min(440px, 100%); display: grid; gap: 14px; justify-items: center; padding: 24px 22px 20px; border: 2px solid color-mix(in srgb, var(--streak) 55%, transparent); border-radius: 18px; background: #0b1024; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7); }
+.streak-restore-handle { display: none; }
+.streak-restore-flame { position: relative; display: grid; place-items: center; }
+.streak-restore-flame b { position: absolute; bottom: -6px; right: -18px; padding: 3px 7px; border-radius: 999px; background: #1b2142; color: var(--muted); font: 700 16px/1 var(--font-mono); }
+.streak-restore h2 { margin: 4px 0 0; font: 12px/1.6 var(--font-display); letter-spacing: var(--ls-pixel); }
+.streak-restore-card > p { margin: 0; color: var(--muted); font: 14px/1.5 var(--font-body); }
+.streak-timer { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--gold); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.streak-tokens { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font: 9px/1.5 var(--font-display); letter-spacing: var(--ls-pixel); }
+.streak-tokens i { width: 14px; height: 14px; flex: none; border-radius: 4px; background: var(--cyan); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); }
+.streak-tokens i.used { background: #26305c; }
+.streak-restore-buttons { display: grid; gap: 12px; width: 100%; }
+.streak-restore-go { font-size: 10px; }
+.streak-restore-later { padding: 2px 6px; border: 0; background: none; color: var(--faint); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+.streak-restore-later:hover, .streak-restore-later:focus-visible { color: var(--text); }
+.streak-restore-fine { margin: 0; color: var(--faint); font: 12px/1.5 var(--font-body); }
+@keyframes streak-fade { from { opacity: 0; } }
+@keyframes streak-rise { from { transform: translateY(100%); } }
+@media (max-width: 760px) {
+  .streak-restore { place-items: end stretch; padding: 0; }
+  .streak-restore-card { width: 100%; gap: 12px; padding: 12px 16px max(20px, env(safe-area-inset-bottom)); border-width: 2px 0 0; border-radius: 22px 22px 0 0; animation: streak-rise 0.22s ease-out; }
+  .streak-restore-handle { display: block; width: 40px; height: 4px; border-radius: 2px; background: #2a3366; }
+  .streak-restore h2 { font-size: 11px; }
+}
+
+.streak-burst { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 18px; padding: 12px 18px; border: 1px solid color-mix(in srgb, var(--streak) 40%, transparent); border-radius: 14px; background: radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--streak) 22%, transparent), transparent 70%), rgba(255, 255, 255, 0.03); }
+.streak-burst-flame { animation: streak-pop 0.5s 0.3s both cubic-bezier(.3, 1.6, .5, 1); }
+.streak-burst-count { display: grid; gap: 5px; text-align: left; }
+.streak-burst-count b { display: flex; align-items: baseline; gap: 8px; color: var(--streak); font: 700 28px/1 var(--font-mono); }
+.streak-burst-count b s { color: var(--faint); font-size: 16px; text-decoration: none; }
+.streak-burst-count span { font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.streak-burst-count small { color: var(--muted); font: 12px var(--font-body); }
+.streak-week { display: flex; gap: 5px; }
+.streak-week i { display: grid; place-items: center; width: 24px; height: 28px; border-radius: 6px; background: rgba(255, 255, 255, 0.04); color: var(--faint); font: 7px var(--font-display); font-style: normal; }
+.streak-week i.on { background: color-mix(in srgb, var(--streak) 22%, transparent); color: var(--streak); }
+.streak-week i.fix { background: color-mix(in srgb, var(--cyan) 18%, transparent); color: var(--cyan); }
+.streak-week i.today { box-shadow: inset 0 0 0 2px var(--streak); color: var(--text); }
+@keyframes streak-pop { from { transform: scale(0.3); opacity: 0; } }
+@media (max-width: 760px) { .streak-burst { padding: 10px 12px; gap: 8px 12px; } .streak-burst-count b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .streak-burst-flame, .streak-restore, .streak-restore-card { animation: none; } }
+#victoryModal .end-streak { width: 100%; }
+@media (max-width: 760px) { #victoryModal .end-streak .streak-week { display: none; } }
+
+/* YOUR CREW on the end screen (6 December 2026): the day against your crew, a stamp per
+   round in the colour of its points. */
+.crew-day-row { grid-template-columns: 16px 22px minmax(0, 1fr) auto auto; }
+.crew-day-stamps { display: flex; gap: 3px; }
+.crew-day-stamp { width: 12px; height: 12px; border: 2px double var(--c, var(--faint)); border-radius: 2px; background: color-mix(in srgb, var(--c, transparent) 25%, transparent); }
+.crew-day-stamp.is-open { border-style: dashed; border-width: 1px; background: none; }
+.crew-day .crew-card-points { min-width: 44px; text-align: right; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -7358,6 +7422,8 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
             <span id="modalSubtext"></span>
           </div>
           <div class="end-squares" id="endSquares"></div>
+          <!-- The day streak's "+1" when today's Daily counted (renderEndStreak, streak-view.js). -->
+          <div class="end-streak" id="endStreak" hidden></div>
           <div class="end-climb-chart" id="endClimb"></div>
           <!-- On a phone: the world's top % as a ruler under the journey (showFinalModal). -->
           <div class="end-ruler" id="endRuler" hidden></div>
@@ -9056,6 +9122,14 @@ const EN = {
   "crew.more": "{n} more",
   "crew.waiting": "{n} still to play this one",
   "crew.waitingNames": "{names} still to play",
+  "crew.away": "{d} away",
+  "crew.guesses": ({ n }) => (n === 1 ? "First guess" : `In ${n} guesses`),
+  "crew.missed": "Missed it",
+  "crew.noAnswer": "No answer",
+  "crew.found": "{found} of {total} found",
+  "crew.dayTop": "Top of your crew today",
+  "crew.dayBehind": "{n} behind {name}",
+  "crew.dayEmpty": "Nobody in your crew has played today yet.",
   "crew.empty": "Nobody in your crew has played this round yet.",
   "crew.inviteTitle": "PLAY WITH YOUR CREW",
   "crew.inviteText": "Make a group with friends or colleagues: see each other's picks after every round and race for the month.",
@@ -9901,7 +9975,26 @@ const EN = {
   "account.perk3": " on every device, streak included",
   "card.topPercent": "TOP % THIS MONTH",
   "crew.whyVersus": "Head-to-head · your Versus record against each friend",
-  "crew.perkVersus": "HEAD-TO-HEAD IN VERSUS"
+  "crew.perkVersus": "HEAD-TO-HEAD IN VERSUS",
+  "streak.tip": ({ n }) => `${n} days in a row`,
+  "streak.dueTip": ({ n }) => `${n} days in a row · play today's expedition to keep it`,
+  "streak.brokenTip": ({ n }) => `Your ${n}-day streak broke · tap to restore it`,
+  "streak.left": ({ h, m }) => `${h}H ${m}M LEFT`,
+  "streak.brokeTitle": ({ n }) => `YOUR ${n}-DAY STREAK BROKE`,
+  "streak.brokeText": ({ day }) => `You missed ${day}. Restore it and your streak carries on as if you'd played.`,
+  "streak.freeLeft": ({ month }) => `1 FREE RESTORE LEFT IN ${month.toUpperCase()}`,
+  "streak.noneLeft": ({ month }) => `NO FREE RESTORE LEFT IN ${month.toUpperCase()}`,
+  "streak.restore": "RESTORE MY STREAK",
+  "streak.startOver": "START OVER",
+  "streak.later": "DECIDE LATER",
+  "streak.fine": "One free restore a month. Only one missed day can be restored, within 48 hours.",
+  "streak.restored": ({ n }) => `Streak restored: ${n} days in a row.`,
+  "streak.dayStreak": "DAY STREAK",
+  "streak.best": "Your longest streak yet",
+  "streak.longest": ({ n }) => `Longest: ${n} days`,
+  "streak.restoredDay": "Restored",
+  "card.streak": "STREAK",
+  "card.streakValue": ({ n, longest }) => `${n} · best ${longest}`
 };
 
 return { EN };
@@ -11143,6 +11236,14 @@ const NL = {
   "crew.more": "nog {n}",
   "crew.waiting": "{n} moeten deze nog spelen",
   "crew.waitingNames": "{names} moeten nog spelen",
+  "crew.away": "{d} ernaast",
+  "crew.guesses": ({ n }) => (n === 1 ? "Meteen goed" : `In ${n} gokken`),
+  "crew.missed": "Niet gevonden",
+  "crew.noAnswer": "Geen antwoord",
+  "crew.found": "{found} van {total} gevonden",
+  "crew.dayTop": "De beste van je crew vandaag",
+  "crew.dayBehind": "{n} achter {name}",
+  "crew.dayEmpty": "Nog niemand van je crew speelde vandaag.",
   "crew.empty": "Nog niemand van je crew speelde deze ronde.",
   "crew.inviteTitle": "SPEEL MET JE CREW",
   "crew.inviteText": "Maak een groep met vrienden of collega's: zie na elke ronde elkaars keuzes en strijd om de maand.",
@@ -12015,7 +12116,26 @@ const NL = {
   "account.perk3": " op elk apparaat, je reeks ook",
   "card.topPercent": "TOP % DEZE MAAND",
   "crew.whyVersus": "Onderling · je Versus-stand tegen elke vriend",
-  "crew.perkVersus": "ONDERLING IN VERSUS"
+  "crew.perkVersus": "ONDERLING IN VERSUS",
+  "streak.tip": ({ n }) => `${n} dagen op rij`,
+  "streak.dueTip": ({ n }) => `${n} dagen op rij · speel de expeditie van vandaag om hem te houden`,
+  "streak.brokenTip": ({ n }) => `Je reeks van ${n} dagen is gebroken · tik om hem te herstellen`,
+  "streak.left": ({ h, m }) => `NOG ${h}U ${m}M`,
+  "streak.brokeTitle": ({ n }) => `JE REEKS VAN ${n} DAGEN IS GEBROKEN`,
+  "streak.brokeText": ({ day }) => `Je miste ${day}. Herstel hem en je reeks loopt door alsof je gespeeld had.`,
+  "streak.freeLeft": ({ month }) => `NOG 1 GRATIS HERSTEL IN ${month.toUpperCase()}`,
+  "streak.noneLeft": ({ month }) => `GEEN GRATIS HERSTEL MEER IN ${month.toUpperCase()}`,
+  "streak.restore": "HERSTEL MIJN REEKS",
+  "streak.startOver": "OPNIEUW BEGINNEN",
+  "streak.later": "LATER BESLISSEN",
+  "streak.fine": "Eén gratis herstel per maand. Alleen één gemiste dag, binnen 48 uur.",
+  "streak.restored": ({ n }) => `Reeks hersteld: ${n} dagen op rij.`,
+  "streak.dayStreak": "DAGEN OP RIJ",
+  "streak.best": "Je langste reeks tot nu toe",
+  "streak.longest": ({ n }) => `Langste: ${n} dagen`,
+  "streak.restoredDay": "Hersteld",
+  "card.streak": "REEKS",
+  "card.streakValue": ({ n, longest }) => `${n} · beste ${longest}`
 };
 
 return { NL };
@@ -38414,19 +38534,38 @@ const SMALL_WIDTH = 240;
 // the journey its own box.
 // `look`: the player's camp look (base.js getTentLook), whose explorer travels.
 function createJourney(type, container, { summit = 6000, tall = null, look = null } = {}) {
-  const box = container.getBoundingClientRect();
-  const size = tall ? hdSize(box.width || 360, box.height || 480) : null;
-  const W = tall ? size.W : WIDE_HD_W;
-  const H = tall ? size.H : WIDE_HD_H;
-  const make = (tall ? HD_SCENES : WIDE_SCENES)[type] || (tall ? HD_SCENES : WIDE_SCENES).climb;
-  const made = tall ? make(summit, { w: W, h: H }) : make(summit);
-  // The wide scenes say where the explorer's head is and where the goal is like the others.
-  const end = made.route.at(1);
-  const scene = tall ? made : { ...made, head: () => explorerHead(), goal: made.goal || { x: Math.round(end.x), y: Math.round(end.y) - 20 } };
+  // The standing scene is laid out for its box. If the box changes shape later (a line or
+  // button under it, fonts, the card settling; 6 December 2026, playtest: stretched on the
+  // score card and letterboxed on the end screen), the scene is laid out again (`build`).
+  const boxSize = () => {
+    const width = container.clientWidth || container.getBoundingClientRect().width;
+    const height = container.clientHeight || container.getBoundingClientRect().height;
+    return hdSize(width || 360, height || 480);
+  };
+  let W = WIDE_HD_W;
+  let H = WIDE_HD_H;
+  let scene = null;
+  let ox = 0;
+  let route = null;
+  const background = document.createElement("canvas");
+  const build = () => {
+    if (tall) ({ W, H } = boxSize());
+    const make = (tall ? HD_SCENES : WIDE_SCENES)[type] || (tall ? HD_SCENES : WIDE_SCENES).climb;
+    const made = tall ? make(summit, { w: W, h: H }) : make(summit);
+    // The wide scenes say where the explorer's head is and where the goal is like the others.
+    const end = made.route.at(1);
+    scene = tall ? made : { ...made, head: () => explorerHead(), goal: made.goal || { x: Math.round(end.x), y: Math.round(end.y) - 20 } };
+    // The detailed scenes lay out on 200 pixels and are shifted to the middle of a wider box.
+    ox = scene.ox || 0;
+    route = scene.route;
+    background.width = W;
+    background.height = H;
+    const backCtx = background.getContext("2d");
+    backCtx.setTransform(1, 0, 0, 1, ox, 0);
+    scene.bg(hdPainter(backCtx));
+  };
+  build();
   if (look) setJourneyLook(look);
-  // The detailed scenes lay out on 200 pixels and are shifted to the middle of a wider box.
-  const ox = scene.ox || 0;
-  const route = scene.route;
 
   const canvas = document.createElement("canvas");
   canvas.className = `journey journey-${type}${tall ? " is-tall" : ""}`;
@@ -38443,12 +38582,6 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
   art.height = H * artScale;
   const artCtx = art.getContext("2d");
   const p = hdPainter(artCtx);
-  const background = document.createElement("canvas");
-  background.width = W;
-  background.height = H;
-  const backCtx = background.getContext("2d");
-  backCtx.translate(ox, 0);
-  scene.bg(hdPainter(backCtx));
   container.replaceChildren(canvas);
 
   const state = {
@@ -38484,16 +38617,26 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
   let replaying = 0;
 
   // Keeps the canvas at a whole number of device pixels per art pixel.
+  let lastDraw = null;
   const resize = () => {
+    if (tall && container.clientWidth && container.clientHeight) {
+      const size = boxSize();
+      if (size.W !== W || size.H !== H) {
+        build();
+        view = null;
+        if (lastDraw) api.draw(...lastDraw);
+        if (state.ranks) state.view = { x: 0, y: 0, w: W, h: H };
+      }
+    }
     const width = canvas.clientWidth;
     if (!width) return;
     state.small = width < SMALL_WIDTH;
     const scale = Math.min(8, Math.max(1, Math.ceil(width * (window.devicePixelRatio || 1) / W)));
-    if (canvas.width !== W * scale) {
+    if (canvas.width !== W * scale || canvas.height !== H * scale) {
       canvas.width = W * scale;
       canvas.height = H * scale;
     }
-    if (artScale !== scale) {
+    if (artScale !== scale || art.width !== W * scale || art.height !== H * scale) {
       artScale = scale;
       art.width = W * scale;
       art.height = H * scale;
@@ -38501,7 +38644,11 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
     dirty = true;
     wake();
   };
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    if (tall) observer.observe(container);
+  }
 
   const render = nowMs => {
     const now = nowMs / 1000;
@@ -38703,13 +38850,14 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
     frame = requestAnimationFrame(tick);
   }
 
-  return {
+  const api = {
     type,
     tall: Boolean(tall),
-    height: H,
+    get height() { return H; },
     // `value` is where Atlas is now; `stretches` the rounds so far, each { from, to, color }
     // (the last can still be growing); `stops` the values where earlier rounds ended.
     draw(value, { stretches = [], stops = [] } = {}) {
+      lastDraw = [value, { stretches, stops }];
       const clamped = Math.min(Math.max(value, 0), summit);
       if (Math.abs(clamped - state.value) > 0.01) lastMoveAt = performance.now();
       state.value = clamped;
@@ -38792,6 +38940,7 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
       replaying += 1;
     }
   };
+  return api;
 }
 
 // A small "?" bubble above Atlas.
@@ -39013,6 +39162,16 @@ async function saveTentColor(tentColor) {
   else if (data?.user) user = data.user;
 }
 
+// Your streak's restores and dismissed offers (streak.js), kept in the account.
+async function saveStreak(streak) {
+  const supabase = await getClient();
+  const stored = user?.user_metadata?.streak;
+  if (!supabase || !user || (stored && JSON.stringify(stored) === JSON.stringify(streak))) return;
+  const { data, error } = await supabase.auth.updateUser({ data: { streak } });
+  if (error) console.warn("Couldn't save your streak to your account.", error);
+  else if (data?.user) user = data.user;
+}
+
 // Your tent's style and explorer (base.js), kept in the account like the tent.
 async function saveTentLook(tentLook) {
   const supabase = await getClient();
@@ -39210,7 +39369,7 @@ async function getPlaytestFeedback() {
 }
 
 
-return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
 })();
 
 // ---- playtest.js
@@ -41665,6 +41824,100 @@ function setGuessHighlight(index, active) {
 return { redactCountryName, showToastNotice, resetCountryInput, normalizeCountryName, updateDailyScoreUI, createFlagImage, drawCountryOutline, onTap, showSkip, showTripCard, playGuessReveal, playClueCard, playRankReveal, getMysteryClue, renderGlobeMarkerTooltip, PLAY_ART, PLAY_ART_COLORS, createPixelArt, showHowToSet, initializeMainMenu, createCountryInput, initializeCountryInput, isCloseMatch, createGuessRow, setGuessHighlight };
 })();
 
+// ---- streak.js
+__modules["streak.js"] = (() => {
+// The day streak next to your name (6 December 2026, the team's pick A from mockups/streak):
+// how many Daily days in a row you finished, like a Snapchat streak, and a restore for a
+// streak that broke (restore option A: one free restore a month; later a rewarded ad).
+//
+// The rules, without DOM:
+// - A date counts when that date's Daily was finished on that date (`finishedOn`, set when
+//   the day is finished). Saves from before `finishedOn` existed count when finished.
+//   A date without a Daily day (no game) neither counts nor breaks a streak.
+// - While today is still open the streak runs up to yesterday ("due").
+// - A streak breaks on a missed day. For 48 hours after that (until the end of the day after
+//   the missed one) it can be restored, if exactly one day was missed and the run before it
+//   was at least MIN_SHOWN days. A restored date counts as played.
+// - One free restore per calendar month (FREE_PER_MONTH). START OVER dismisses the offer.
+
+const MIN_SHOWN = 2;
+const FREE_PER_MONTH = 1;
+const STORE_KEY = "daily-geography:streak:v1";
+
+const addDays = (key, n) => {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+};
+
+// Which dates count: { played: Set, games: [dateKey…] ascending, up to today }.
+function streakInput(records, today) {
+  const games = records.filter(day => !day.noGame && day.dateKey <= today).map(day => day.dateKey).sort();
+  const played = new Set(records.filter(day => day.completed && (!day.finishedOn || day.finishedOn === day.dateKey)).map(day => day.dateKey));
+  return { games: [...new Set(games)], played };
+}
+
+// The streak as shown: { count, status: "played" | "due" | "none", longest, broken }.
+// `broken` is { missed, lost, restorable: true } while a restore is on offer.
+function getStreak({ games, played }, today, store = {}) {
+  const restored = new Set((store.restored || []).map(entry => entry.date));
+  const counts = key => played.has(key) || restored.has(key);
+  const todayIsGame = games.at(-1) === today;
+  const doneToday = todayIsGame && counts(today);
+  const past = todayIsGame && !doneToday ? games.slice(0, -1) : games;
+
+  const runBack = (list, end) => {
+    let n = 0;
+    for (let i = end; i >= 0 && counts(list[i]); i -= 1) n += 1;
+    return n;
+  };
+  const count = runBack(past, past.length - 1);
+  let longest = 0, run = 0;
+  games.forEach(key => { run = counts(key) ? run + 1 : 0; longest = Math.max(longest, run); });
+
+  // A restore on offer: the latest missed date, only one of them, at most two days ago.
+  let broken = null;
+  const missedAt = past.length - 1 - count;
+  const missed = past[missedAt];
+  if (missed && missed >= addDays(today, -2) && !(store.dismissed || []).includes(missed)) {
+    const lost = runBack(past, missedAt - 1);
+    if (lost >= MIN_SHOWN) broken = { missed, lost, after: count, restorable: true };
+  }
+  const status = count === 0 ? "none" : doneToday || !todayIsGame ? "played" : "due";
+  return { count, status, longest, broken };
+}
+
+// Free restores left this month.
+function restoresLeft(store, today) {
+  const month = today.slice(0, 7);
+  return Math.max(0, FREE_PER_MONTH - (store.restored || []).filter(entry => entry.on?.slice(0, 7) === month).length);
+}
+
+// ---------------------------------------------------------------------------
+// Storage: in the browser, and in the account (user metadata `streak`, see engine.js).
+// ---------------------------------------------------------------------------
+function loadStreakStore() {
+  try {
+    const store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    return { restored: Array.isArray(store.restored) ? store.restored : [], dismissed: Array.isArray(store.dismissed) ? store.dismissed : [] };
+  } catch { return { restored: [], dismissed: [] }; }
+}
+function saveStreakStore(store) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* the account still has it */ }
+}
+// Browser and account together: every restore and dismissal from either.
+function mergeStreakStores(a = {}, b = {}) {
+  const restored = new Map();
+  [...(a.restored || []), ...(b.restored || [])].forEach(entry => { if (entry?.date && !restored.has(entry.date)) restored.set(entry.date, entry); });
+  return {
+    restored: [...restored.values()].sort((x, y) => x.date.localeCompare(y.date)),
+    dismissed: [...new Set([...(a.dismissed || []), ...(b.dismissed || [])])].sort()
+  };
+}
+
+return { MIN_SHOWN, FREE_PER_MONTH, streakInput, getStreak, restoresLeft, loadStreakStore, saveStreakStore, mergeStreakStores };
+})();
+
 // ---- screens.js
 __modules["screens.js"] = (() => {
 const { sounds } = __modules["audio.js"];
@@ -41675,6 +41928,7 @@ const { createFlagImage } = __modules["ui.js"];
 const { COUNTRIES } = __modules["countries.js"];
 const { countryName, locale, num, onLangChange, t, tapWords } = __modules["i18n.js"];
 const { distance } = __modules["units.js"];
+const { getStreak, loadStreakStore, streakInput } = __modules["streak.js"];
 
 
 const sampleNote = () => t("archive.sample");
@@ -42188,25 +42442,16 @@ function everyDateUntilToday(firstKey) {
   return dates;
 }
 
-// Days in a row with a finished day: the current run (up to today, or yesterday if today
-// isn't played yet) and the longest.
-function getStreaks(playedKeys, dates) {
-  let longest = 0;
-  let run = 0;
-  dates.forEach(key => {
-    run = playedKeys.has(key) ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  });
-  let current = 0;
-  const back = [...dates].reverse();
-  if (back[0] && !playedKeys.has(back[0])) back.shift();
-  for (const key of back) { if (!playedKeys.has(key)) break; current += 1; }
-  return { current, longest };
+// Days in a row with a finished day: the same streak as the flame after your name
+// (streak.js: finished on its own date, restored days count, dates without a game skipped).
+function getStreaks(records, dates) {
+  const inside = new Set(dates);
+  const { count, longest } = getStreak(streakInput(records.filter(day => inside.has(day.dateKey)), todayKey()), todayKey(), loadStreakStore());
+  return { current: count, longest };
 }
 
 function computePlayerStats(records, dates) {
   const played = records.filter(day => day.completed);
-  const noGame = new Set(records.filter(day => day.noGame).map(day => day.dateKey));
   const thisMonth = played.filter(day => day.dateKey.startsWith(todayKey().slice(0, 7)));
   const average = list => list.length ? Math.round(list.reduce((sum, day) => sum + day.score, 0) / list.length) : null;
   const best = played.reduce((top, day) => (!top || day.score > top.score ? day : top), null);
@@ -42217,7 +42462,7 @@ function computePlayerStats(records, dates) {
     averageThisMonth: average(thisMonth),
     best,
     // Dates without a game neither count nor break a streak.
-    ...getStreaks(new Set(played.map(day => day.dateKey)), dates.filter(key => !noGame.has(key)))
+    ...getStreaks(records, dates)
   };
   // Highs & Lows: every pick in a finished round.
   const picks = played.flatMap(day => (day.rounds || []).filter(round => round.extreme?.pick && round.result));
@@ -43929,6 +44174,7 @@ const { openLivePicker } = __modules["live-invite.js"];
 const { drawCampfire, drawFire } = __modules["camp-scene.js"];
 const { keyButton, pixelIcon } = __modules["pixel-icons.js"];
 const { openPlayerCard } = __modules["player-card.js"];
+const { getStreak, loadStreakStore, streakInput } = __modules["streak.js"];
 const { scoreColor } = __modules["journeys.js"];
 const { countryName, locale, onLangChange, t } = __modules["i18n.js"];
 
@@ -44833,6 +45079,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     if (isMe) {
       const badge = getMonthBadge(getDays(), month);
       cells.push([t("card.topPercent"), badge.percent === null ? "—" : formatTopPercent(badge.percent)]);
+      // Your day streak (streak.js); someone else's isn't on the server yet.
+      const streak = getStreak(streakInput(getDays(), toKey(new Date())), toKey(new Date()), loadStreakStore());
+      cells.push([t("card.streak"), t("card.streakValue", { n: streak.count, longest: streak.longest })]);
     }
     if (group) {
       cells.push([t("card.place"), entry ? t("card.placeOf", { place: t("community.ordinal", { n: entry.place }), n: people.length }) : "—"]);
@@ -48041,19 +48290,22 @@ return { createDuel };
 
 // ---- crew-card.js
 __modules["crew-card.js"] = (() => {
-// YOUR CREW (24 November 2026, team request): after each Highs & Lows round, the score card
-// shows what your crewmates picked on that round and how many points it got, next to your
-// own pick. The server (crew_picks in supabase/social.sql) only gives picks for rounds you've
-// picked yourself, so nothing leaks early. In several groups you pick which crew to see (ALL
-// CREWS or one group, remembered). Not in a group (or signed out): the end screen invites
-// you to make one instead.
-const { createHeadshot, createLoadout } = __modules["camp-art.js"];
+// YOUR CREW (24 November 2026, team request): after a round of the main game, the score
+// card shows what your crewmates did on that round and how many points it got, next to your
+// own. Since 6 December 2026 (team request) after every round, not only Highs & Lows, and
+// the end screen shows the whole day against your crew. The server (crew_picks in
+// supabase/social.sql) only gives a crewmate's round once you've finished it yourself, so
+// nothing leaks early; the browser scores it with the game's own rules (getRoundProgress).
+// In several groups you pick which crew to see (ALL CREWS or one group, remembered). Not in
+// a group (or signed out): the end screen invites you to make one instead.
+const { createHeadshot } = __modules["camp-art.js"];
 const { sounds } = __modules["audio.js"];
 const { getCrewPicks, getGroups, getUser, isConfigured } = __modules["auth.js"];
-const { getCountry } = __modules["daily.js"];
-const { scorePick } = __modules["extremes.js"];
-const { countryName, locale, t } = __modules["i18n.js"];
+const { getCountry, getDeepCutAnswers, getRoundProgress } = __modules["daily.js"];
+const { countryName, locale, num, t } = __modules["i18n.js"];
+const { scoreColor } = __modules["journeys.js"];
 const { createFlagImage } = __modules["ui.js"];
+const { distance } = __modules["units.js"];
 
 const CHOICE_KEY = "daily-geography:crew-card:v1"; // "all" or a group id
 // Fewer rows on a phone, where the journey shares the page.
@@ -48088,46 +48340,53 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
     return groups;
   }
 
-  // The score card of one Highs & Lows round. round: { stat, find }; mine: { pick, points }.
-  async function renderRound(box, { date, index, round, mine }) {
-    const ticket = ++request;
-    box.hidden = true;
-    box.replaceChildren();
-    if (!isConfigured || !getUser()) return;
-    let mates;
-    try {
-      const myGroups = await loadGroups();
-      if (!myGroups.length) return;
-      await syncDay(date);
-      mates = (await getCrewPicks(date)) || [];
-      if (ticket !== request) return;
-      draw(box, { round, index, mine, mates, myGroups });
-    } catch {
-      /* no crew block when the server can't be reached */
+  // A crewmate's saved round: a whole round state (since 6 December 2026), or only a pick
+  // (an older server).
+  const stateOf = value => (value && typeof value === "object" && !Array.isArray(value) && !("lat" in value) ? value : value ? { pick: value } : null);
+
+  // What someone did on a round, in a few words (and a flag where there's a country).
+  function describe(round, state, progress) {
+    const line = { text: "", country: null };
+    switch (round.type) {
+      case "extreme": {
+        line.country = getCountry(state.pick);
+        line.text = `${countryName(line.country)} · #${progress.result?.rank}`;
+        break;
+      }
+      case "pin": {
+        const away = distance(progress.km || 0);
+        line.text = t("crew.away", { d: `${num(Math.round(away.value))} ${away.unit}` });
+        break;
+      }
+      case "mystery":
+      case "pinpoint": {
+        line.text = progress.solved ? t("crew.guesses", { n: state.guesses.length }) : t("crew.missed");
+        break;
+      }
+      case "deepcut": {
+        const answer = state.answer && getDeepCutAnswers(round).find(candidate => candidate.text === state.answer);
+        line.text = answer ? answer.label : t("crew.noAnswer");
+        break;
+      }
+      case "paint": {
+        line.text = t("crew.found", { found: progress.found, total: progress.total });
+        break;
+      }
+      default: line.text = "";
     }
+    return line;
   }
 
-  function draw(box, { round, index, mine, mates, myGroups }) {
-    let choice = storage.get();
-    if (choice !== "all" && !myGroups.some(group => group.id === choice)) choice = "all";
-    const shown = mates.filter(mate => choice === "all" || (mate.groups || []).includes(choice));
-    const rows = [];
-    const waiting = [];
-    shown.forEach(mate => {
-      const pick = mate.picks?.[index];
-      const result = pick ? scorePick(round.stat, round.find, pick) : null;
-      if (!result) { waiting.push(mate.display_name); return; }
-      rows.push({ name: mate.display_name, look: mate.look, pick, ...result });
-    });
-    const me = { name: t("crew.you"), look: myLook(), pick: mine.pick, points: mine.points, rank: scorePick(round.stat, round.find, mine.pick)?.rank, isMe: true };
-    const all = [...rows, me].sort((a, b) => b.points - a.points || Number(Boolean(b.isMe)) - Number(Boolean(a.isMe)));
-    // Places (shared on equal points), then the top rows, always with you in them.
-    let place = 0;
-    all.forEach((row, i) => { if (!i || all[i - 1].points !== row.points) place = i + 1; row.place = place; });
-    const max = maxRows();
-    let visible = all.slice(0, max);
-    if (!visible.includes(me)) visible = [...all.slice(0, max - 1), me];
-
+  // Your crewmates, or the ones in the group you chose.
+  function shownMates(mates, myGroups, choice) {
+    return mates.filter(mate => choice === "all" || (mate.groups || []).includes(choice));
+  }
+  function currentChoice(myGroups) {
+    const choice = storage.get();
+    return choice !== "all" && !myGroups.some(group => group.id === choice) ? "all" : choice;
+  }
+  // The title row, with the crew picker when you're in several groups.
+  function header(myGroups, choice, redraw) {
     const head = element("div", "crew-card-head");
     head.appendChild(element("span", "crew-card-title", t("crew.title")));
     if (myGroups.length > 1) {
@@ -48143,12 +48402,60 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
       select.addEventListener("change", () => {
         sounds.playClick();
         storage.set(select.value);
-        draw(box, { round, index, mine, mates, myGroups });
+        redraw();
       });
       head.appendChild(select);
     } else {
       head.appendChild(element("span", "crew-card-group", myGroups[0].name));
     }
+    return head;
+  }
+  // Places (shared on equal points), then at most `max` rows, always with you in them.
+  function placeRows(all, me, max) {
+    let place = 0;
+    all.forEach((row, i) => { if (!i || all[i - 1].points !== row.points) place = i + 1; row.place = place; });
+    let visible = all.slice(0, max);
+    if (!visible.includes(me)) visible = [...all.slice(0, max - 1), me];
+    return visible;
+  }
+  async function fetchMates(date) {
+    const myGroups = await loadGroups();
+    if (!myGroups.length) return null;
+    await syncDay(date);
+    return { myGroups, mates: (await getCrewPicks(date)) || [] };
+  }
+
+  // The score card of one round. round: the plan's round; mine: { state, points }.
+  async function renderRound(box, { date, index, round, mine }) {
+    const ticket = ++request;
+    box.hidden = true;
+    box.replaceChildren();
+    if (!isConfigured || !getUser()) return;
+    try {
+      const got = await fetchMates(date);
+      if (!got || ticket !== request) return;
+      draw(box, { round, index, mine, ...got });
+    } catch {
+      /* no crew block when the server can't be reached */
+    }
+  }
+
+  function draw(box, { round, index, mine, mates, myGroups }) {
+    const choice = currentChoice(myGroups);
+    const rows = [];
+    const waiting = [];
+    shownMates(mates, myGroups, choice).forEach(mate => {
+      const state = stateOf(mate.picks?.[index]);
+      let progress = null;
+      try { progress = state ? getRoundProgress(round, state) : null; } catch { progress = null; }
+      if (!progress?.done) { waiting.push(mate.display_name); return; }
+      rows.push({ name: mate.display_name, look: mate.look, line: describe(round, state, progress), points: progress.score });
+    });
+    let myLine = { text: "" };
+    try { myLine = describe(round, mine.state, getRoundProgress(round, mine.state)); } catch { /* keep it empty */ }
+    const me = { name: t("crew.you"), look: myLook(), line: myLine, points: mine.points, isMe: true };
+    const all = [...rows, me].sort((a, b) => b.points - a.points || Number(Boolean(b.isMe)) - Number(Boolean(a.isMe)));
+    const visible = placeRows(all, me, maxRows());
 
     const list = element("ol", "crew-card-list");
     if (rows.length) {
@@ -48158,9 +48465,8 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
         item.appendChild(createHeadshot(row.look, 26, "crew-card-head-img"));
         item.appendChild(element("span", "crew-card-name", row.name));
         const pick = element("span", "crew-card-pick");
-        const country = getCountry(row.pick);
-        if (country) pick.appendChild(createFlagImage(country, "crew-card-flag"));
-        pick.appendChild(element("span", "", `${countryName(country)} · #${row.rank}`));
+        if (row.line.country) pick.appendChild(createFlagImage(row.line.country, "crew-card-flag"));
+        pick.appendChild(element("span", "", row.line.text));
         item.appendChild(pick);
         item.appendChild(element("b", "crew-card-points", row.points.toLocaleString(locale())));
         list.appendChild(item);
@@ -48170,20 +48476,81 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
     if (all.length > visible.length) notes.push(t("crew.more", { n: all.length - visible.length }));
     if (waiting.length) notes.push(waiting.length <= 2 ? t("crew.waitingNames", { names: waiting.join(" & ") }) : t("crew.waiting", { n: waiting.length }));
     if (!rows.length && !waiting.length) notes.push(t("crew.empty"));
-    box.replaceChildren(head, ...(rows.length ? [list] : []), ...(notes.length ? [element("p", "crew-card-note", notes.join(" · "))] : []));
+    const redraw = () => draw(box, { round, index, mine, mates, myGroups });
+    box.replaceChildren(header(myGroups, choice, redraw), ...(rows.length ? [list] : []), ...(notes.length ? [element("p", "crew-card-note", notes.join(" · "))] : []));
+    box.hidden = false;
+  }
+
+  // The end screen: your day against your crew's, a stamp per round in the colour of its
+  // points, and the total. A crewmate still playing shows how far they got ("3/5").
+  function drawDay(box, { plan, mine, mates, myGroups }) {
+    const choice = currentChoice(myGroups);
+    const rows = shownMates(mates, myGroups, choice).map(mate => {
+      const rounds = plan.map((round, index) => {
+        const state = stateOf(mate.picks?.[index]);
+        try {
+          const progress = state ? getRoundProgress(round, state) : null;
+          return progress?.done ? progress.score : null;
+        } catch { return null; }
+      });
+      const played = rounds.filter(points => points != null).length;
+      return { name: mate.display_name, look: mate.look, rounds, played, points: rounds.reduce((sum, points) => sum + (points || 0), 0) };
+    }).filter(row => row.played > 0);
+    const me = { name: t("crew.you"), look: myLook(), rounds: mine, played: plan.length, points: mine.reduce((sum, points) => sum + (points || 0), 0), isMe: true };
+    // Finished days first, best first; then whoever is still playing.
+    const all = [...rows, me].sort((a, b) => Number(b.played === plan.length) - Number(a.played === plan.length) || b.points - a.points || Number(Boolean(b.isMe)) - Number(Boolean(a.isMe)));
+    const visible = placeRows(all, me, maxRows());
+    const redraw = () => drawDay(box, { plan, mine, mates, myGroups });
+    const parts = [header(myGroups, choice, redraw)];
+    if (rows.length) {
+      const list = element("ol", "crew-card-list crew-day-list");
+      visible.forEach(row => {
+        const done = row.played === plan.length;
+        const item = element("li", `crew-card-row crew-day-row${row.isMe ? " is-me" : ""}${row.place === 1 && done ? " is-top" : ""}`);
+        item.appendChild(element("span", "crew-card-place", done ? String(row.place) : "·"));
+        item.appendChild(createHeadshot(row.look, 26, "crew-card-head-img"));
+        item.appendChild(element("span", "crew-card-name", row.name));
+        const stamps = element("span", "crew-day-stamps");
+        row.rounds.forEach((points, index) => {
+          const stamp = element("i", "crew-day-stamp");
+          if (points == null) stamp.classList.add("is-open");
+          else stamp.style.setProperty("--c", scoreColor(points));
+          stamp.title = `${index + 1}: ${points == null ? "–" : points.toLocaleString(locale())}`;
+          stamps.appendChild(stamp);
+        });
+        item.appendChild(stamps);
+        item.appendChild(element("b", "crew-card-points", done ? row.points.toLocaleString(locale()) : `${row.played}/${plan.length}`));
+        list.appendChild(item);
+      });
+      parts.push(list);
+      const ahead = all.filter(row => !row.isMe && row.played === plan.length && row.points > me.points);
+      const verdict = !ahead.length ? t("crew.dayTop") : t("crew.dayBehind", { name: ahead.at(-1).name, n: (ahead.at(-1).points - me.points).toLocaleString(locale()) });
+      const notes = [verdict];
+      if (all.length > visible.length) notes.push(t("crew.more", { n: all.length - visible.length }));
+      parts.push(element("p", "crew-card-note", notes.join(" · ")));
+    } else {
+      parts.push(element("p", "crew-card-note", t("crew.dayEmpty")));
+    }
+    box.className = "crew-card crew-day";
+    box.replaceChildren(...parts);
     box.hidden = false;
   }
 
   // The end screen of the main game: without a crew, an invitation to make one.
-  async function renderEnd(box, { show }) {
+  async function renderEnd(box, { show, date, plan, mine }) {
     const ticket = ++endRequest;
     box.hidden = true;
     if (!show || !isConfigured) return;
     groups = null; // a group may have been made in Crew since
     try {
-      if (getUser() && (await loadGroups()).length) return;
+      if (getUser() && (await loadGroups()).length) {
+        const got = await fetchMates(date);
+        if (got && ticket === endRequest) drawDay(box, { plan, mine, ...got });
+        return;
+      }
     } catch { return; }
     if (ticket !== endRequest) return;
+    box.className = "crew-invite";
     const go = element("button", "btn btn-secondary crew-invite-go", t(getUser() ? "crew.makeOne" : "crew.signIn"));
     go.type = "button";
     go.addEventListener("click", () => { sounds.playClick(); openCrew(); });
@@ -49391,6 +49758,193 @@ function createWorldMap(canvas, colorOf, { view = null } = {}) {
 }
 
 return { createWorldMap };
+})();
+
+// ---- streak-view.js
+__modules["streak-view.js"] = (() => {
+// The streak on screen (mockups/streak, the team's pick A): the pixel flame after your name,
+// the restore pop-up (a bottom sheet on a phone) and the "+1" on the end screen.
+// The rules are in streak.js.
+const { MIN_SHOWN } = __modules["streak.js"];
+const { locale, num, t } = __modules["i18n.js"];
+
+const FLAME = [
+  ".....oo.....",
+  "....orro....",
+  "....orOro...",
+  "...orOOro.o.",
+  "..orOOOroro.",
+  ".orOOyOOrro.",
+  ".orOyyyOOro.",
+  "orOOyyyyOOro",
+  "orOyywwyyOro",
+  "orOywwwwyOro",
+  "orOyywwyyOro",
+  ".orOyyyyOro.",
+  "..orrOOrro..",
+  "...oooooo..."
+];
+const HOURGLASS = ["ooooooo", ".owwwo.", ".oyyyo.", "..oyo..", "...o...", "..owo..", ".owywo.", ".oyyyo.", "ooooooo"];
+const PAL = {
+  hot:    { o: "#3a0d06", r: "#e0402a", O: "#ff8a3d", y: "#ffd45c", w: "#fff6d8" },
+  due:    { o: "#1b2142", r: "#5a6390", O: "#7a84ad", y: "#9aa3c8", w: "#c8d0ea" },
+  broken: { o: "#1b2142", r: "#3c4572", O: "#4e5784", y: "#5f6894", w: "#6f78a2", k: "#05070f" },
+  glass:  { o: "#1b2142", w: "#e9eefb", y: "#9aa3c8" },
+  glassGold: { o: "#3a2a06", w: "#fff6d8", y: "#ffd45c" }
+};
+// The broken flame has a crack down its middle.
+const CRACK = new Set(["3,6", "4,5", "5,6", "6,7", "7,6", "8,5", "9,6", "10,7", "11,6"]);
+
+function pixelSvg(rows, pal, scale = 1, crack = false) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const w = rows[0].length, h = rows.length;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("width", w * scale);
+  svg.setAttribute("height", h * scale);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("streak-px");
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    let fill = pal[ch];
+    if (crack && ch !== "o" && CRACK.has(`${y},${x}`)) fill = pal.k;
+    if (!fill) return;
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", x); rect.setAttribute("y", y);
+    rect.setAttribute("width", 1); rect.setAttribute("height", 1);
+    rect.setAttribute("fill", fill);
+    svg.append(rect);
+  }));
+  return svg;
+}
+const flameIcon = (kind = "hot", scale = 1) => pixelSvg(FLAME, PAL[kind], scale, kind === "broken");
+const hourglass = (gold, scale = 1) => pixelSvg(HOURGLASS, gold ? PAL.glassGold : PAL.glass, scale);
+
+const addDays = (key, n) => {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+};
+// The restore offer ends 48 hours after the streak broke (the end of the missed day).
+const restoreDeadline = missed => new Date(`${addDays(missed, 3)}T00:00:00Z`);
+const leftText = until => {
+  const minutes = Math.max(0, Math.round((until - Date.now()) / 60000));
+  return t("streak.left", { h: Math.floor(minutes / 60), m: minutes % 60 });
+};
+
+// The flame after your name. Returns the element, or null when there's nothing to show
+// (under MIN_SHOWN days and nothing to restore).
+function createStreakChip(streak, { onRestore } = {}) {
+  const { count, status, broken } = streak;
+  const el = document.createElement("span");
+  el.className = "streak";
+  if (broken && onRestore) {
+    el.classList.add("is-broken");
+    el.append(flameIcon("broken"), Object.assign(document.createElement("span"), { className: "streak-n", textContent: num(broken.lost) }));
+    el.title = t("streak.brokenTip", { n: broken.lost });
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    const open = event => { event.stopPropagation(); event.preventDefault(); onRestore(); };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") open(event); });
+    return el;
+  }
+  if (count < MIN_SHOWN) return null;
+  const due = status === "due";
+  el.classList.toggle("is-due", due);
+  el.append(flameIcon(due ? "due" : "hot"));
+  // From 20:00 UTC the hourglass turns gold: four hours left.
+  if (due) el.append(hourglass(new Date().getUTCHours() >= 20));
+  el.append(Object.assign(document.createElement("span"), { className: "streak-n", textContent: num(count) }));
+  el.title = t(due ? "streak.dueTip" : "streak.tip", { n: count });
+  return el;
+}
+
+// The restore pop-up: a modal on a computer, a bottom sheet on a phone (CSS).
+// `left` free restores this month; onRestore / onDismiss do the work.
+function openRestore({ broken, left, month, onRestore, onDismiss }) {
+  document.getElementById("streakRestore")?.remove();
+  const until = restoreDeadline(broken.missed);
+  const wrap = document.createElement("div");
+  wrap.id = "streakRestore";
+  wrap.className = "streak-restore";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  const card = document.createElement("div");
+  card.className = "streak-restore-card";
+  const handle = Object.assign(document.createElement("i"), { className: "streak-restore-handle" });
+
+  const big = document.createElement("div");
+  big.className = "streak-restore-flame";
+  big.append(flameIcon("broken", 5), Object.assign(document.createElement("b"), { textContent: num(broken.lost) }));
+
+  const missedName = new Date(`${broken.missed}T12:00:00Z`).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const title = Object.assign(document.createElement("h2"), { textContent: t("streak.brokeTitle", { n: broken.lost }) });
+  const text = Object.assign(document.createElement("p"), { textContent: t("streak.brokeText", { day: missedName }) });
+  const timer = document.createElement("span");
+  timer.className = "streak-timer";
+  const timerText = document.createElement("span");
+  timerText.textContent = leftText(until);
+  timer.append(hourglass(true, 2), timerText);
+  const tick = setInterval(() => { timerText.textContent = leftText(until); }, 30000);
+
+  const tokens = document.createElement("div");
+  tokens.className = "streak-tokens";
+  tokens.append(Object.assign(document.createElement("i"), { className: left ? "" : "used" }),
+    Object.assign(document.createElement("span"), { textContent: left ? t("streak.freeLeft", { month }) : t("streak.noneLeft", { month }) }));
+
+  const buttons = document.createElement("div");
+  buttons.className = "streak-restore-buttons";
+  const close = () => { clearInterval(tick); wrap.remove(); document.removeEventListener("keydown", onKey); };
+  const restore = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-primary streak-restore-go", textContent: t("streak.restore") });
+  restore.disabled = !left;
+  restore.addEventListener("click", () => { close(); onRestore(); });
+  const over = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary streak-restore-over", textContent: t("streak.startOver") });
+  over.addEventListener("click", () => { close(); onDismiss(); });
+  buttons.append(restore, over);
+  const later = Object.assign(document.createElement("button"), { type: "button", className: "streak-restore-later", textContent: t("streak.later") });
+  later.addEventListener("click", close);
+  const fine = Object.assign(document.createElement("p"), { className: "streak-restore-fine", textContent: t("streak.fine") });
+
+  card.append(handle, big, title, text, timer, tokens, buttons, later, fine);
+  wrap.append(card);
+  wrap.addEventListener("click", event => { if (event.target === wrap) close(); });
+  const onKey = event => { if (event.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.append(wrap);
+  restore.focus({ preventScroll: true });
+  return close;
+}
+
+// The end screen's "+1": 22 → 23 DAY STREAK, your longest, and the last seven game days
+// (restored ones cyan). `days` is [{ dateKey, state: "on" | "fix" | "off" }], today last.
+function createStreakBurst({ before, after, longest, days }) {
+  const box = document.createElement("div");
+  box.className = "streak-burst";
+  const fire = document.createElement("div");
+  fire.className = "streak-burst-flame";
+  fire.append(flameIcon("hot", 3));
+  const count = document.createElement("div");
+  count.className = "streak-burst-count";
+  const big = document.createElement("b");
+  if (before > 0) big.append(Object.assign(document.createElement("s"), { textContent: `${num(before)} →` }));
+  big.append(` ${num(after)}`);
+  count.append(big, Object.assign(document.createElement("span"), { textContent: t("streak.dayStreak") }),
+    Object.assign(document.createElement("small"), { textContent: after >= longest ? t("streak.best") : t("streak.longest", { n: longest }) }));
+  const week = document.createElement("div");
+  week.className = "streak-week";
+  days.forEach((day, index) => {
+    const cell = document.createElement("i");
+    cell.className = [day.state, index === days.length - 1 ? "today" : ""].join(" ").trim();
+    cell.textContent = new Date(`${day.dateKey}T12:00:00Z`).toLocaleDateString(locale(), { weekday: "narrow", timeZone: "UTC" });
+    if (day.state === "fix") cell.title = t("streak.restoredDay");
+    week.append(cell);
+  });
+  box.append(fire, count, week);
+  return box;
+}
+
+return { flameIcon, restoreDeadline, createStreakChip, openRestore, createStreakBurst };
 })();
 
 // ---- photo-zoom.js
@@ -50869,7 +51423,7 @@ const { JOURNEYS, ROUND_COLORS, createJourney, scoreColor, scoreTier } = __modul
 const { setJourneyLook } = __modules["journey-explorer.js"];
 const { getAccountUnits, getDuelHistory, saveUnits } = __modules["auth.js"];
 const { DUEL_ROUNDS, PARTY_MIN_START, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings } = __modules["duel-rules.js"];
-const { getAccountLanguage, getProfile, getUser, initAuth, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
+const { getAccountLanguage, getProfile, getUser, initAuth, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
 const { initPlaytest } = __modules["playtest.js"];
 const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
 const { ROUND_PICTURES } = __modules["round-pictures.js"];
@@ -50892,6 +51446,8 @@ const { showSupplyDrops } = __modules["supply-drop.js"];
 const { createLocker } = __modules["camp-locker.js"];
 const { shouldOfferFirstPitch, showFirstPitch } = __modules["first-pitch.js"];
 const { createWorldMap } = __modules["world-map.js"];
+const { createStreakBurst, createStreakChip, openRestore } = __modules["streak-view.js"];
+const { getStreak, loadStreakStore, mergeStreakStores, restoresLeft, saveStreakStore, streakInput } = __modules["streak.js"];
 const { openPhoto } = __modules["photo-zoom.js"];
 const { FLIGHT_MS, createTravelLayer, distance: distanceOnGlobe, drawSprite, getDayPlace, makeTrack, placeOf, spriteCanvas, startAmbient } = __modules["travel.js"];
 const { fillTransitCard, liveTitle } = __modules["transit-card.js"];
@@ -51241,6 +51797,10 @@ function roundName(round) {
 
 function saveDay() {
   try {
+    // The date the day was finished on: only a day finished on its own date counts for the
+    // streak (streak.js), not one played later from the archive. Only stamped by the answer
+    // that finishes it (a day that was already done keeps no date: old saves count).
+    if (!day.finishedOn && !hasFinishedDay && getDayScore(plan, day.rounds).completed) day.finishedOn = today;
     localStorage.setItem(`${storagePrefix(activeMode)}${activeDate}`, JSON.stringify(day));
     syncDayToAccount(activeDate);
   } catch (error) {
@@ -52026,11 +52586,11 @@ function fillScoreBurst(index) {
   // On a computer the info card's title is left out when it only repeats the answer.
   const infoTitle = infoCard.querySelector(".info-body h3");
   infoTitle?.classList.toggle("is-repeat", infoTitle.textContent.trim().toLowerCase() === document.getElementById("scoreBurstAnswerName").textContent.trim().toLowerCase());
-  // YOUR CREW: what your crewmates picked on this Highs & Lows round (crew-card.js).
+  // YOUR CREW: what your crewmates did on this round (crew-card.js); every round since
+  // 6 December 2026, not only Highs & Lows.
   const crewBox = document.getElementById("scoreBurstCrew");
-  if (plan[index].type === "extreme" && activeMode === MAIN_MODE) {
-    const state = day.rounds[index];
-    crewCard?.renderRound(crewBox, { date: activeDate, index, round: plan[index], mine: { pick: state.pick, points: result.points } });
+  if (activeMode === MAIN_MODE) {
+    crewCard?.renderRound(crewBox, { date: activeDate, index, round: plan[index], mine: { state: day.rounds[index], points: result.points } });
   } else if (crewBox) crewBox.hidden = true;
   // A missed round's card puts the answer first, in gold. Every card waits for its
   // button (or Enter), so there's time to read it.
@@ -54031,6 +54591,24 @@ function continueFromResult() {
 // End of day
 // ---------------------------------------------------------------------------
 
+// The streak's "+1" on the end screen: only for today's Daily, finished today (the day that
+// just counted), with the last seven game days (restored ones cyan).
+function renderEndStreak(completed) {
+  const box = document.getElementById("endStreak");
+  box.replaceChildren();
+  box.hidden = true;
+  if (!completed || activeMode !== MAIN_MODE || activeDate !== today || day.finishedOn !== today) return;
+  let days = [];
+  try { days = archive.loadDays(); } catch { return; }
+  const input = streakInput(days, today);
+  const streak = getStreak(input, today, streakStore);
+  if (!streak.count) return;
+  const restored = new Set(streakStore.restored.map(entry => entry.date));
+  const week = input.games.slice(-7).map(dateKey => ({ dateKey, state: input.played.has(dateKey) ? "on" : restored.has(dateKey) ? "fix" : "off" }));
+  box.append(createStreakBurst({ before: streak.count - 1, after: streak.count, longest: streak.longest, days: week }));
+  box.hidden = false;
+}
+
 // The end-of-day summary. Each round row opens that round's answer for review.
 let endClimb = null;
 // Hides the end screen's SKIP, if it's still up (also when the screen is left early).
@@ -54059,13 +54637,15 @@ function showFinalModal() {
   // On a phone the signs crowded the standing journey (26 November 2026, the team's pick A
   // from mockups/end-phone): the journey stays clean and the world is a ruler under it.
   renderEndRuler(onPhone ? worldStats : null, dayScore.total);
+  renderEndStreak(dayScore.completed);
   // PLAY WITH YOUR CREW goes to page 2 on a phone, so the journey gets the room.
   const crewBox = document.getElementById("endCrew");
   if (onPhone) document.querySelector("#victoryModal .end-more").prepend(crewBox);
   else document.getElementById("endVersus").after(crewBox);
   // A challenge you took for this day, and CHALLENGE A FRIEND (challenge.js).
   challenges?.renderEnd(activeDate, activeMode, dayScore.total, dayScore.completed);
-  crewCard?.renderEnd(document.getElementById("endCrew"), { show: activeMode === MAIN_MODE && dayScore.completed });
+  // With a crew: your day against theirs; without, an invitation to make one.
+  crewCard?.renderEnd(document.getElementById("endCrew"), { show: activeMode === MAIN_MODE && dayScore.completed, date: activeDate, plan, mine: dayScore.rounds.map(round => round.points) });
   // The day's journey, round by round in each round's colour. Made last of page 1: it takes
   // its size from the room that's left, so everything else on the page comes first (27
   // November 2026: the ruler, CHALLENGE A FRIEND and the playtest buttons came after it, and
@@ -54331,6 +54911,7 @@ function getDayRecord(dateKey, mode = "competitive") {
     // A save only exists once the player has done something that day.
     started: Boolean(saved),
     completed: dayScore.completed,
+    finishedOn: saved?.finishedOn || null,
     score: dayScore.completed ? dayScore.total : null,
     answer,
     gaveUp: Boolean(states[0]?.gaveUp),
@@ -55966,7 +56547,7 @@ function askForBase() {
 
 const mainMenu = initializeMainMenu({
   onPlay: (mode, dateKey) => enterGameView(dateKey || today, mode),
-  onRefresh: () => { renderHero(); renderProfileChip(); },
+  onRefresh: () => { renderHero(); renderProfileChip(); setTimeout(offerStreakRestore, 900); },
   onHome: () => {
     cancelPendingReveal();
     stopExtremeTour({ all: true });
@@ -56013,7 +56594,12 @@ function syncDayToAccount(dateKey) {
   const main = readDayState(dateKey, MAIN_MODE);
   const mainRounds = main?.rounds || roundTypesOf(dateKey, MAIN_MODE).map(createRoundState);
   const dayScore = main ? getDayScore(resolvePlan(getDailyPlan(dateKey, MAIN_MODE), mainRounds), mainRounds) : { completed: false };
-  const state = { ...(competitive || { version: 2, rounds }), ...(casual ? { casualV2: casual } : {}), ...(extremes ? { extremes } : {}), ...(daily ? { daily } : {}) };
+  // Which Daily rounds you've finished (`daily.done`): the server shows your crew's answers
+  // for those rounds only (crew_picks in supabase/social.sql).
+  const dailyDone = daily && !isStaleSave(daily, dateKey, "daily")
+    ? getDayScore(resolvePlan(getDailyPlan(dateKey, "daily"), daily.rounds), daily.rounds).rounds.map(round => Boolean(round.done))
+    : null;
+  const state = { ...(competitive || { version: 2, rounds }), ...(casual ? { casualV2: casual } : {}), ...(extremes ? { extremes } : {}), ...(daily ? { daily: { ...daily, ...(dailyDone ? { done: dailyDone } : {}) } } : {}) };
   return pushDay(dateKey, state, { score: dayScore.completed ? dayScore.total : null, completed: dayScore.completed });
 }
 
@@ -56021,7 +56607,9 @@ function syncDayToAccount(dateKey) {
 // the old `casual` field holds days of the retired casual calendar, which are dropped.
 function splitAccountDay(state) {
   const { casual: retired, casualV2 = null, extremes = null, daily = null, ...competitive } = state || {};
-  return { competitive: state ? competitive : null, casual: casualV2, extremes, daily };
+  // `daily.done` is only for the server (crew_picks); the browser works it out itself.
+  const { done: _done, ...dailyDay } = daily || {};
+  return { competitive: state ? competitive : null, casual: casualV2, extremes, daily: daily ? dailyDay : null };
 }
 
 // Every date this browser has a day for, in any mode.
@@ -56171,12 +56759,64 @@ function renderTentTile() {
 }
 // The profile at the top of the menu (19 November 2026): your tent, your name (or Guest)
 // and this month's badge in the main game. A click opens My tent.
+// ---------------------------------------------------------------------------
+// The day streak (streak.js, streak-view.js): the flame after your name and its restore.
+// ---------------------------------------------------------------------------
+let streakStore = loadStreakStore();
+function currentStreak(days) {
+  if (!days) { try { days = archive.loadDays(); } catch { days = []; } }
+  return getStreak(streakInput(days, today), today, streakStore);
+}
+function storeStreak(next) {
+  streakStore = next;
+  saveStreakStore(next);
+  if (getUser()) saveStreak(next);
+  renderProfileChip();
+  try { renderSidePanel(); } catch {}
+}
+// Signed in: the account's restores and the browser's together.
+function syncStreak(account) {
+  const merged = mergeStreakStores(streakStore, account?.user_metadata?.streak);
+  streakStore = merged;
+  saveStreakStore(merged);
+  if (JSON.stringify(merged) !== JSON.stringify(account?.user_metadata?.streak || null)) saveStreak(merged);
+}
+const monthName = key => new Date(`${key.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
+function openStreakRestore(broken) {
+  sounds.playClick();
+  openRestore({
+    broken,
+    left: restoresLeft(streakStore, today),
+    month: monthName(today),
+    onRestore: () => {
+      storeStreak({ ...streakStore, restored: [...streakStore.restored, { date: broken.missed, on: today }] });
+      sounds.playVictory();
+      showToastNotice(t("streak.restored", { n: currentStreak().count }));
+    },
+    onDismiss: () => storeStreak({ ...streakStore, dismissed: [...streakStore.dismissed, broken.missed] })
+  });
+}
+// Coming back after missing a day: the restore offer opens by itself, once per missed day
+// (this browser), only in the menu and not over another window.
+const STREAK_ASKED_KEY = "daily-geography:streak-asked:v1";
+function offerStreakRestore() {
+  const { broken } = currentStreak();
+  if (!broken || isGameViewVisible || document.getElementById("streakRestore") || document.querySelector(".supply-drop, .pitch-overlay, .first-pitch")) return;
+  if (localStorage.getItem(STREAK_ASKED_KEY) === broken.missed) return;
+  if (document.querySelector(".modal-overlay:not(.hidden)")) return;
+  try { localStorage.setItem(STREAK_ASKED_KEY, broken.missed); } catch {}
+  openStreakRestore(broken);
+}
+
 function renderProfileChip() {
   const account = getUser();
-  setText("menuProfileName", account ? getProfile(account).name : t("menu.guest"));
   // (The archive is set up further down; until then, no badge yet.)
   let days = [];
   try { days = archive.loadDays(); } catch {}
+  const nameBox = document.getElementById("menuProfileName");
+  const name = Object.assign(document.createElement("span"), { className: "menu-profile-name", textContent: account ? getProfile(account).name : t("menu.guest") });
+  const flame = days.length ? createStreakChip(currentStreak(days), { onRestore: () => openStreakRestore(currentStreak().broken) }) : null;
+  nameBox.replaceChildren(name, ...(flame ? [flame] : []));
   const badge = getMonthBadge(days, today.slice(0, 7));
   const line = document.getElementById("menuProfileBadge");
   line.replaceChildren();
@@ -56394,6 +57034,7 @@ initAuth(account => {
   // Signed in: the account's language wins; an account without one takes this browser's.
   if (account) {
     syncBase(account);
+    syncStreak(account);
     setGuest(false);
     const accountLanguage = getAccountLanguage(account);
     if (accountLanguage) setLang(accountLanguage);
