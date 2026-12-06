@@ -7000,6 +7000,51 @@ body:has(#mainMenu:not(.hidden)) #archiveModal .modal-close, body:has(#mainMenu:
   body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { margin: 12px; max-height: calc(100dvh - 24px); border-width: 8px 8px 8px 18px; }
   body:has(#mainMenu:not(.hidden)) #archiveModal:not(.is-day-open) #archivePlay, body:has(#mainMenu:not(.hidden)) #archiveModal.is-day-open #archivePlay, body:has(#mainMenu:not(.hidden)) #archiveModal.is-day-open .day-overview { background: var(--paper); box-shadow: none; }
 }
+/* The archive on paper, round 2 (6 December 2026, team feedback): no dark tiles on the page,
+   ink and stamps instead; one month at a time with ‹ ›; your average top % big. */
+.calendar-nav { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; margin-bottom: 8px; }
+.calendar-nav .calendar-month { justify-content: center; margin: 0; }
+.calendar-nav-step { height: 36px; border: 0; border-bottom: 4px solid var(--key-edge, #141a33); border-radius: 6px; background: var(--key, #26305a); color: #f4f1e8; font: 12px var(--font-display); cursor: pointer; }
+.calendar-nav-step:disabled { opacity: 0.3; cursor: default; }
+.archive-stat.is-top strong { font-size: 24px; color: var(--accent); }
+.overview-crew { display: grid; gap: 6px; }
+.overview-crew-title { margin: 0; color: var(--muted); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.overview-crew-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.overview-crew-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; border-radius: 6px; }
+.overview-crew-row.is-me { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.overview-crew-place { color: var(--muted); font: 9px var(--font-display); }
+.overview-crew-name { overflow: hidden; color: var(--text); font: 600 14px var(--font-body); text-overflow: ellipsis; white-space: nowrap; }
+.overview-crew-score { color: var(--text); font: 700 14px var(--font-mono); }
+.overview-crew-note { margin: 0; color: var(--muted); font: 13px var(--font-body); }
+.overview-rounds-open { justify-self: start; padding: 6px 0; border: 0; background: none; color: var(--accent); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+body:has(#mainMenu:not(.hidden)) #archiveModal { --accent: #c8243a; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats { padding: 0; border: 0; background: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stat, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-badge, body:has(#mainMenu:not(.hidden)) #archiveModal .overview-result-tile { border: 2px solid rgba(42, 34, 56, 0.22); border-radius: 4px; background: rgba(255, 255, 255, 0.3); box-shadow: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stat.is-top { border-color: var(--accent); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-badge strong, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stat span, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stat strong:not(.x), body:has(#mainMenu:not(.hidden)) #archiveModal .overview-result-tile span { color: var(--text); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stat.is-top strong, body:has(#mainMenu:not(.hidden)) #archiveModal .overview-result-tile strong { color: var(--accent); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-badge small { color: var(--muted); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-month { border: 0; background: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-overview { border: 0; border-top: 2px dashed rgba(42, 34, 56, 0.3); border-radius: 0; background: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .overview-round { background: rgba(255, 255, 255, 0.3); }
+/* Played days: a stamp in ink of its heat colour on the paper, never a dark block. */
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-played { --heat: #d0306f; border: 2px solid var(--heat); background: color-mix(in srgb, var(--heat) 14%, transparent); color: var(--heat); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell.is-played.heat-2 { --heat: #a8740a; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell.is-played.heat-3 { --heat: #137e96; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell.is-played.heat-4 { --heat: #3f4a8c; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell.is-played * { color: inherit; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend .day-cell.heat-1 { background: #d0306f; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend .day-cell.heat-2 { background: #a8740a; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend .day-cell.heat-3 { background: #137e96; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend .day-cell.heat-4 { background: #3f4a8c; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend { color: var(--muted); }
+/* A phone: your crew on the selected day shows under the calendar; a tapped day's rounds
+   still slide up as a sheet. */
+@media (max-width: 760px) {
+  #archiveModal:not(.is-day-open) .day-overview.is-crew-view { display: grid; margin-top: 12px; padding: 12px 0 0; }
+  #archiveModal:not(.is-day-open) .day-overview.is-crew-view > :is(.overview-sheet-close, .overview-play, .overview-waiting > p) { display: none; }
+}
+@media (max-width: 760px) { #archiveModal .day-overview.is-unplayed > .overview-crew { display: grid; } }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -9178,6 +9223,15 @@ const EN = {
   "archive.continueDay": "CONTINUE DAY ▶",
   "archive.startToday": "START TODAY'S PUZZLE ▶",
   "archive.startDay": "START DAY ▶",
+  "archive.prevMonth": "Previous month",
+  "archive.nextMonth": "Next month",
+  "archive.crewTitle": "YOUR CREW THAT DAY",
+  "archive.crewLoading": "Looking up your crew…",
+  "archive.crewNone": "No crew yet. Start one in Crew to compare your days.",
+  "archive.crewOut": "Sign in and join a crew to see their scores here.",
+  "archive.crewEmpty": "Nobody in your crew played this day.",
+  "archive.crewWaiting": ({ n }) => `${n} still to play`,
+  "archive.seeRounds": "SEE YOUR ROUNDS ›",
   "archive.pickDay": "Pick a day to see it here.",
   "archive.views": "Calendar or map",
   "archive.viewCalendar": "CALENDAR",
@@ -11339,6 +11393,15 @@ const NL = {
   "archive.continueDay": "DAG HERVATTEN ▶",
   "archive.startToday": "START DE PUZZEL VAN VANDAAG ▶",
   "archive.startDay": "START DAG ▶",
+  "archive.prevMonth": "Vorige maand",
+  "archive.nextMonth": "Volgende maand",
+  "archive.crewTitle": "JE CREW DIE DAG",
+  "archive.crewLoading": "Je crew opzoeken…",
+  "archive.crewNone": "Nog geen crew. Start er een in Crew om je dagen te vergelijken.",
+  "archive.crewOut": "Log in en word lid van een crew om hun scores hier te zien.",
+  "archive.crewEmpty": "Niemand van je crew speelde deze dag.",
+  "archive.crewWaiting": ({ n }) => `${n} moeten nog spelen`,
+  "archive.seeRounds": "BEKIJK JE RONDES ›",
   "archive.pickDay": "Kies een dag om hem hier te zien.",
   "archive.views": "Kalender of kaart",
   "archive.viewCalendar": "KALENDER",
@@ -42669,28 +42732,48 @@ function createStatsStrip(days, mode, month) {
       text.append(bar, element("small", "", t("archive.inARowFor", { n: ahead.day - streak.count, name: ahead.name })));
     } else text.appendChild(element("small", "", t("archive.highestBadge")));
     block.append(icon, text);
-    strip.appendChild(block);
+    var badgeBlock = block;
   }
   const average = played.length ? played.reduce((sum, day) => sum + day.topPercent, 0) / played.length : null;
   const best = played.length ? Math.min(...played.map(day => day.topPercent)) : null;
-  [[t("archive.days"), `${played.length}/${inMonth.length}`], [t("archive.avg"), average === null ? "—" : formatTopPercent(average)], [t("archive.best"), best === null ? "—" : formatTopPercent(best)]].forEach(([label, value]) => {
-    const stat = element("div", "archive-stat");
+  // Your average top % that month comes first and big: that's what the archive is about.
+  [[t("archive.avg"), average === null ? "—" : formatTopPercent(average), "is-top"], [t("archive.days"), `${played.length}/${inMonth.length}`], [t("archive.best"), best === null ? "—" : formatTopPercent(best)]].forEach(([label, value, extra]) => {
+    const stat = element("div", `archive-stat${extra ? ` ${extra}` : ""}`);
     stat.append(element("span", "", label), element("strong", "", value));
     strip.appendChild(stat);
   });
+  if (typeof badgeBlock !== "undefined") strip.appendChild(badgeBlock);
   return strip;
 }
 
-function createCalendar(days, { selected, onSelect, mode }) {
+// The archive's months, oldest first ("preseason" before November).
+function archiveMonths(days) {
+  return [...new Set(groupByWeek(days).map(week => week.month))];
+}
+
+function createCalendar(days, { selected, onSelect, mode, month: shown, onMonth }) {
   const weeks = groupByWeek(days);
   const calendar = element("div", "calendar");
   const todayKey = days.find(day => day.isToday)?.dateKey || days.filter(day => day.dateKey <= toKey(new Date())).at(-1)?.dateKey || days.at(-1).dateKey;
-  // One strip with how you're doing this month (and your badge in the main game).
-  calendar.appendChild(createStatsStrip(days, mode, todayKey.slice(0, 7)));
-  [...new Set(weeks.map(week => week.month))].forEach(month => {
+  const months = [...new Set(weeks.map(week => week.month))];
+  const at = Math.max(0, months.indexOf(shown ?? todayKey.slice(0, 7)));
+  // One month at a time, like a calendar: ‹ and › page through them (6 December 2026,
+  // team request). The strip is how you did that month (and your badge in the main game).
+  const nav = element("div", "calendar-nav");
+  const step = (by, label) => {
+    const button = element("button", "calendar-nav-step", label);
+    button.type = "button";
+    button.disabled = !months[at + by];
+    button.setAttribute("aria-label", t(by < 0 ? "archive.prevMonth" : "archive.nextMonth"));
+    button.addEventListener("click", () => { sounds.playClick(); onMonth?.(months[at + by]); });
+    return button;
+  };
+  nav.append(step(-1, "‹"), createMonthHead(months[at], weeks.filter(week => week.month === months[at]), mode), step(1, "›"));
+  calendar.appendChild(nav);
+  calendar.appendChild(createStatsStrip(days, mode, months[at] === "preseason" ? todayKey.slice(0, 7) : months[at]));
+  [months[at]].forEach(month => {
     const monthWeeks = weeks.filter(week => week.month === month);
-    // The month's header with its medals, then the weekday letters, then its weeks.
-    calendar.appendChild(createMonthHead(month, monthWeeks, mode));
+    // The weekday letters, then the month's weeks.
     if (month !== "preseason") {
     const weekdayRow = element("div", "calendar-week calendar-weekdays");
     weekdays().forEach(letter => weekdayRow.appendChild(element("span", "", letter)));
@@ -42757,8 +42840,46 @@ function createPlayPanel(day, onPlay) {
   return panel;
 }
 
-function renderDayOverview(container, day, onPlay) {
+// Your crew's scores on a day (6 December 2026, team request): everyone in your crews who
+// played it, best first, with you among them. Filled in when the crews have loaded.
+let archiveCrew = null;
+function setArchiveCrew(load) { archiveCrew = load; }
+
+function createCrewDay(day) {
+  const section = element("section", "overview-crew");
+  section.appendChild(element("h4", "overview-crew-title", t("archive.crewTitle")));
+  const list = element("ol", "overview-crew-list");
+  const note = element("p", "overview-crew-note", t("archive.crewLoading"));
+  section.append(list, note);
+  Promise.resolve(archiveCrew ? archiveCrew() : null).then(panel => {
+    if (!panel || panel.kind !== "crews") {
+      note.textContent = t(panel?.kind === "none" ? "archive.crewNone" : "archive.crewOut");
+      return;
+    }
+    const seen = new Map();
+    panel.crews.forEach(crew => (crew.members || []).forEach(member => {
+      if (seen.has(member.id)) return;
+      const score = member.days?.get?.(day.dateKey);
+      seen.set(member.id, { name: member.you ? t("crew.you") : member.name, you: member.you, score: score ?? (member.you && day.completed ? day.score : null) });
+    }));
+    const rows = [...seen.values()].filter(row => row.score != null).sort((a, b) => b.score - a.score);
+    const waiting = [...seen.values()].filter(row => row.score == null && !row.you).length;
+    let place = 0, last = null;
+    rows.forEach((row, index) => {
+      if (row.score !== last) { place = index + 1; last = row.score; }
+      const item = element("li", `overview-crew-row${row.you ? " is-me" : ""}`);
+      item.append(element("span", "overview-crew-place", String(place)), element("span", "overview-crew-name", row.name), element("b", "overview-crew-score", row.score.toLocaleString(locale())));
+      list.appendChild(item);
+    });
+    note.textContent = rows.length ? (waiting ? t("archive.crewWaiting", { n: waiting }) : "") : t("archive.crewEmpty");
+    note.hidden = !note.textContent;
+  }).catch(() => { note.textContent = t("archive.crewOut"); });
+  return section;
+}
+
+function renderDayOverview(container, day, onPlay, { rounds = false, showRounds = null } = {}) {
   container.replaceChildren();
+  container.classList.toggle("is-crew-view", !rounds);
   // The selected day's start / continue button: under the calendar on a phone (always in
   // view), in the day's panel on a computer.
   const playSlot = document.getElementById("archivePlay");
@@ -42792,7 +42913,7 @@ function renderDayOverview(container, day, onPlay) {
       element("span", "overview-status", day.started ? t("archive.statusProgress", { done, total: day.rounds.length }) : t("archive.statusNotPlayed")),
       element("p", "", day.started ? t("archive.pickUp") : t("archive.surprise", { n: day.rounds?.length || 6 }))
     );
-    container.append(status, createPlayPanel(day, onPlay));
+    container.append(status, createPlayPanel(day, onPlay), createCrewDay(day));
     container.classList.add("is-unplayed");
     container.scrollTop = 0;
     return;
@@ -42805,9 +42926,22 @@ function renderDayOverview(container, day, onPlay) {
     tile.append(element("span", "", label), element("strong", "", value));
     result.appendChild(tile);
   });
+  if (!rounds) {
+    // Until you pick a day: your crew that day, and your rounds a tap away.
+    container.append(result, createCrewDay(day));
+    if (showRounds && day.rounds) {
+      const open = element("button", "overview-rounds-open", t("archive.seeRounds"));
+      open.type = "button";
+      open.addEventListener("click", () => { sounds.playClick(); showRounds(); });
+      container.appendChild(open);
+    }
+    container.classList.remove("is-unplayed");
+    container.scrollTop = 0;
+    return;
+  }
   const answers = day.rounds ? createRoundsSection(day)
     : element("p", "overview-empty", t("archive.legacy", { n: MAX_DAILY_SCORE / 1000 }));
-  container.append(result, answers, element("p", "sample-note", sampleNote()));
+  container.append(result, answers, createCrewDay(day), element("p", "sample-note", sampleNote()));
   container.classList.remove("is-unplayed");
   container.scrollTop = 0;
 }
@@ -42929,18 +43063,24 @@ function initializeHistoryScreens({ getDays, getDayRecord, onPlayDay }) {
       || playable.filter(day => day.dateKey <= todayKey()).at(-1) || playable[0] || null;
     currentSelection = selected?.dateKey || null;
 
+    let month = selected ? (PRESEASON_DATES.includes(selected.dateKey) ? "preseason" : selected.dateKey.slice(0, 7)) : null;
+    // Opening shows your crew on the selected day; picking a day shows its rounds.
+    const showDay = withRounds => renderDayOverview(overview, selected, playDay, {
+      rounds: withRounds,
+      showRounds: () => { showDay(true); openDaySheet(); }
+    });
     const onSelect = picked => {
       selected = picked;
       currentSelection = picked.dateKey;
       renderGrid();
-      renderDayOverview(overview, selected, playDay);
+      showDay(true);
       openDaySheet();
     };
     const renderGrid = () => {
-      archiveGrid.replaceChildren(createCalendar(days, { selected, mode, onSelect }));
+      archiveGrid.replaceChildren(createCalendar(days, { selected, mode, onSelect, month, onMonth: next => { month = next; renderGrid(); } }));
     };
     renderGrid();
-    renderDayOverview(overview, selected, playDay);
+    showDay(Boolean(selectedDateKey));
     document.getElementById("communityModal")?.classList.add("hidden");
     archiveModal.classList.remove("hidden");
     archiveGrid.querySelector(".day-cell.is-selected")?.scrollIntoView({ block: "nearest" });
@@ -43272,7 +43412,7 @@ function initializePlayerStats({ getDays, getDayRecord, openArchive }) {
   });
 }
 
-return { createDistributionChart, initializeHistoryScreens, computePlayerStats, setVersusStatsFill };
+return { createDistributionChart, setArchiveCrew, initializeHistoryScreens, computePlayerStats, setVersusStatsFill };
 })();
 
 // ---- camp-items.js
@@ -46805,7 +46945,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           // For the menu's crew scene (menu-camp.js): everyone in season order (then who
           // hasn't scored this season), with their look and today's score.
           members: [...season.map(row => row.person), ...people.filter(person => !season.some(row => row.person.id === person.id))]
-            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
+            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
         };
       }));
       panelData = { kind: "crews", crews, reaction: got ? { sticker: got.sticker ? STICKERS[got.sticker] : "", name: got.from_name || got.display_name || "" } : null };
@@ -52523,7 +52663,7 @@ const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
 const { ROUND_PICTURES } = __modules["round-pictures.js"];
 const { CLUES } = __modules["clues.js"];
 const { sounds } = __modules["audio.js"];
-const { createDistributionChart, initializeHistoryScreens, setVersusStatsFill } = __modules["screens.js"];
+const { createDistributionChart, initializeHistoryScreens, setArchiveCrew, setVersusStatsFill } = __modules["screens.js"];
 const { formatTopPercent, getDayStats, getTopPercent, scoreAtTopPercent } = __modules["community.js"];
 const { initializeCommunity } = __modules["social.js"];
 const { initChallenges } = __modules["challenge.js"];
@@ -58384,6 +58524,7 @@ function setSheetStep(step) {
 
 
 
+setArchiveCrew(() => community ? community.crewPanel() : null);
 const archive = initializeHistoryScreens({
   getDays: getAllPuzzleDays,
   getDayRecord,
