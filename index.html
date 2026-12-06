@@ -6818,7 +6818,12 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: 0 0 0 3px #3b2a1e, 0 0 0 6px #1a120c, 0 18px 36px rgba(0, 0, 0, 0.55); }
 #versusStats::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 13px; background: repeating-linear-gradient(#6b3b22 0 6px, #55301c 6px 12px); box-shadow: inset -2px 0 0 #3b2a1e; pointer-events: none; }
-#versusStats .lobby-stats-body { gap: 6px; }
+#versusStats .lobby-stats-body { gap: 6px; grid-template-columns: minmax(0, 1fr); }
+/* Long values wrap under their label instead of pushing the page wider (6 December 2026:
+   "Backpacker · 16 days in a row" widened the grid and clipped the stamps and values). */
+#versusStats .lobby-line { align-items: baseline; }
+#versusStats .lobby-line > b, #versusStats .lobby-line > .panel-link { min-width: 0; overflow: visible; white-space: normal; text-overflow: clip; text-align: right; }
+@media (min-width: 1200px) { #versusStats { width: 300px; } }
 #versusStats .lobby-stats-body::before { justify-self: start; margin: -14px 0 4px; padding: 7px 9px 6px; background: var(--panel-c); color: #160c12; font: 8px var(--font-display); box-shadow: 0 3px 0 color-mix(in srgb, var(--panel-c) 50%, #000); }
 #versusStats .lobby-big { gap: 4px; margin-bottom: 2px; }
 #versusStats .lobby-big div { padding: 6px 2px 5px; border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 0; background: rgba(255, 255, 255, 0.35); }
@@ -6852,6 +6857,150 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   #versusStats .lobby-stats-mini b { color: var(--ink); }
 }
 
+/* ---------- The camp menu (6 December 2026, team request; mockups/menu-camp) ----------
+   Your own camp is the menu's background (#menuCamp, menu-camp.js) and the menu is the
+   logbook you read by your fire, on aged paper. On a computer an open book along the bottom
+   of the screen: the side panel (log, crew, YOUR VERSUS) is the left page, the card the right
+   page, and DAILY, VERSUS and CREW are big bookmark tabs over the right page. On a phone (and
+   anything under 1000 px) the card is a notebook page and the dock the leather strap under it;
+   the side panel isn't shown. */
+.menu-camp { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.main-menu.is-leaving .menu-camp { animation: camp-away 0.5s cubic-bezier(0.4, 0, 0.7, 0.4) forwards; }
+@keyframes camp-away { to { transform: translateY(55%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .main-menu.is-leaving .menu-camp { animation: none; opacity: 0; } }
+.main-menu .menu-cabinet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 96px; background: linear-gradient(rgba(4, 6, 13, 0.6), transparent); pointer-events: none; }
+.main-menu .menu-bottom { --paper: #d6c8a6; --paper-line: #c6b892; --paper-edge: rgba(70, 45, 15, 0.28); --ink: #2a2238; --ink-soft: #4f4558; --ink-faint: #6a5f70; --ink-brown: #6a3b2a; --leather: #5a3220; --leather-d: #3b2a1e; --stitch: rgba(201, 160, 106, 0.55); }
+/* The page: lined aged paper; the card's own words in ink. */
+.main-menu .menu-bottom #heroCard { --text: var(--ink); --muted: var(--ink-soft); --faint: var(--ink-faint); color: var(--ink); border: 0; border-radius: 2px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.main-menu .menu-bottom #heroCard::before, .main-menu .menu-bottom #heroCard::after { display: none; }
+.main-menu .menu-bottom #heroTitle { color: color-mix(in srgb, var(--tile) 62%, #1a0d12); text-shadow: none; }
+.main-menu .menu-bottom #heroText { color: var(--ink-brown); font-style: italic; }
+.main-menu .menu-bottom #heroStatus { color: var(--ink-soft); }
+/* Buttons stay keys, with light letters. */
+.main-menu .menu-bottom .hero-side, .main-menu .menu-bottom .hero-join-field { --text: #f4f1e8; --muted: #b9c2dd; color: #f4f1e8; }
+.main-menu .menu-bottom .hero-join-field { background: rgba(28, 36, 72, 0.9); }
+.main-menu .menu-bottom .lobby-pill { --text: #f4f1e8; }
+/* The side panel on the same aged paper, without its own spine (the book has one). */
+.main-menu .menu-bottom #versusStats { --paper: #d6c8a6; --paper-line: #c6b892; }
+
+@media (min-width: 1000px) {
+  /* B · camp left, notebook right (6 December 2026, mockups/menu-camp-desktop): a tall
+     leather notebook on the right, the bookmark tabs above it, one sheet of paper with the
+     card on top and the side panel (log, crew, YOUR VERSUS) under it. The camp has the rest
+     of the screen; the name and the slogan stand over it like a title screen. */
+  .main-menu .menu-bottom { position: fixed; right: 56px; top: 124px; bottom: 32px; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: 0; width: clamp(560px, 36vw, 660px); margin: 0; padding: 12px 12px 12px 30px; border-radius: 10px; background: var(--leather); box-shadow: 0 0 0 3px var(--leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .main-menu .menu-bottom::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 3px; background: repeating-linear-gradient(var(--stitch) 0 8px, transparent 8px 14px); pointer-events: none; }
+  .main-menu .menu-bottom::after { content: ""; position: absolute; inset: 12px 12px 12px 30px; border-radius: 3px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); pointer-events: none; }
+  .main-menu .menu-bottom > .menu-hero { position: relative; z-index: 1; order: 1; flex: none; width: auto; }
+  .main-menu .menu-bottom > .menu-hero #heroCard { padding: 22px 28px 20px; border-radius: 0; background: none; }
+  .main-menu .menu-bottom > .menu-hero .lobby-pill { margin: 0 20px; width: auto; }
+  .main-menu .menu-bottom > #versusStats { position: relative; z-index: 1; order: 2; flex: 1 1 0; min-height: 0; left: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 0 20px 0 22px; padding: 14px 6px 18px; overflow-y: auto; transform: none; border: 0; border-top: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 0; background: none; box-shadow: none; }
+  .main-menu .menu-bottom > #versusStats::before { display: none; }
+  .main-menu .menu-bottom > #versusStats .lobby-stats-head { display: none; }
+  .main-menu .menu-bottom > #versusStats .lobby-stats-body { display: grid; padding: 0; }
+  .main-menu .menu-bottom > #versusStats .lobby-stats-body::before { display: block; margin: 0 0 4px; }
+  /* The tabs: three big bookmarks over the notebook, each with what's there. */
+  .main-menu .menu-bottom .menu-dock { position: absolute; left: 30px; right: 12px; bottom: 100%; order: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; padding: 0 10px; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .main-menu .menu-dock .dock-item { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; align-content: center; column-gap: 9px; row-gap: 2px; min-height: 0; padding: 12px 12px 16px; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--tile) 74%, #120a10); color: #12060a; text-align: left; box-shadow: inset 0 -6px 8px -6px rgba(0, 0, 0, 0.45); transition: transform 0.15s, padding 0.15s, background 0.15s; }
+  .main-menu .menu-dock .dock-item:hover, .main-menu .menu-dock .dock-item:focus-visible { background: color-mix(in srgb, var(--tile) 88%, #120a10); transform: translateY(-3px); }
+  .main-menu .menu-dock .dock-item.is-active { padding-bottom: 22px; background: var(--tile); box-shadow: 0 -6px 18px color-mix(in srgb, var(--tile) 45%, transparent); transform: none; }
+  .main-menu .menu-dock .dock-item::after { display: none; }
+  .main-menu .menu-dock .dock-art { grid-row: span 2; width: 32px; height: 32px; color: #12060a; }
+  .main-menu .menu-dock .dock-label, .main-menu .menu-dock .dock-item.is-active .dock-label, .main-menu .menu-dock .dock-item:hover .dock-label { color: #12060a; font-size: 10px; text-align: left; }
+  .main-menu .menu-dock .dock-sub { display: block; color: rgba(18, 6, 10, 0.78); font: 600 12px var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .main-menu .menu-dock .dock-item[data-state="done"] .dock-label { color: #12060a; }
+  /* The title over the camp: on DAILY the name and the slogan big; on CREW and VERSUS small,
+     with the scene's own heading (#menuScene) under it. */
+  .main-menu .menu-topbar { align-items: flex-start; }
+  .main-menu .menu-marquee { display: block; padding: 18px 0 0 36px; }
+  .main-menu .menu-marquee h1 { font-size: 34px; line-height: 1.2; text-shadow: 0 4px 0 #000, 0 0 30px rgba(69, 227, 255, 0.25); }
+  .main-menu .menu-marquee .menu-tagline { display: block; margin: 14px 0 0; color: #fff; font: 600 22px var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+  .main-menu .menu-scene { display: block; margin: 22px 0 0; }
+  .main-menu .menu-scene[hidden] { display: none; }
+  .main-menu .menu-scene b { display: block; color: var(--scene, var(--cyan)); font: 20px var(--font-display); letter-spacing: var(--ls-pixel); text-shadow: 0 3px 0 #000; }
+  .main-menu .menu-scene small { display: block; margin-top: 10px; color: #e8ecf6; font: 600 16px var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+  .main-menu[data-scene="crew"] .menu-marquee h1, .main-menu[data-scene="versus"] .menu-marquee h1 { font-size: 14px; text-shadow: 0 3px 0 #000; }
+  .main-menu[data-scene="crew"] .menu-marquee .menu-tagline, .main-menu[data-scene="versus"] .menu-marquee .menu-tagline { margin-top: 7px; font-size: 14px; color: #e8ecf6; }
+  .main-menu .menu-cabinet::before { height: 200px; }
+}
+@media (min-width: 1000px) and (max-height: 760px) {
+  .main-menu .menu-bottom { top: 104px; bottom: 20px; }
+  .main-menu .menu-marquee h1 { font-size: 26px; }
+  .main-menu .menu-marquee .menu-tagline { font-size: 18px; margin-top: 10px; }
+}
+@media (max-width: 999px) {
+  .main-menu .menu-scene { display: none; }
+  /* The slogan small under the name, so a newcomer knows what this is. */
+  .main-menu .menu-marquee { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .main-menu .menu-marquee .menu-tagline { display: block; margin: 0; color: #e8ecf6; font: 600 12px var(--font-body); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+}
+
+@media (max-width: 999px) {
+  .main-menu .menu-bottom { width: min(100%, 560px); gap: 22px; }
+  .main-menu .menu-bottom > #versusStats { display: none !important; }
+  /* The notebook: a leather cover with a stitched spine round the page. */
+  .main-menu .menu-bottom > .menu-hero { position: relative; padding: 8px 8px 8px 20px; border-radius: 8px; background: var(--leather); box-shadow: 0 0 0 2px var(--leather-d), 0 -8px 30px rgba(0, 0, 0, 0.5); }
+  .main-menu .menu-bottom > .menu-hero::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 2px; background: repeating-linear-gradient(var(--stitch) 0 6px, transparent 6px 11px); }
+  .main-menu .menu-bottom > .menu-hero #heroCard { background-color: transparent; }
+  /* The strap: the dock in leather, stitched, with a buckle; the open tab in its colour. */
+  .main-menu .menu-bottom .menu-dock { position: relative; padding: 8px; border-radius: 10px; background: var(--leather); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px var(--leather-d), 0 8px 20px rgba(0, 0, 0, 0.5); }
+  .main-menu .menu-bottom .menu-dock::before { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--stitch); border-radius: 7px; pointer-events: none; }
+  .main-menu .menu-bottom .menu-dock::after { content: ""; position: absolute; left: 50%; top: -18px; width: 46px; height: 22px; transform: translateX(-50%); border: 4px solid #c9a06a; border-bottom: 0; border-radius: 6px 6px 0 0; pointer-events: none; }
+  .main-menu .menu-dock .dock-item { min-height: 0; padding: 8px 2px 7px; border-radius: 6px; color: #e6d2b0; }
+  .main-menu .menu-dock .dock-item .dock-label { color: #e6d2b0; }
+  .main-menu .menu-dock .dock-item::after { display: none; }
+  .main-menu .menu-dock .dock-item:hover, .main-menu .menu-dock .dock-item:focus-visible { background: rgba(0, 0, 0, 0.18); }
+  .main-menu .menu-dock .dock-item.is-active { background: var(--tile); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }
+  .main-menu .menu-dock .dock-item.is-active .dock-label { color: #12060a; }
+  .main-menu .menu-dock .dock-sub { display: none; }
+}
+/* The card's ribbon (TODAY · DAY 36) is a stamp in the page's corner. */
+.main-menu .menu-bottom .play-tile-ribbon { top: 12px; right: 16px; z-index: 1; padding: 5px 8px 4px; border: 3px double color-mix(in srgb, var(--tile) 60%, #1a0d12); border-radius: 2px; background: none; color: color-mix(in srgb, var(--tile) 60%, #1a0d12); box-shadow: none; transform: rotate(3deg); }
+.main-menu .menu-bottom .play-tile[data-state="done"] .play-tile-ribbon { border-color: #1f8a4c; background: none; color: #1f8a4c; }
+
+/* ---------- Writing on the lines (6 December 2026, team request) ----------
+   The ruling is every 22 px; engine.js snapToLines gives each row the top margin that starts
+   it on a line, and here text gets a 22 px line height, so it sits on the rules. Rows spread
+   from the top instead of over a fixed height. The log has no title tag any more. */
+#versusStatsBody[data-title=""]::before { display: none !important; }
+.main-menu .menu-bottom #heroCard { --rule: 22px; row-gap: 0; }
+.main-menu .menu-hero .hero-card:not(.is-lobby):not(.is-archive) { height: auto; min-height: 0; align-content: start; }
+.main-menu .menu-bottom #heroTitle { display: block; line-height: var(--rule); }
+.main-menu .menu-bottom #heroText, .main-menu .menu-bottom #heroStatus { display: block; margin: 0; line-height: var(--rule); }
+.main-menu .menu-bottom #heroCard .hero-actions { margin-top: 0; }
+@media (min-width: 1000px) {
+  .main-menu .menu-bottom > #versusStats { margin-top: 0; padding: 0 6px 22px; border-top: 0; background: repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local; }
+  .main-menu .menu-bottom > #versusStats .lobby-stats-body { row-gap: 0; }
+  .main-menu .menu-bottom > #versusStats .lobby-line { min-height: 22px; padding: 0; line-height: 22px; border-bottom: 0; }
+  .main-menu .menu-bottom > #versusStats .lobby-note { line-height: 22px; }
+  .main-menu .menu-bottom > #versusStats .lobby-big div { padding: 4px 2px 3px; }
+}
+
+/* ---------- The archive in the logbook (6 December 2026, team request) ----------
+   Opened from the menu, the archive is a page of the notebook: on a computer it lies over
+   the notebook on the right (one column that scrolls), on a phone a paper pop-up. */
+body:has(#mainMenu:not(.hidden)) #archiveModal { --paper: #d6c8a6; --paper-line: #c6b892; --text: #2a2238; --muted: #4f4558; --faint: #6a5f70; background: rgba(4, 6, 13, 0.35); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { color: var(--text); border: 12px solid #5a3220; border-left-width: 30px; border-radius: 6px; background: radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(70, 45, 15, 0.28)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal::before, body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal::after { display: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal #archiveTitle { color: #6a3b2a; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-overview, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats, body:has(#mainMenu:not(.hidden)) #archiveModal .overview-round { border-color: rgba(42, 34, 56, 0.2); background: rgba(255, 255, 255, 0.28); box-shadow: none; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell { border-color: rgba(42, 34, 56, 0.25); color: var(--text); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell:not(.is-played):not(.is-progress) { background: rgba(255, 255, 255, 0.25); }
+/* Played days are passport stamps: a double frame in their heat colour, a little askew. */
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-played { outline: 2px solid currentColor; outline-offset: -6px; transform: rotate(-2deg); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-played:nth-child(even) { transform: rotate(1.5deg); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .modal-close, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-open { color: #f4f1e8; }
+@media (min-width: 1000px) {
+  body:has(#mainMenu:not(.hidden)) #archiveModal { background: none; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { position: fixed; top: 124px; right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); max-width: none; max-height: none; height: auto; margin: 0; overflow-y: auto; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .archive-layout { display: flex; flex-direction: column; gap: 14px; overflow: visible; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-column { width: 100%; }
+}
+@media (max-width: 999px) {
+  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { margin: 12px; max-height: calc(100dvh - 24px); border-width: 8px 8px 8px 18px; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal:not(.is-day-open) #archivePlay, body:has(#mainMenu:not(.hidden)) #archiveModal.is-day-open #archivePlay, body:has(#mainMenu:not(.hidden)) #archiveModal.is-day-open .day-overview { background: var(--paper); box-shadow: none; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -6859,6 +7008,9 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 <body>
   <section id="mainMenu" class="main-menu" aria-labelledby="menuTitle">
     <div id="menuGlobe" class="menu-globe" aria-hidden="true"></div>
+    <!-- Your own camp as the menu's background (menu-camp.js, 6 December 2026): you read the
+         logbook (the card, the side panel and the tabs below) sitting by your fire. -->
+    <canvas id="menuCamp" class="menu-camp" aria-hidden="true"></canvas>
     <div class="menu-cabinet">
       <!-- The top (19 November 2026, mockups/menu option A): the word, then your profile (your
            tent, name and this month's badge; opens My tent) and a gear for the settings. -->
@@ -6866,7 +7018,10 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
         <div class="menu-marquee">
           <span class="brand-mark menu-logo" aria-hidden="true"></span>
           <h1 id="menuTitle">EXPEDITION</h1>
-          <p class="menu-tagline" data-i18n="menu.tagline">The daily geography challenge</p>
+          <p class="menu-tagline" data-i18n="menu.tagline">How well do you know the world?</p>
+          <!-- On a computer, CREW and VERSUS put their own heading under the slogan (engine.js
+               renderMenuScene): your crew's name and season, nothing for a stare-down. -->
+          <p class="menu-scene" id="menuScene" hidden><b id="menuSceneTitle"></b><small id="menuSceneText"></small></p>
         </div>
         <button class="menu-profile" id="menuAccountButton" type="button" data-i18n-attr="aria-label:menu.account">
           <span class="menu-profile-tent" id="menuTentIcon" aria-hidden="true"></span>
@@ -6877,20 +7032,20 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
           <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 8h16v16H8zm4 4v8h8v-8z" fill-rule="evenodd" fill="currentColor"/><path d="M13 3h6v5h-6zm0 21h6v5h-6zM3 13h5v6H3zm21 0h5v6h-5zM6 6h5v5H6zm15 0h5v5h-5zM6 21h5v5H6zm15 0h5v5h-5z" fill="currentColor"/></svg>
         </button>
       </div>
-      <!-- YOUR VERSUS (engine.js renderVersusStats): your record from finished matches, on
-           VERSUS. Beside the card on a wide screen; a strip that opens with a tap otherwise. -->
-      <aside class="lobby-stats" id="versusStats" hidden>
-        <button class="lobby-stats-head" type="button" id="versusStatsToggle" aria-expanded="false">
-          <span class="lobby-kicker" data-i18n="lobby.yourVersus">YOUR VERSUS</span>
-          <span class="lobby-stats-mini" id="versusStatsMini"></span>
-          <span class="lobby-stats-chev" aria-hidden="true">▾</span>
-        </button>
-        <div class="lobby-stats-body" id="versusStatsBody" data-title="YOUR VERSUS"></div>
-      </aside>
       <!-- The bottom: the card for the selected area over a dock of three (19 November 2026):
            DAILY (both solo quizzes, against the world), VERSUS (live: Duel 1v1, Party of 3 or 4)
            and CREW (your friends). -->
       <div class="menu-bottom">
+        <!-- The side panel (engine.js renderSidePanel: the log, your crew, YOUR VERSUS): the
+             logbook's left page on a computer; not shown on a phone. -->
+        <aside class="lobby-stats" id="versusStats" hidden>
+          <button class="lobby-stats-head" type="button" id="versusStatsToggle" aria-expanded="false">
+            <span class="lobby-kicker" data-i18n="lobby.yourVersus">YOUR VERSUS</span>
+            <span class="lobby-stats-mini" id="versusStatsMini"></span>
+            <span class="lobby-stats-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="lobby-stats-body" id="versusStatsBody" data-title="YOUR VERSUS"></div>
+        </aside>
         <div class="menu-hero" id="menuHero">
           <!-- The card for what's selected (engine.js renderHero): DAILY, VERSUS or CREW, one design.
                DAILY (19 November 2026, mockups/menu-daily option A): pick Highs & Lows or Casual
@@ -8044,7 +8199,16 @@ const EN = {
   "lang.current": "Current language",
 
   // Main menu
-  "menu.tagline": "The daily geography challenge",
+  "menu.tagline": "How well do you know the world?",
+  "menu.scene.notYet": "NOT YET",
+  "menu.scene.you": "YOU",
+  "menu.scene.more": "+{n} MORE",
+  "menu.scene.next": "WHO'S NEXT?",
+  "menu.scene.nextLine": "Challenge a friend to a duel",
+  "menu.scene.record": "{n} matches · {pct}% won",
+  "menu.scene.youLead": "You lead {a}–{b}",
+  "menu.scene.theyLead": "Leads you {a}–{b}",
+  "menu.scene.level": "Level {a}–{b}",
   "menu.play": "Play",
   "menu.mainMenu": "Main menu",
   // The menu's three areas (19 November 2026): Daily, Versus, Crew.
@@ -10173,7 +10337,16 @@ const NL = {
   "lang.current": "Huidige taal",
 
   // Hoofdmenu
-  "menu.tagline": "De dagelijkse aardrijkskunde-uitdaging",
+  "menu.tagline": "Hoe goed ken jij de wereld?",
+  "menu.scene.notYet": "NOG NIET",
+  "menu.scene.you": "JIJ",
+  "menu.scene.more": "+{n} MEER",
+  "menu.scene.next": "WIE IS DE VOLGENDE?",
+  "menu.scene.nextLine": "Daag een vriend uit voor een duel",
+  "menu.scene.record": "{n} matches · {pct}% gewonnen",
+  "menu.scene.youLead": "Jij staat {a}–{b} voor",
+  "menu.scene.theyLead": "Staat {a}–{b} voor",
+  "menu.scene.level": "Gelijk {a}–{b}",
   "menu.play": "Spelen",
   "menu.mainMenu": "Hoofdmenu",
   // De drie delen van het menu (19 november 2026): Dagelijks, Versus, Crew.
@@ -17239,7 +17412,10 @@ function parachuteSprite() {
 // ---------- The whole camp at 208×117 ----------
 const SPOTS = { flag: [4, 138], tent: [28, 142], fire: [127, 147], explorer: [168, 147], pet: [216, 147], prop: [262, 144] };
 const bg = typeof document !== "undefined" ? Object.assign(document.createElement("canvas"), { width: 128, height: 72 }) : null;
+const DEFAULT_SPOTS = SPOTS;
 function drawScene(ctx, look, t, opts = {}) {
+  // opts.spots moves items along the ground (the menu packs your camp into what's on screen).
+  const SPOTS = opts.spots ? { ...DEFAULT_SPOTS, ...opts.spots } : DEFAULT_SPOTS;
   const frame = Math.floor(t / 160);
   ctx.imageSmoothingEnabled = false;
   const b = bg.getContext("2d");
@@ -17289,12 +17465,12 @@ function drawScene(ctx, look, t, opts = {}) {
     if (look.pet === "parrot") { const p = petSprite("parrot", petFrame); p.draw(ctx, ox + 34, oy + 9); boxes.push({ id: "pet", x: ox + 34, y: oy + 9, w: p.w, h: p.h }); }
   }
   // Effects in front, at full detail.
-  if (look.effect && look.effect !== "none" && look.effect !== "aurora") drawEffectHD(ctx, look.effect, t);
-  if ((look.tent || look).finish === "golden" && look.effect !== "sparkle") drawEffectHD(ctx, "sparkle", t);
+  if (look.effect && look.effect !== "none" && look.effect !== "aurora") drawEffectHD(ctx, look.effect, t, SPOTS);
+  if ((look.tent || look).finish === "golden" && look.effect !== "sparkle") drawEffectHD(ctx, "sparkle", t, SPOTS);
   if (opts.highlight) boxes.filter(bx => opts.highlight.includes(bx.id)).forEach(bx => dashed(ctx, bx.x - 2, bx.y - 2, bx.w + 4, bx.h + 4, t));
   return boxes;
 }
-function drawEffectHD(ctx, id, t) {
+function drawEffectHD(ctx, id, t, SPOTS = DEFAULT_SPOTS) {
   const r = rng(99);
   // Embers (day 14 of a streak): sparks rising from the campfire.
   if (id === "embers" || id === "eternal") {
@@ -36019,6 +36195,8 @@ class PixelGlobe {
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    // The menu globe behind your camp (menu-camp.js) isn't drawn at all.
+    if (this.mode === "menu" && this.covered) return;
     const distance = this.camera.position.z;
     if (Math.abs(this.targetCameraDistance - distance) > 0.05) {
       this.camera.position.z = distance + (this.targetCameraDistance - distance) * 0.18;
@@ -46623,7 +46801,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           gap: other ? { ahead: index === 0, n: Math.abs(you.score - other.score), name: other.person.name } : null,
           today: weekend ? null : { played: people.filter(person => person.days.has(today)).length, total: people.length, waiting: people.filter(person => person.id !== me && !person.days.has(today)) },
           daysLeft: daysLeft(month, today, options),
-          work: options.weekdays
+          work: options.weekdays,
+          // For the menu's crew scene (menu-camp.js): everyone in season order (then who
+          // hasn't scored this season), with their look and today's score.
+          members: [...season.map(row => row.person), ...people.filter(person => !season.some(row => row.person.id === person.id))]
+            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
         };
       }));
       panelData = { kind: "crews", crews, reaction: got ? { sticker: got.sticker ? STICKERS[got.sticker] : "", name: got.from_name || got.display_name || "" } : null };
@@ -49747,6 +49929,308 @@ function createCampCreator({ getStats = () => null, openLocker = null, isGuest =
 return { createFlagEditor, createCampCreator };
 })();
 
+// ---- menu-camp.js
+__modules["menu-camp.js"] = (() => {
+// The menu's background: your own camp (6 December 2026, team request; mockups/menu-camp).
+// The same drawing as Edit your camp (drawScene in camp-art.js), with the items packed into
+// the part of the screen you see, blown up in whole pixels. Hover or tap an item and it gets
+// the creator's dashed outline; a click opens the creator. The fire flickers about nine times
+// a second while the menu is open.
+//
+// On a computer (6 December 2026, mockups/menu-camp-desktop) the camp has the left of the
+// screen, next to the notebook, and each tab has its own scene: DAILY your camp, CREW you and
+// your crew round one fire in your own background, VERSUS a stare-down with your last rival.
+// A phone always shows your camp, above the notebook.
+const { H, SPOTS, drawScene, tentSprite, explorerSprite, flagSprite, fireSprite, petSprite, propSprite } = __modules["camp-art.js"];
+const { BIOMES } = __modules["camp-pixels.js"];
+const { cleanLook } = __modules["look-parts.js"];
+
+const FRAME_MS = 110;
+// drawScene paints its background from x −36 to 348 (art pixels): the menu uses all of it.
+const LEFT = 36, AW = 384;
+const PIXEL_FONT = "'Press Start 2P', monospace";
+
+const hasPet = look => look.pet && look.pet !== "none" && look.pet !== "parrot";
+
+// Flag, tent, fire, explorer, companion and item from left to right inside [x0, x1] (art
+// pixels), overlapping a little when there isn't room (the explorer stands in front of the
+// tent). Returns drawScene's spots.
+function pack(look, x0, x1, minGap) {
+  const parts = [
+    ["flag", flagSprite(look.flag, 0)], ["tent", tentSprite(look.tent || look, 0)], ["fire", fireSprite(0)],
+    ["explorer", explorerSprite(look.explorer)],
+    ["pet", hasPet(look) ? petSprite(look.pet, 0) : null],
+    ["prop", look.prop && look.prop !== "none" ? propSprite(look.prop, 0) : null]
+  ].filter(([, sprite]) => sprite).map(([id, sprite]) => [id, sprite.bounds()]);
+  const sum = parts.reduce((n, [, box]) => n + box.w, 0);
+  const gap = Math.max(minGap, Math.min(10, (x1 - x0 - sum) / (parts.length - 1)));
+  let x = x0 + Math.max(0, (x1 - x0 - sum - gap * (parts.length - 1)) / 2);
+  const spots = {};
+  for (const [id, box] of parts) { spots[id] = [Math.round(x - box.x + 1), SPOTS[id][1]]; x += box.w + gap; }
+  return spots;
+}
+
+// A sprite on an art canvas (art pixels, feet at `bottom`), optionally mirrored.
+function put(a, sprite, x, bottom, flip = false) {
+  if (!sprite) return;
+  const oy = bottom - sprite.h + 2;
+  if (!flip) { sprite.draw(a, x - 1, oy); return; }
+  a.save(); a.translate(x - 1 + sprite.w, 0); a.scale(-1, 1); sprite.draw(a, 0, oy); a.restore();
+}
+// A sprite as its own little canvas (cached per sprite), to draw bigger than the scene.
+const spriteCanvases = new WeakMap();
+function spriteCanvas(sprite, dark = false) {
+  const key = dark ? "dark" : "lit";
+  let entry = spriteCanvases.get(sprite);
+  if (!entry) spriteCanvases.set(sprite, entry = {});
+  if (!entry[key]) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: sprite.w, height: sprite.h });
+    const c = canvas.getContext("2d");
+    sprite.draw(c, 0, 0);
+    if (dark) { c.globalCompositeOperation = "source-in"; c.fillStyle = "#0b0f1f"; c.fillRect(0, 0, sprite.w, sprite.h); }
+    entry[key] = canvas;
+  }
+  return entry[key];
+}
+
+// canvas: a full-screen canvas. getLook(): the look to draw. feetY(): on a phone, the screen y
+// (CSS px) where the camp stands. campRight(): on a computer, the screen x where the camp
+// area ends (the notebook). getScene(): on a computer, { kind: "daily" }, { kind: "crew",
+// members, more, words } or { kind: "versus", rival, you, words }. isShowing(): whether the
+// menu is up. onItem(id): a click on an item.
+function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, getScene = () => ({ kind: "daily" }), isShowing, onItem }) {
+  const makeArt = () => Object.assign(document.createElement("canvas"), { width: AW, height: H });
+  const art = makeArt(), art2 = makeArt();
+  const actx = art.getContext("2d");
+  const ctx = canvas.getContext("2d");
+  let boxes = [], hover = null, layout = null, lastDraw = 0, lookKey = "", spots = null;
+
+  function measure() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = innerWidth, ch = innerHeight;
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    const phone = cw < 1000;
+    if (phone) {
+      // Whole CSS pixels per art pixel: at least 2, and enough for the background to cover the width.
+      const k = Math.max(2, Math.ceil(cw / AW));
+      // ox: the screen x of art x 0 (the background starts LEFT art pixels before it).
+      const ox = Math.round((cw - AW * k) / 2) + LEFT * k;
+      layout = { dpr, cw, ch, k, ox, phone, view: [Math.max(-LEFT, Math.ceil(-ox / k)) + 2, Math.min(AW - LEFT, Math.floor((cw - ox) / k)) - 2] };
+    } else {
+      // A computer: the scale follows the height (3 at 900, 4 at 1080), art x 0 at the left edge.
+      const k = Math.max(2, Math.round(ch / 270));
+      layout = { dpr, cw, ch, k, ox: 0, phone, view: null };
+    }
+    lookKey = "";
+  }
+
+  // Sky above and ground below an art canvas, so it fills the screen (a night sky keeps its
+  // stars), and its last column repeated to the right on a screen wider than the drawing.
+  function blit(source, look, oy, now) {
+    const { cw, ch, k, ox } = layout;
+    const biome = BIOMES[look.biome] || BIOMES.alpine;
+    ctx.fillStyle = biome.sky[0]; ctx.fillRect(0, 0, cw, ch);
+    if (biome.night && oy > 0) for (let i = 0; i < cw * oy / 2600; i++) {
+      const x = (i * 7919) % cw, y = (i * 104729) % oy;
+      ctx.fillStyle = Math.sin(now / 400 + i) > 0.6 ? "#ffffff" : "#9aa6d4";
+      ctx.fillRect(x - (x % k), y - (y % k), k, k);
+    }
+    ctx.fillStyle = biome.groundS || biome.ground; ctx.fillRect(0, oy + H * k - 2, cw, ch);
+    const x0 = ox - LEFT * k;
+    ctx.drawImage(source, x0, oy, AW * k, H * k);
+    if (x0 > 0) ctx.drawImage(source, 0, 0, 1, H, 0, oy, x0, H * k);
+    const right = x0 + AW * k;
+    if (right < cw) ctx.drawImage(source, AW - 1, 0, 1, H, right, oy, cw - right, H * k);
+  }
+  // An art canvas with only a background (the biome and its effect).
+  function background(target, look, now) {
+    const a = target.getContext("2d");
+    a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, AW, H); a.setTransform(1, 0, 0, 1, LEFT, 0);
+    drawScene(a, { ...look, pet: "none", prop: "none" }, now, { flag: false, tent: false, explorer: false, fireVisible: false });
+    return a;
+  }
+  // A label in pixel letters on a dark plate, centred on x, its bottom at y (CSS px).
+  function label(text, x, y, { size = 9, color = "#ffffff", plate = "rgba(8, 10, 24, 0.85)" } = {}) {
+    const z = layout.ch / 900, pad = Math.round(6 * z), fs = Math.max(8, Math.round(size * z));
+    ctx.font = `${fs}px ${PIXEL_FONT}`;
+    const w = ctx.measureText(text).width, h = fs + pad * 2;
+    ctx.fillStyle = plate; ctx.fillRect(Math.round(x - w / 2 - pad), Math.round(y - h), Math.round(w + pad * 2), h);
+    ctx.fillStyle = color; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(text, Math.round(x - w / 2), Math.round(y - pad));
+  }
+  // A sprite straight onto the screen at K CSS px per art pixel, feet at `feet`.
+  function big(sprite, x, feet, K, { flip = false, dark = false } = {}) {
+    const box = sprite.bounds(), source = spriteCanvas(sprite, dark);
+    const X = Math.round(x - (box.x + box.w / 2) * K), Y = Math.round(feet - (box.y + box.h) * K);
+    ctx.save();
+    if (flip) { ctx.translate(X + sprite.w * K, 0); ctx.scale(-1, 1); ctx.drawImage(source, 0, Y, sprite.w * K, sprite.h * K); }
+    else ctx.drawImage(source, X, Y, sprite.w * K, sprite.h * K);
+    ctx.restore();
+    return { top: Y + box.y * K, left: X + box.x * K, right: X + (box.x + box.w) * K };
+  }
+
+  // DAILY (and every phone): your camp, packed into what's on screen; items can be clicked.
+  function drawCamp(look, now, oy, view) {
+    const key = JSON.stringify(look) + view;
+    if (key !== lookKey) { lookKey = key; spots = pack(look, view[0], view[1], layout.phone ? -20 : -14); }
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    actx.clearRect(0, 0, AW, H);
+    actx.setTransform(1, 0, 0, 1, LEFT, 0);
+    const lit = hover === "head" || hover === "body" ? ["head", "body"] : hover ? [hover] : null;
+    boxes = drawScene(actx, look, now, { spots, highlight: lit }) || [];
+    blit(art, look, oy, now);
+  }
+
+  // CREW: you and up to three crewmates round one fire, in your background; their tents
+  // behind; today's score over each head (or "not yet"), their names along the bottom.
+  function drawCrew(look, scene, now, oy, [x0, x1]) {
+    const { k, ch } = layout, z = ch / 900;
+    const w = x1 - x0, mid = x0 + w / 2;
+    const frame = Math.floor(now / 160), slow = Math.floor(now / 500) % 2;
+    const people = scene.members.slice(0, 4);
+    const a = background(art, look, now);
+    people.forEach((person, i) => {
+      const sprite = tentSprite(person.look, frame), box = sprite.bounds();
+      put(a, sprite, Math.round(x0 + (i + 0.5) * w / people.length - box.x - box.w / 2), 124);
+    });
+    // Places round the fire: you just right of it, the others filling outwards.
+    const others = people.filter(person => !person.you), you = people.find(person => person.you);
+    const sides = [-0.17, -0.36, 0.36];
+    const placed = [];
+    if (you) placed.push({ person: you, at: others.length ? 0.17 : 0.14 });
+    others.forEach((person, i) => placed.push({ person, at: sides[i] }));
+    const fire = fireSprite(frame), fireBox = fire.bounds();
+    // The outer ones first, so the ones by the fire stand in front.
+    const slots = placed.sort((p, q) => Math.abs(q.at) - Math.abs(p.at)).map(({ person, at }) => {
+      const x = mid + w * at, bottom = Math.abs(at) > 0.3 ? 156 : 160;
+      const sprite = explorerSprite(person.look.explorer, { pose: person.you ? "wave" : "idle", frame: Math.floor(now / 400), blink: (Math.floor(now / 100 + x) % 34) === 0 });
+      const box = sprite.bounds(), ex0 = Math.round(x - box.x - box.w / 2);
+      if (hasPet(person.look)) {
+        const pet = petSprite(person.look.pet, slow), pb = pet.bounds(), outside = at < 0;
+        put(a, pet, outside ? ex0 + box.x - pb.w + 4 - pb.x : ex0 + box.x + box.w - 4 - pb.x, bottom, !outside);
+      }
+      put(a, sprite, ex0, bottom);
+      return { person, x, top: bottom - sprite.h + 2 + box.y };
+    });
+    put(a, fire, Math.round(mid - fireBox.x - fireBox.w / 2), 162);
+    boxes = [];
+    blit(art, look, oy, now);
+    const words = scene.words;
+    for (const { person, x, top } of slots) {
+      const px = layout.ox + x * k;
+      label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      label((person.lead ? "#1 " : "") + (person.you ? words.you : person.name).toUpperCase(), px, ch - Math.round(16 * z), { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+    }
+    if (scene.more > 0) label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" });
+  }
+
+  // VERSUS: a stare-down. You left in your world, your last rival right in theirs (a dark
+  // silhouette, "who's next?", when there is none), big, a white slash and VS between.
+  function drawVersus(look, scene, now, oy, [x0, x1], right, feet) {
+    const { k, cw, ch } = layout, z = ch / 900;
+    const frame = Math.floor(now / 160), slow = Math.floor(now / 500) % 2;
+    const rival = scene.rival, them = rival?.look || { ...look, biome: "moon", effect: "none" };
+    const a = background(art, look, now);
+    put(a, tentSprite(look, frame), x0 - 4, 126);
+    const b = background(art2, them, now);
+    if (rival) { const sprite = tentSprite(them, frame), box = sprite.bounds(); put(b, sprite, x1 - box.x - box.w + 4, 126, true); }
+    boxes = [];
+    blit(art, look, oy, now);
+    const cut = right * 0.5, slant = 110 * z;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(cut + slant, 0); ctx.lineTo(cw, 0); ctx.lineTo(cw, ch); ctx.lineTo(cut - slant, ch); ctx.closePath(); ctx.clip();
+    blit(art2, them, oy, now);
+    if (!rival) { ctx.fillStyle = "rgba(10, 6, 24, 0.55)"; ctx.fillRect(0, 0, cw, ch); }
+    ctx.restore();
+    ctx.fillStyle = "rgba(4, 6, 13, 0.28)"; ctx.fillRect(0, 0, cw, ch);
+    ctx.save();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.round(6 * z); ctx.shadowColor = "#c58cff"; ctx.shadowBlur = 26 * z;
+    ctx.beginPath(); ctx.moveTo(cut + slant, 0); ctx.lineTo(cut - slant, ch); ctx.stroke();
+    ctx.restore();
+    // The fighters at the camp's own scale (the same size as on DAILY and CREW), companions at
+    // their outer sides.
+    const K = k, PK = k;
+    const fighter = (who, cx, flip, dark) => {
+      const me = big(explorerSprite(who.explorer, { pose: "idle", blink: !dark && (Math.floor(now / 100) % 34) === 0 }), cx, feet, K, { flip, dark });
+      if (hasPet(who) && !dark) {
+        const pet = petSprite(who.pet, slow), pw = pet.bounds().w * PK;
+        big(pet, flip ? me.right + pw / 2 - 4 * PK : me.left - pw / 2 + 4 * PK, feet, PK, { flip });
+      }
+      return me;
+    };
+    const mine = fighter(look, right * 0.27, false, false);
+    const theirs = fighter(rival ? them : cleanLook({}), right * 0.7, true, !rival);
+    ctx.save();
+    ctx.font = `${Math.round(56 * z)}px ${PIXEL_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const vy = Math.round((mine.top + feet) / 2 - 30 * z);
+    ctx.fillStyle = "#000000"; ctx.fillText("VS", cut + 6 * z, vy + 6 * z);
+    ctx.fillStyle = "#ffd45c"; ctx.fillText("VS", cut, vy);
+    if (!rival) { ctx.font = `${Math.round(80 * z)}px ${PIXEL_FONT}`; ctx.fillStyle = "#c58cff"; ctx.fillText("?", right * 0.7, Math.round((theirs.top + feet) / 2)); }
+    ctx.restore();
+    const plate = (x, y, name, line, colour, align) => {
+      ctx.save(); ctx.textAlign = align; ctx.textBaseline = "alphabetic";
+      ctx.font = `${Math.round(18 * z)}px ${PIXEL_FONT}`;
+      ctx.fillStyle = "#000000"; ctx.fillText(name, x + 3 * z, y + 3 * z);
+      ctx.fillStyle = colour; ctx.fillText(name, x, y);
+      if (line) { ctx.font = `700 ${Math.round(15 * z)}px 'Space Mono', monospace`; ctx.fillStyle = "#ffffff"; ctx.shadowColor = "#000000"; ctx.shadowBlur = 6; ctx.fillText(line, x, y + Math.round(26 * z)); }
+      ctx.restore();
+    };
+    plate(Math.round(36 * z), Math.round(mine.top - 60 * z), scene.words.you, scene.you, "#ffd45c", "left");
+    plate(Math.round(right - 10 * z), Math.round(theirs.top - 60 * z), rival ? rival.name.toUpperCase() : scene.words.next, rival ? rival.line : scene.words.nextLine, "#c58cff", "right");
+  }
+
+  function draw(now) {
+    if (!layout) measure();
+    const look = getLook();
+    const { dpr, k, ch, phone } = layout;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    if (phone) {
+      const oy = Math.round(feetY() - 147 * k);
+      layout.oy = oy;
+      drawCamp(look, now, oy, layout.view);
+      return;
+    }
+    const right = Math.max(300, campRight());
+    const feet = ch - Math.round(ch / 15);
+    const oy = Math.round(feet - 147 * k);
+    layout.oy = oy;
+    const view = [Math.ceil(36 * (ch / 900) / k), Math.floor(right / k)];
+    const scene = getScene();
+    if (scene.kind === "crew" && scene.members?.length) drawCrew(look, scene, now, oy, view);
+    else if (scene.kind === "versus") drawVersus(look, scene, now, oy, view, right, feet);
+    else drawCamp(look, now, oy, view);
+  }
+
+  function hit(event) {
+    if (!layout || layout.oy === undefined) return null;
+    const box = canvas.getBoundingClientRect();
+    const ax = (event.clientX - box.left - layout.ox) / layout.k, ay = (event.clientY - box.top - layout.oy) / layout.k;
+    return boxes.find(b => ax >= b.x && ax <= b.x + b.w && ay >= b.y && ay <= b.y + b.h)?.id || null;
+  }
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    hover = hit(event);
+    canvas.style.cursor = hover ? "pointer" : "";
+  });
+  canvas.addEventListener("pointerleave", () => { hover = null; canvas.style.cursor = ""; });
+  canvas.addEventListener("click", event => { const id = hit(event); if (id) onItem(id === "head" || id === "body" ? "explorer" : id); });
+  window.addEventListener("resize", () => { layout = null; });
+
+  // The first frame waits a frame, so the caller's module has finished loading (getScene reads it).
+  requestAnimationFrame(function tick(now) {
+    requestAnimationFrame(tick);
+    if (!isShowing() || document.hidden || now - lastDraw < FRAME_MS) return;
+    lastDraw = now;
+    draw(now);
+  });
+
+  return { redraw: () => { lastDraw = 0; lookKey = ""; } };
+}
+
+return { createMenuCamp };
+})();
+
 // ---- supply-drop.js
 __modules["supply-drop.js"] = (() => {
 // The supply drop (24 November 2026, mockups/camp-creator screen D): when you've earned
@@ -52050,6 +52534,8 @@ const { initCrewCard } = __modules["crew-card.js"];
 const { celebrateTent, createExplorerHead, createTentCanvas, tentLevel, tentToCelebrate } = __modules["tents.js"];
 const { createCampCreator } = __modules["camp-creator.js"];
 const { createHeadshot, createLoadout } = __modules["camp-art.js"];
+const { createMenuCamp } = __modules["menu-camp.js"];
+const { cleanLook } = __modules["look-parts.js"];
 const { pixelIcon } = __modules["pixel-icons.js"];
 const { collectStats, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
 const { showSupplyDrops } = __modules["supply-drop.js"];
@@ -55575,6 +56061,7 @@ function showMenuGlobe() {
   globe.setHighlights([]);
   globe.mountTo("menuGlobe");
   globe.setMode("menu");
+  globe.covered = true;
   globe.setBorderStrength(0);
   // The menu opens over today's main game, its Play button one click away.
   hero.key = "daily";
@@ -55593,7 +56080,82 @@ function showMenuGlobe() {
 // The menu globe's traffic: live planes and ships (live-traffic.js), real ones where they
 // really are, plus the pins and your tent.
 const menuTravel = createTravelLayer(document.getElementById("menuGlobe"), point => globe.projectLonLat(point));
-const menuShowing = () => globe.mode === "menu" && !document.getElementById("mainMenu").classList.contains("hidden");
+// Since 6 December 2026 your camp covers the menu globe (menu-camp.js): no traffic is
+// fetched or drawn, and the globe isn't drawn, until the flight into a game uncovers it.
+const menuShowing = () => globe.mode === "menu" && !globe.covered && !document.getElementById("mainMenu").classList.contains("hidden");
+createMenuCamp(document.getElementById("menuCamp"), {
+  getLook: () => getTentLook(),
+  isShowing: () => !document.getElementById("mainMenu").classList.contains("hidden"),
+  // The camp stands just above the logbook: on a computer on a level with the tops of the
+  // tabs (so they don't hide anyone's feet), on a phone clear of the notebook.
+  feetY: () => document.querySelector("#mainMenu .menu-bottom").getBoundingClientRect().top - 24,
+  // On a computer the camp has the screen up to the notebook (B, mockups/menu-camp-desktop).
+  campRight: () => document.querySelector("#mainMenu .menu-bottom").getBoundingClientRect().left - 40,
+  getScene: () => menuScene(),
+  onItem: () => { sounds.playClick(); openCampCreator(); }
+});
+// The scene behind the notebook on a computer, per tab: DAILY your camp, CREW your crew round
+// your fire (from the side panel's crew data), VERSUS a stare-down with your last rival (from
+// your finished matches). Also sets the heading under the slogan (#menuScene).
+let sceneShown = "";
+function menuScene() {
+  const kind = hero.key === "camp" ? "crew" : hero.key === "duel" ? "versus" : "daily";
+  const words = { notYet: t("menu.scene.notYet"), you: t("menu.scene.you"), next: t("menu.scene.next"), nextLine: t("menu.scene.nextLine") };
+  let scene = { kind: "daily" }, title = "", text = "";
+  if (kind === "crew") {
+    const crew = crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
+    const members = (crew?.members || []).map(person => ({ ...person, look: person.you ? getTentLook() : person.look || cleanLook({}), today: person.today === null ? null : num(person.today) }));
+    // You and the top three others of the season.
+    const shown = [...members.filter(person => person.you), ...members.filter(person => !person.you).slice(0, 3)];
+    scene = { kind: "crew", members: shown, more: members.length - shown.length, words: { ...words, more: t("menu.scene.more", { n: members.length - shown.length }) } };
+    if (crew) {
+      const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
+      title = crew.name.toUpperCase();
+      text = t(crew.work ? "community.seasonLineWork" : "community.seasonLine", { month, n: crew.daysLeft }) + (crew.today ? ` · ${t("crew.todayValue", { n: crew.today.played, total: crew.today.total })}` : "");
+    }
+  } else if (kind === "versus") {
+    const userId = getUser()?.id;
+    const record = userId && versusHistory ? versusRecord(versusHistory.rows, userId) : null;
+    scene = { kind: "versus", rival: userId && versusHistory ? lastRival(versusHistory.rows, userId) : null, you: record ? t("menu.scene.record", { n: num(record.matches), pct: Math.round(100 * record.wins / record.matches) }) : "", words };
+  }
+  const key = `${kind}|${title}|${text}`;
+  if (key !== sceneShown) {
+    sceneShown = key;
+    document.getElementById("mainMenu").dataset.scene = kind;
+    document.getElementById("menuScene").hidden = !title;
+    setText("menuSceneTitle", title);
+    setText("menuSceneText", text);
+  }
+  return scene;
+}
+// Your last opponent (in a Party, whoever finished best of the others), with their look and
+// your matches against each other.
+function lastRival(rows, userId) {
+  for (const row of rows) { // newest first
+    const state = row.state || {};
+    if (row.status !== "done" || state.phase !== "done") continue;
+    const seats = seatsOf(state);
+    const mine = seats.find(seat => row[`player_${seat}`] === userId);
+    if (!mine) continue;
+    const other = standings(state).map(entry => entry.seat).find(seat => seat !== mine && row[`player_${seat}`]);
+    if (!other) continue;
+    const otherId = row[`player_${other}`];
+    let won = 0, lost = 0;
+    for (const match of rows) {
+      const st = match.state || {};
+      if (match.status !== "done" || st.phase !== "done") continue;
+      const a = seatsOf(st).find(seat => match[`player_${seat}`] === userId), b = seatsOf(st).find(seat => match[`player_${seat}`] === otherId);
+      if (!a || !b) continue;
+      const mineTotal = st.totals?.[a] || 0, theirs = st.totals?.[b] || 0;
+      if (mineTotal > theirs) won += 1; else if (theirs > mineTotal) lost += 1;
+    }
+    const player = state.players?.[other] || {};
+    const look = player.tent ? cleanLook(player.tent) : cleanLook({});
+    if (player.tent?.color) look.color = player.tent.color;
+    return { name: player.name || "?", look, line: t(won > lost ? "menu.scene.youLead" : won < lost ? "menu.scene.theyLead" : "menu.scene.level", { a: Math.max(won, lost), b: Math.min(won, lost) }) };
+  }
+  return null;
+}
 const liveTraffic = createLiveTraffic({ isActive: menuShowing, isLand: (lon, lat) => globe.isLand(lon, lat), thin: LIGHT_DEVICE ? 2 : 1 });
 // The vehicle whose card is pinned (see openRideCard), and whether the press that closed it
 // was on the globe (that tap then does nothing else).
@@ -56288,6 +56850,47 @@ function alignSidePanel() {
   panel.style.setProperty("--panel-bottom", `${Math.max(12, Math.round(window.innerHeight - box.bottom))}px`);
   panel.style.setProperty("--panel-left", `${Math.max(20, Math.round(box.left - 20 - panel.offsetWidth))}px`);
 }
+// Writing on the lines (6 December 2026, team request: the ruling was only for looks). The
+// logbook's paper is ruled every 22 px; each row of the card and the log gets just enough
+// extra top margin that it starts on a line, and text has a 22 px line height, so every line
+// of writing sits on a rule. On a computer the paper is the notebook's sheet; on a phone the card.
+const RULE = 22, RULE_BASE = 3;
+const SNAP_ROWS = "#heroTitle, #heroText, #heroStatus, #heroPick:not([hidden]), #heroBody:not([hidden]), #heroVersusRow, #heroLobby:not([hidden]), #heroDays:not(.hidden), #heroCard .hero-actions";
+const SNAP_PANEL = "#versusStats:not([hidden]), #versusStatsBody > *";
+let snapQueued = false;
+function snapToLines() {
+  snapQueued = false;
+  const menu = document.getElementById("mainMenu");
+  if (!menu || menu.classList.contains("hidden")) return;
+  const desktop = innerWidth >= 1000;
+  const sheet = desktop ? document.querySelector("#mainMenu .menu-bottom") : document.getElementById("heroCard");
+  const rows = [...document.querySelectorAll(desktop ? `${SNAP_ROWS}, ${SNAP_PANEL}` : SNAP_ROWS)];
+  rows.forEach(row => { row.style.marginTop = ""; });
+  // Top to bottom as they stand (the panel comes after the card on screen, before it in the page).
+  const visible = rows.filter(row => row.offsetParent !== null).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  for (const row of visible) {
+    // The panel scrolls: its rows line up with its own ruling, which scrolls with them.
+    const inPanel = desktop && row.parentElement?.id === "versusStatsBody";
+    const origin = inPanel ? document.getElementById("versusStats").getBoundingClientRect().top - document.getElementById("versusStats").scrollTop : sheet.getBoundingClientRect().top + (desktop ? 12 : 0);
+    const top = row.getBoundingClientRect().top - origin;
+    const extra = (((RULE_BASE - top) % RULE) + RULE) % RULE;
+    if (extra > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
+  }
+}
+function queueSnap() {
+  if (snapQueued) return;
+  snapQueued = true;
+  requestAnimationFrame(snapToLines);
+}
+{
+  const bottom = document.querySelector("#mainMenu .menu-bottom");
+  if (bottom) {
+    new MutationObserver(queueSnap).observe(bottom, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    new ResizeObserver(queueSnap).observe(bottom);
+    window.addEventListener("resize", queueSnap);
+    document.fonts?.ready.then(queueSnap);
+  }
+}
 function renderSidePanel() {
   if (!panelAligner) {
     panelAligner = new ResizeObserver(() => alignSidePanel());
@@ -56306,7 +56909,8 @@ function renderSidePanel() {
 }
 // DAILY: your expedition log.
 function renderLogPanel() {
-  setPanel("daily", t("log.title"));
+  // No title on the log: it is the logbook itself (6 December 2026, team request).
+  setPanel("daily", "");
   const log = archive.logStats();
   const { stats } = log;
   const mini = document.getElementById("versusStatsMini");
@@ -56865,6 +57469,8 @@ function flyFromMenu() {
   slideCardsOut();
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   menu.classList.add("is-leaving");
+  // The camp drops away (you look up from the book) and the globe it covered flies in.
+  globe.covered = false;
   setTimeout(() => {
     if (menu.classList.contains("is-leaving")) menu.classList.add("hidden");
   }, 500);
