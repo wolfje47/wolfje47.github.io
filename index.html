@@ -7045,6 +7045,110 @@ body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-legend { color: var(--m
   #archiveModal:not(.is-day-open) .day-overview.is-crew-view > :is(.overview-sheet-close, .overview-play, .overview-waiting > p) { display: none; }
 }
 @media (max-width: 760px) { #archiveModal .day-overview.is-unplayed > .overview-crew { display: grid; } }
+/* Writing on the lines, also in the archive (6 December 2026, team feedback): text rows are
+   22 px lines (alignRows in engine.js puts them on the ruling); boxes are solid paper, so no
+   line runs through the words inside them. */
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-layout, .screen-column, .calendar, .day-overview, .overview-crew, .overview-crew-list, .overview-rounds, .overview-waiting) { row-gap: 0; gap: 0; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week { column-gap: 6px; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats { gap: 8px; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .overview-result { gap: 10px; }
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(.calendar-weekdays, .calendar-legend, .overview-crew-title, .overview-crew-note, .overview-rounds-open, .sample-note, .overview-waiting > p, .overview-status) { margin: 0; padding-top: 0; padding-bottom: 0; line-height: 22px; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .overview-crew-row { min-height: 22px; padding-top: 0; padding-bottom: 0; line-height: 22px; border-radius: 0; }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-overview .overview-date { line-height: 22px; }
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(.day-cell, .archive-stat, .archive-stats-badge, .overview-result-tile, .overview-round, .calendar-nav-step) { background-color: var(--paper); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .day-cell:not(.is-played):not(.is-progress) { background: color-mix(in srgb, #fff 22%, var(--paper)); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-played { background: color-mix(in srgb, var(--heat) 14%, var(--paper)); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .overview-round { background: color-mix(in srgb, #fff 25%, var(--paper)); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-nav-step { background: var(--key, #26305a); }
+/* The menu panel's tiles: solid paper too. */
+.main-menu .menu-bottom > #versusStats .lobby-big div { background: color-mix(in srgb, #fff 30%, var(--paper)); }
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .screen-column, .day-overview) { flex: none; height: auto; max-height: none; overflow: visible; }
+
+/* ---------- Crew in the notebook (6 December 2026, team pick A from mockups/crew-logbook) ----------
+   Opened from the menu, Crew is your camp with your crew round the fire (the menu's own scene,
+   menu-camp.js) and the panel is the same leather notebook with lined paper, words in ink.
+   On a phone the band on top stays and the panel is a notebook page. */
+.crew-panel { --paper: #d6c8a6; --paper-line: #c6b892; --text: #2a2238; --muted: #4f4558; --faint: #6a5f70; --gold: #8a5a00; --glass-line: rgba(42, 34, 56, 0.2); color: var(--text); }
+.crew-panel .crew-card { border: 0; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.crew-panel .crew-strip-head, .crew-panel .crew-row-head { background: color-mix(in srgb, #fff 25%, var(--paper)); }
+.crew-panel .crew-tab { color: var(--muted); }
+.crew-panel .crew-tab.is-active { background: #45e3ff; color: #062030; }
+.crew-panel .crew-card + .crew-card { border-top: 2px dashed rgba(42, 34, 56, 0.3); }
+.crew-panel :is(.btn, .k, button.crew-nudge, .crew-strip-links button) { --text: #f4f1e8; --muted: #b9c2dd; }
+@media (min-width: 1000px) {
+  body:has(#mainMenu:not(.hidden)) .crew-screen:not(.is-over-game) { background: transparent; }
+  body:has(#mainMenu:not(.hidden)) .crew-screen:not(.is-over-game) :is(.crew-backdrop, .crew-camp) { display: none; }
+  body:has(#communityModal.is-open:not(.is-over-game)) #mainMenu > :not(#menuCamp) { visibility: hidden; }
+  .crew-panel { top: 124px; right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); gap: 0; padding: 12px 12px 12px 30px; border-radius: 6px; background: #5a3220; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #3b2a1e; }
+  .crew-panel::before { content: ""; position: absolute; inset: 6px; border: 2px dashed rgba(201, 160, 106, 0.55); border-radius: 4px; pointer-events: none; }
+  .crew-panel > * { position: relative; }
+  .crew-panel > :first-child { border-radius: 2px 2px 0 0; }
+  .crew-panel > .crew-card { background: radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local; }
+  .crew-panel > .crew-card.crew-board { flex: 1; }
+}
+@media (max-width: 999px) {
+  .crew-panel { background: repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local !important; border-top: 6px solid #5a3220 !important; }
+}
+
+/* ---------- The game's tiles as field notebooks (6 December 2026, team pick A from
+   mockups/game-tiles) ----------
+   The two columns round the globe are leather notebooks with lined aged paper, the words in
+   ink. On a phone the globe gets the room: the top bar is one thin strip of leather (home,
+   the five round stamps, the score) and the round is a notebook page that slides up. */
+#gameView .side { --paper: #d6c8a6; --paper-line: #c6b892; --text: #2a2238; --muted: #4f4558; --faint: #6a5f70; --glass-line: rgba(42, 34, 56, 0.22); --glass-line-strong: rgba(42, 34, 56, 0.35); --gold: #8a5a00; --accent: color-mix(in srgb, var(--accent-base, #ff4d5e) 78%, #3a0a12); color: var(--text); }
+#gameView .side .panel, #gameView .side .round-view > section, #gameView .side .input-group, #gameView .side .pinpoint-pick { border: 0; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+#gameView .side .panel + .panel, #gameView .side .round-view > section + section { border-top: 2px dashed rgba(42, 34, 56, 0.28); }
+#gameView .side input { border: 0; border-bottom: 2px solid var(--text); border-radius: 0; background: transparent; color: var(--text); }
+#gameView .side input::placeholder { color: var(--faint); }
+#gameView .side :is(.btn, button.btn) { --text: #f4f1e8; }
+#gameView .side .brand-name, #gameView .side .score-tile-total strong { color: var(--text); text-shadow: none; }
+#gameView .side .sheet-handle { background: transparent; }
+@media (min-width: 761px) {
+  #gameView .side { padding: 12px 12px 12px 28px; border-radius: 6px; background: #5a3220; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #3b2a1e; }
+  #gameView .side::before { content: ""; position: absolute; inset: 6px; border: 2px dashed rgba(201, 160, 106, 0.55); border-radius: 4px; pointer-events: none; }
+  #gameView .side-left, #gameView .side-right { gap: 0; }
+  #gameView .side > *:not(.hidden):not([hidden]), #gameView .side .round-view { position: relative; background: repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local; }
+  #gameView .side .round-view > section { background: transparent; }
+}
+@media (max-width: 760px) {
+  /* The top bar: one strip of leather, no words. */
+  #gameView .side-left { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: #5a3220; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #3b2a1e; --text: #f4e8cf; --muted: #d6c8a6; }
+  #gameView .side-left .game-card { grid-column: 1; grid-row: 1; padding: 0; }
+  #gameView .side-left :is(.brand-name, .brand-meta, .day-name) { display: none !important; }
+  #gameView .side-left .brand-mark { width: 28px; height: 28px; }
+  #gameView .side-left .rounds-card { grid-column: 2; grid-row: 1; padding: 0; }
+  #gameView .side-left .score-tile { grid-column: 3; grid-row: 1; padding: 0 4px; border: 0 !important; }
+  #gameView .side-left .score-tile-strip { display: none; }
+  #gameView .side-left .panel + .panel { border-top: 0; }
+  #gameView .side-left .score-tile-total strong { color: #ffd45c; }
+  /* The round: a notebook page, tight. */
+  #gameView .side-right { border-top: 6px solid #5a3220 !important; background: repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px) local !important; }
+  #gameView .side-right .round-view > section { padding-top: 6px; padding-bottom: 6px; }
+  #gameView .stage-current { display: none; }
+}
+@media (max-width: 760px) {
+  /* Fewer words: the round's name (the stamps say which round it is) and the stat line under a
+     Highs & Lows question go; the handle is thinner and the answer row lower. */
+  #gameView .side-right .round-card { display: none; }
+  #gameView .side-right .extreme-stat { display: none; }
+  #gameView .side-right .sheet-handle { height: 18px; }
+  #gameView .side-right .input-group.pick-type { min-height: 0; padding-top: 0; padding-bottom: 0; }
+  #gameView .side-right .round-view > section + section { border-top: 0; }
+}
+/* One sheet of paper per notebook, so the lines run on under every row (alignRows puts the
+   words on them, snapGame in engine.js). */
+@media (min-width: 761px) {
+  #gameView .side { isolation: isolate; }
+  #gameView .side::after { content: ""; position: absolute; inset: 12px 12px 12px 28px; z-index: -1; border-radius: 2px; background: radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); }
+  #gameView .side > *:not(.hidden):not([hidden]), #gameView .side .round-view { background: transparent; }
+}
+#gameView .side :is(.brand-block, .round-question, .clue-text, .clue-latest, .paint-question, .deepcut-question, .target-card p, .round-view p) { line-height: 22px; }
+#gameView .side .brand-block { gap: 0; }
+#gameView .side .brand-block > * { line-height: 22px; }
+/* Crew tabs on the paper: ink, not a dark bar */
+#communityModal .crew-tabs { background: transparent; border: 0; border-bottom: 2px solid var(--glass-line); border-radius: 0; }
+#communityModal .crew-tabs .crew-tab { background: transparent; color: var(--muted); border-radius: 0; box-shadow: none; }
+#communityModal .crew-tabs .crew-tab.is-active { background: transparent; color: var(--text); box-shadow: inset 0 -3px 0 currentColor; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -50266,57 +50370,78 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
 
   // VERSUS: a stare-down. You left in your world, your last rival right in theirs (a dark
   // silhouette, "who's next?", when there is none), big, a white slash and VS between.
+  // VERSUS: a stare-down. You on the left in your world; on the right your opponents (your
+  // last rival, or the seats of the lobby you're in: a Party shows everyone), an open seat a
+  // silhouette with a ? on it and ? for a name. Nothing is darkened (team request).
   function drawVersus(look, scene, now, oy, [x0, x1], right, feet) {
     const { k, cw, ch } = layout, z = ch / 900;
     const frame = Math.floor(now / 160), slow = Math.floor(now / 500) % 2;
-    const rival = scene.rival, them = rival?.look || { ...look, biome: "moon", effect: "none" };
+    const rivals = scene.rivals?.length ? scene.rivals : [null];
+    const known = rivals.find(Boolean);
+    const them = { ...(known?.look || cleanLook({})), effect: known ? known.look.effect : "none" };
+    if (!them.color) them.color = "#c58cff";
+    const party = rivals.length > 1;
     const a = background(art, look, now);
     put(a, tentSprite(look, frame), x0 - 4, 126);
     const b = background(art2, them, now);
-    if (rival) { const sprite = tentSprite(them, frame), box = sprite.bounds(); put(b, sprite, x1 - box.x - box.w + 4, 126, true); }
+    if (known && !party) { const sprite = tentSprite(them, frame), box = sprite.bounds(); put(b, sprite, x1 - box.x - box.w + 4, 126, true); }
     boxes = [];
     blit(art, look, oy, now);
-    const cut = right * 0.5, slant = 110 * z;
+    const cut = right * (party ? 0.34 : 0.5), slant = 110 * z;
     ctx.save();
     ctx.beginPath(); ctx.moveTo(cut + slant, 0); ctx.lineTo(cw, 0); ctx.lineTo(cw, ch); ctx.lineTo(cut - slant, ch); ctx.closePath(); ctx.clip();
     blit(art2, them, oy, now);
-    if (!rival) { ctx.fillStyle = "rgba(10, 6, 24, 0.55)"; ctx.fillRect(0, 0, cw, ch); }
     ctx.restore();
-    ctx.fillStyle = "rgba(4, 6, 13, 0.28)"; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = "rgba(4, 6, 13, 0.22)"; ctx.fillRect(0, 0, cw, ch);
     ctx.save();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.round(6 * z); ctx.shadowColor = "#c58cff"; ctx.shadowBlur = 26 * z;
     ctx.beginPath(); ctx.moveTo(cut + slant, 0); ctx.lineTo(cut - slant, ch); ctx.stroke();
     ctx.restore();
-    // The fighters at the camp's own scale (the same size as on DAILY and CREW), companions at
-    // their outer sides.
+    // Everyone at the camp's own scale (the same size as on DAILY and CREW); companions only
+    // in a 1v1, at the outer sides.
     const K = k, PK = k;
     const fighter = (who, cx, flip, dark) => {
       const me = big(explorerSprite(who.explorer, { pose: "idle", blink: !dark && (Math.floor(now / 100) % 34) === 0 }), cx, feet, K, { flip, dark });
-      if (hasPet(who) && !dark) {
+      if (!party && hasPet(who) && !dark) {
         const pet = petSprite(who.pet, slow), pw = pet.bounds().w * PK;
         big(pet, flip ? me.right + pw / 2 - 4 * PK : me.left - pw / 2 + 4 * PK, feet, PK, { flip });
       }
       return me;
     };
-    const mine = fighter(look, right * 0.27, false, false);
-    const theirs = fighter(rival ? them : cleanLook({}), right * 0.7, true, !rival);
+    const mine = fighter(look, right * (party ? 0.17 : 0.27), false, false);
+    const spots = party ? rivals.map((_, i) => right * (0.5 + 0.42 * (rivals.length === 1 ? 0.5 : i / (rivals.length - 1)))) : [right * 0.7];
+    const placed = rivals.map((rival, i) => ({ rival, at: spots[i], sprite: fighter(rival ? rival.look : cleanLook({}), spots[i], true, !rival) }));
     ctx.save();
     ctx.font = `${Math.round(56 * z)}px ${PIXEL_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const vy = Math.round((mine.top + feet) / 2 - 30 * z);
     ctx.fillStyle = "#000000"; ctx.fillText("VS", cut + 6 * z, vy + 6 * z);
     ctx.fillStyle = "#ffd45c"; ctx.fillText("VS", cut, vy);
-    if (!rival) { ctx.font = `${Math.round(80 * z)}px ${PIXEL_FONT}`; ctx.fillStyle = "#c58cff"; ctx.fillText("?", right * 0.7, Math.round((theirs.top + feet) / 2)); }
+    // An open seat: a ? on the silhouette's chest.
+    placed.filter(item => !item.rival).forEach(item => {
+      ctx.font = `${Math.round(40 * z)}px ${PIXEL_FONT}`;
+      const y = Math.round(item.sprite.top + (feet - item.sprite.top) * 0.45);
+      ctx.fillStyle = "#000000"; ctx.fillText("?", item.at + 3 * z, y + 3 * z);
+      ctx.fillStyle = "#c58cff"; ctx.fillText("?", item.at, y);
+    });
     ctx.restore();
-    const plate = (x, y, name, line, colour, align) => {
+    const plate = (x, y, name, line, colour, align, size = 18) => {
       ctx.save(); ctx.textAlign = align; ctx.textBaseline = "alphabetic";
-      ctx.font = `${Math.round(18 * z)}px ${PIXEL_FONT}`;
+      ctx.font = `${Math.round(size * z)}px ${PIXEL_FONT}`;
       ctx.fillStyle = "#000000"; ctx.fillText(name, x + 3 * z, y + 3 * z);
       ctx.fillStyle = colour; ctx.fillText(name, x, y);
       if (line) { ctx.font = `700 ${Math.round(15 * z)}px 'Space Mono', monospace`; ctx.fillStyle = "#ffffff"; ctx.shadowColor = "#000000"; ctx.shadowBlur = 6; ctx.fillText(line, x, y + Math.round(26 * z)); }
       ctx.restore();
     };
     plate(Math.round(36 * z), Math.round(mine.top - 60 * z), scene.words.you, scene.you, "#ffd45c", "left");
-    plate(Math.round(right - 10 * z), Math.round(theirs.top - 60 * z), rival ? rival.name.toUpperCase() : scene.words.next, rival ? rival.line : scene.words.nextLine, "#c58cff", "right");
+    if (!party) {
+      const rival = rivals[0];
+      plate(Math.round(right - 10 * z), Math.round(placed[0].sprite.top - 60 * z), rival ? rival.name.toUpperCase() : "?", rival ? rival.line : scene.words.nextLine, "#c58cff", "right");
+    } else {
+      placed.forEach(({ rival, at, sprite }) => {
+        const name = rival ? rival.name.toUpperCase() : "?";
+        plate(Math.round(at), Math.round(sprite.top - 30 * z), name.length > 10 ? `${name.slice(0, 9)}…` : name, "", "#c58cff", "center", 14);
+      });
+    }
   }
 
   function draw(now) {
@@ -56239,9 +56364,15 @@ createMenuCamp(document.getElementById("menuCamp"), {
 // your finished matches). Also sets the heading under the slogan (#menuScene).
 let sceneShown = "";
 function menuScene() {
-  const kind = hero.key === "camp" ? "crew" : hero.key === "duel" ? "versus" : "daily";
+  // Crew open over the menu shows the crew scene behind its notebook too (team pick A).
+  const crewOpen = !document.getElementById("communityModal")?.classList.contains("hidden");
+  const kind = crewOpen || hero.key === "camp" ? "crew" : hero.key === "duel" ? "versus" : "daily";
   const words = { notYet: t("menu.scene.notYet"), you: t("menu.scene.you"), next: t("menu.scene.next"), nextLine: t("menu.scene.nextLine") };
   let scene = { kind: "daily" }, title = "", text = "";
+  if (kind === "crew" && !crewPanelData && community && !crewPanelLoading) {
+    crewPanelLoading = true;
+    community.crewPanel().then(data => { crewPanelData = data; crewPanelLoading = false; crewPanelFetched = Date.now(); crewPanelUser = Boolean(getUser()); });
+  }
   if (kind === "crew") {
     const crew = crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
     const members = (crew?.members || []).map(person => ({ ...person, look: person.you ? getTentLook() : person.look || cleanLook({}), today: person.today === null ? null : num(person.today) }));
@@ -56256,7 +56387,7 @@ function menuScene() {
   } else if (kind === "versus") {
     const userId = getUser()?.id;
     const record = userId && versusHistory ? versusRecord(versusHistory.rows, userId) : null;
-    scene = { kind: "versus", rival: userId && versusHistory ? lastRival(versusHistory.rows, userId) : null, you: record ? t("menu.scene.record", { n: num(record.matches), pct: Math.round(100 * record.wins / record.matches) }) : "", words };
+    scene = { kind: "versus", rivals: versusRivals(userId), you: record ? t("menu.scene.record", { n: num(record.matches), pct: Math.round(100 * record.wins / record.matches) }) : "", words };
   }
   const key = `${kind}|${title}|${text}`;
   if (key !== sceneShown) {
@@ -56267,6 +56398,22 @@ function menuScene() {
     setText("menuSceneText", text);
   }
   return scene;
+}
+// Who stands opposite you in the VERSUS scene: the other seats of the lobby you're in (null for
+// an open seat), else your last rival, else one open seat.
+function versusRivals(userId) {
+  const match = duel?.inLobby() && !duel.inRematch() ? duel.current() : null;
+  if (match) {
+    return seatsOf(match.state).filter(seat => seat !== match.you).map(seat => {
+      const player = match.state.players[seat];
+      if (!player) return null;
+      const look = cleanLook(player.tent || {});
+      if (player.tent?.color) look.color = player.tent.color;
+      return { name: player.name || "?", look, line: "" };
+    });
+  }
+  const rival = userId && versusHistory ? lastRival(versusHistory.rows, userId) : null;
+  return [rival];
 }
 // Your last opponent (in a Party, whoever finished best of the others), with their look and
 // your matches against each other.
@@ -56998,23 +57145,90 @@ const RULE = 22, RULE_BASE = 3;
 const SNAP_ROWS = "#heroTitle, #heroText, #heroStatus, #heroPick:not([hidden]), #heroBody:not([hidden]), #heroVersusRow, #heroLobby:not([hidden]), #heroDays:not(.hidden), #heroCard .hero-actions";
 const SNAP_PANEL = "#versusStats:not([hidden]), #versusStatsBody > *";
 let snapQueued = false;
+// Where a row's first line of text sits (its baseline), measured with an empty inline box.
+function baselineOf(row) {
+  const probe = document.createElement("span");
+  probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+  // Next to the first words in it (a grid or flex row would give the probe a cell of its own).
+  const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, { acceptNode: node => node.textContent.trim() && node.parentElement.offsetParent !== null ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+  const text = walker.nextNode();
+  if (text) text.parentNode.insertBefore(probe, text);
+  else row.prepend(probe);
+  const y = probe.getBoundingClientRect().top;
+  probe.remove();
+  return y;
+}
+// Writing on the lines: each text row is moved down so its baseline sits just above a ruled
+// line (RULE_BASELINE), each box row so its top sits just under one. Rows are handled top to
+// bottom, so every row lands on the ruling after the ones above it moved.
+const RULE_BASELINE = 18;
+function alignRows(rows, originOf, boxes = "") {
+  rows.forEach(row => { row.style.marginTop = ""; });
+  const visible = rows.filter(row => row.offsetParent !== null && row.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  for (const row of visible) {
+    const isBox = typeof boxes === "function" ? boxes(row) : boxes && row.matches(boxes);
+    const y = (isBox ? row.getBoundingClientRect().top : baselineOf(row)) - originOf(row);
+    const want = isBox ? 0 : RULE_BASELINE;
+    const extra = (((want - y) % RULE) + RULE) % RULE;
+    if (extra > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
+  }
+}
+const ARCHIVE_ROWS = "#archiveModal .modal-head, #archiveModal .calendar-nav, #archiveModal .archive-stats, #archiveModal .calendar-weekdays, #archiveModal .calendar-week:not(.calendar-weekdays), #archiveModal .calendar-legend, #archiveModal .overview-head > *, #archiveModal .overview-waiting > *, #archiveModal .overview-play, #archiveModal .overview-result, #archiveModal .overview-crew-title, #archiveModal .overview-crew-row, #archiveModal .overview-crew-note, #archiveModal .overview-rounds-open, #archiveModal .overview-round, #archiveModal .sample-note, #archiveModal #archivePlay > *";
+const ARCHIVE_BOXES = ".archive-stats, .calendar-week:not(.calendar-weekdays), .overview-play, .overview-result, .overview-round, #archivePlay > *, .overview-head > .overview-kicker";
 function snapToLines() {
   snapQueued = false;
   const menu = document.getElementById("mainMenu");
   if (!menu || menu.classList.contains("hidden")) return;
   const desktop = innerWidth >= 1000;
   const sheet = desktop ? document.querySelector("#mainMenu .menu-bottom") : document.getElementById("heroCard");
-  const rows = [...document.querySelectorAll(desktop ? `${SNAP_ROWS}, ${SNAP_PANEL}` : SNAP_ROWS)];
-  rows.forEach(row => { row.style.marginTop = ""; });
-  // Top to bottom as they stand (the panel comes after the card on screen, before it in the page).
-  const visible = rows.filter(row => row.offsetParent !== null).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-  for (const row of visible) {
-    // The panel scrolls: its rows line up with its own ruling, which scrolls with them.
-    const inPanel = desktop && row.parentElement?.id === "versusStatsBody";
-    const origin = inPanel ? document.getElementById("versusStats").getBoundingClientRect().top - document.getElementById("versusStats").scrollTop : sheet.getBoundingClientRect().top + (desktop ? 12 : 0);
-    const top = row.getBoundingClientRect().top - origin;
-    const extra = (((RULE_BASE - top) % RULE) + RULE) % RULE;
-    if (extra > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
+  const panel = document.getElementById("versusStats");
+  alignRows([...document.querySelectorAll(desktop ? `${SNAP_ROWS}, ${SNAP_PANEL}` : SNAP_ROWS)], row => desktop && (row === panel || row.parentElement?.id === "versusStatsBody") && row !== panel
+    ? panel.getBoundingClientRect().top - panel.scrollTop
+    : sheet.getBoundingClientRect().top + (desktop ? 12 : 0), `#heroPick, #heroBody, #heroVersusRow, #heroLobby, #heroDays, #heroCard .hero-actions, #versusStats, .lobby-big, .lobby-pips`);
+  // The archive, when it lies in the notebook: its own ruling scrolls with the page.
+  const archive = document.getElementById("archiveModal");
+  if (archive && !archive.classList.contains("hidden")) {
+    const page = archive.querySelector(".screen-modal");
+    const style = getComputedStyle(page);
+    if (!style.backgroundImage.includes("repeating")) return;
+    const origin = () => page.getBoundingClientRect().top + parseFloat(style.borderTopWidth) - page.scrollTop;
+    alignRows([...document.querySelectorAll(ARCHIVE_ROWS)], origin, ARCHIVE_BOXES);
+  }
+}
+// The game's notebooks: every row of the two columns (or the phone's sheet) on the lines. A
+// row with a picture, a field or a button in it, or a frame, is a box; the rest is text.
+const GAME_ROWS = "#gameView .side .panel > *, #gameView .side .round-view > section > *, #gameView .side .round-view > section > .input-group > *";
+function gameBox(row) {
+  if (row.matches("canvas, svg, img, input, .btn, .input-group, .speed-bar, .round-list, .score-tile-main, .score-tile-strip")) return true;
+  if (row.querySelector("canvas, input")) return true;
+  return parseFloat(getComputedStyle(row).borderTopWidth) > 0;
+}
+let gameSnapQueued = false;
+function snapGame() {
+  gameSnapQueued = false;
+  const view = document.getElementById("gameView");
+  if (!view || view.classList.contains("hidden")) return;
+  const phone = innerWidth <= 760;
+  const origin = row => {
+    const side = row.closest(".side");
+    if (!side || (phone && side.classList.contains("side-left"))) return null;
+    const box = side.getBoundingClientRect();
+    return box.top + (phone ? parseFloat(getComputedStyle(side).borderTopWidth) : 12) - side.scrollTop;
+  };
+  const rows = [...document.querySelectorAll(GAME_ROWS)].filter(row => origin(row) !== null);
+  alignRows(rows, origin, gameBox);
+}
+function queueGameSnap() {
+  if (gameSnapQueued) return;
+  gameSnapQueued = true;
+  requestAnimationFrame(snapGame);
+}
+{
+  const view = document.getElementById("gameView");
+  if (view) {
+    new MutationObserver(queueGameSnap).observe(view, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    window.addEventListener("resize", queueGameSnap);
+    document.fonts?.ready.then(queueGameSnap);
   }
 }
 function queueSnap() {
@@ -57026,6 +57240,8 @@ function queueSnap() {
   const bottom = document.querySelector("#mainMenu .menu-bottom");
   if (bottom) {
     new MutationObserver(queueSnap).observe(bottom, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    const archiveModal = document.getElementById("archiveModal");
+    if (archiveModal) new MutationObserver(queueSnap).observe(archiveModal, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] });
     new ResizeObserver(queueSnap).observe(bottom);
     window.addEventListener("resize", queueSnap);
     document.fonts?.ready.then(queueSnap);
