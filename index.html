@@ -4922,6 +4922,9 @@ h1, h2, h3 { font-weight: normal; }
 #menuDuelButton[data-lobby]::after { content: ""; position: absolute; top: 6px; left: 6px; width: 8px; height: 8px; background: #c58cff; box-shadow: 0 0 0 2px #04121a; animation: lobby-blink 1.4s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) { .lobby-empty, .lobby-pill-dot, #menuDuelButton[data-lobby]::after { animation: none; } }
 
+@media (min-width: 1200px) {
+  .lobby-stats { left: var(--panel-left, 20px); top: auto; bottom: var(--panel-bottom, 140px); max-height: calc(100dvh - var(--panel-bottom, 140px) - 84px); overflow-y: auto; transform: none; }
+}
 @media (max-width: 1199px) {
   .lobby-stats { position: relative; left: auto; top: auto; align-self: center; width: min(600px, 100%); margin: 10px 0 auto; padding: 0; transform: none; border-radius: 14px; }
   .lobby-stats-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
@@ -6404,6 +6407,8 @@ h1, h2, h3 { font-weight: normal; }
 .crew-lantern { width: 6px; height: 9px; background: #3a3f5c; border: 1px solid #070a1e; }
 .crew-lantern.is-lit { background: var(--gold); box-shadow: 0 0 12px 5px rgba(255, 212, 92, 0.55); }
 .crew-tent-name { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 5px; background: rgba(8, 10, 28, 0.84); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); white-space: nowrap; }
+.crew-tent-name > svg, .crew-tent-name > canvas, .crew-tent-name > img { flex: none; }
+.crew-tent-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .crew-tent.is-you .crew-tent-name { color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .crew-tent-score { font: 700 12px var(--font-mono); color: var(--gold); text-shadow: 0 1px 0 #000; }
 .crew-tent-leader { padding: 3px 5px; border-radius: 4px; background: var(--gold); color: #1a1200; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
@@ -6554,8 +6559,8 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 .pcard-wl .is-W { color: var(--t-correct); }
 .pcard-wl .is-L { color: var(--danger); }
 .pcard-wl .is-D { color: var(--faint); }
-.pcard-actions { display: flex; gap: 8px; padding: 0 14px 18px; }
-.pcard-actions .btn { flex: 1; }
+.pcard-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 18px; }
+.pcard-actions .btn { flex: 1 1 0; min-width: max-content; }
 .pcard-below:empty { display: none; }
 .pcard-below .crew-react { margin: 0 14px 14px; }
 
@@ -6802,6 +6807,50 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 }
 @media (prefers-reduced-motion: reduce) { .streak-road-wrap, .streak-road, .streak-stop.is-next .streak-stop-disc { animation: none; } }
 .pcard-shields .streak-badge { width: 30px; height: auto; }
+
+/* ---------- The side panel as a field journal (6 December 2026, the team's pick A from
+   mockups/side-panels-v2): a page from your expedition notebook next to the menu card, lined
+   paper with a leather spine and a tab in the tab's colour (--panel-c); your last five days
+   and matches as passport stamps (--ink, engine.js). Applies to the log, crew and Versus. */
+#versusStats { --paper: #efe6cf; --paper-line: #ddd2b6; --ink: #2a2238; --ink-soft: #5a4f66; --ink-faint: #7a6f84;
+  padding: 14px 14px 12px 28px; border: 0; border-radius: 3px; color: var(--ink);
+  background: linear-gradient(90deg, transparent 21px, color-mix(in srgb, var(--panel-c) 55%, #3b2a1e) 21px 23px, transparent 23px), repeating-linear-gradient(var(--paper) 0 19px, var(--paper-line) 19px 20px);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 3px #3b2a1e, 0 0 0 6px #1a120c, 0 18px 36px rgba(0, 0, 0, 0.55); }
+#versusStats::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 13px; background: repeating-linear-gradient(#6b3b22 0 6px, #55301c 6px 12px); box-shadow: inset -2px 0 0 #3b2a1e; pointer-events: none; }
+#versusStats .lobby-stats-body { gap: 6px; }
+#versusStats .lobby-stats-body::before { justify-self: start; margin: -14px 0 4px; padding: 7px 9px 6px; background: var(--panel-c); color: #160c12; font: 8px var(--font-display); box-shadow: 0 3px 0 color-mix(in srgb, var(--panel-c) 50%, #000); }
+#versusStats .lobby-big { gap: 4px; margin-bottom: 2px; }
+#versusStats .lobby-big div { padding: 6px 2px 5px; border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 0; background: rgba(255, 255, 255, 0.35); }
+#versusStats .lobby-big b { color: var(--ink); font-size: 18px; }
+#versusStats .lobby-big b.is-win { color: #1f8a4c; }
+#versusStats .lobby-big small { color: var(--ink-soft); }
+#versusStats .lobby-line { padding: 3px 0; border-bottom: 0; color: var(--ink-soft); }
+#versusStats .lobby-line b { color: var(--ink); }
+#versusStats .lobby-line:has(.lobby-pips) { flex-wrap: wrap; }
+#versusStats .lobby-line:has(.lobby-pips) .lobby-pips { flex: 1 0 100%; justify-content: space-between; }
+#versusStats .lobby-note { color: #6a3b2a; font-style: italic; }
+#versusStats .panel-link { color: color-mix(in srgb, var(--panel-c) 45%, #1a0d12); }
+#versusStats .panel-cta { border-radius: 0; color: #160c12; box-shadow: 0 3px 0 color-mix(in srgb, var(--panel-c) 50%, #000); }
+#versusStats .panel-crew-name { color: var(--ink); }
+#versusStats .panel-arrow { border-color: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
+#versusStats .panel-dots button { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+#versusStats .panel-dots button.is-on { background: color-mix(in srgb, var(--panel-c) 60%, #1a0d12); }
+#versusStats .panel-swipe { color: var(--ink-faint); }
+/* The stamps: a double frame in the colour of the score, a little crooked. */
+#versusStats .lobby-pips { gap: 5px; padding: 5px 4px; }
+#versusStats .lobby-pips i { --stamp: var(--stamp-ink, var(--ink)); width: 34px; height: 34px; border: 2px solid color-mix(in srgb, var(--stamp) 72%, #1a0d12); outline: 1px solid color-mix(in srgb, var(--stamp) 72%, #1a0d12); outline-offset: 2px; background: none !important; color: color-mix(in srgb, var(--stamp) 72%, #1a0d12); font: 7px var(--font-display); opacity: 0.9; }
+#versusStats .lobby-pips i:nth-child(1) { transform: rotate(-6deg); } #versusStats .lobby-pips i:nth-child(2) { transform: rotate(4deg); } #versusStats .lobby-pips i:nth-child(3) { transform: rotate(-2deg); } #versusStats .lobby-pips i:nth-child(4) { transform: rotate(6deg); } #versusStats .lobby-pips i:nth-child(5) { transform: rotate(-4deg); }
+#versusStats .lobby-pips .is-w { --stamp-ink: #1f9e55; } #versusStats .lobby-pips .is-l { --stamp-ink: #8a4fd0; } #versusStats .lobby-pips .is-d { --stamp-ink: #6a6f84; } #versusStats .lobby-pips .is-p { --stamp-ink: #1f7fb0; }
+@media (max-width: 1199px) {
+  /* The folded strip on a phone: the same paper, the title in ink of the tab's colour. */
+  #versusStats { padding: 0 0 0 16px; background: var(--paper); }
+  #versusStats.is-open { background: repeating-linear-gradient(var(--paper) 0 19px, var(--paper-line) 19px 20px); }
+  #versusStats::before { width: 10px; }
+  #versusStats .lobby-stats-head .lobby-kicker { color: color-mix(in srgb, var(--panel-c) 60%, #1a0d12); }
+  #versusStats .lobby-stats-mini, #versusStats .lobby-stats-chev { color: var(--ink-soft); }
+  #versusStats .lobby-stats-mini b { color: var(--ink); }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -10034,6 +10083,7 @@ const EN = {
   "card.challenge": "CHALLENGE",
   "card.editCamp": "EDIT CAMP",
   "card.rename": "RENAME",
+  "card.streakRoad": "STREAK ROAD",
   "card.close": "Close",
   "card.rookie": "ROOKIE",
   // Signed out (3 December 2026, mockups/signed-out): Crew locked, My Tent set-up.
@@ -12212,6 +12262,7 @@ const NL = {
   "card.challenge": "UITDAGEN",
   "card.editCamp": "KAMP AANPASSEN",
   "card.rename": "NAAM WIJZIGEN",
+  "card.streakRoad": "REEKSROUTE",
   "card.close": "Sluiten",
   "card.rookie": "ROOKIE",
   // Signed out (3 December 2026, mockups/signed-out): Crew locked, My Tent set-up.
@@ -44236,9 +44287,12 @@ function drawCampfire(canvas, { px = 4, ground: g = 0.6, fireX = 0.5, fireY = 0.
   const band = Math.ceil(H * g / sky.length);
   sky.forEach((color, i) => { ctx.fillStyle = color; ctx.fillRect(0, i * band, W, band); });
   const r = rngOf(7);
-  for (let i = 0; i < W * H / 170; i++) {
+  // Stars: sparse and mostly dim (6 December 2026, team request: too many white pixels made
+  // the text over the sky hard to read); a few bright ones keep the night.
+  for (let i = 0; i < W * H / 420; i++) {
     const x = r() * W | 0, y = r() * H * 0.55 | 0;
-    ctx.fillStyle = r() < 0.15 ? "#fff6c8" : r() < 0.5 ? "#c8d4ff" : "#7d88c0";
+    const k = r();
+    ctx.fillStyle = k < 0.06 ? "rgba(255,246,200,.85)" : k < 0.3 ? "rgba(200,212,255,.45)" : "rgba(125,136,192,.4)";
     ctx.fillRect(x, y, 1, 1);
   }
   // The northern lights: a band of green turning cyan, waving across the sky.
@@ -44324,6 +44378,7 @@ const ICONS = {
   user: ["...###...", "..#####..", "..#####..", "...###...", ".........", ".#######.", "#########", "#########", "#########"],
   cloud: [".........", "...###...", "..#####..", ".#######.", "#########", "#########", ".#######.", ".........", "........."],
   lock: ["..###....", ".#...#...", ".#...#...", "#######..", "###.###..", "###.###..", "#######..", "#######..", "........."],
+  flame: ["....#....", "...##....", "...###...", "..####.#.", ".######..", ".##.####.", "###..###.", ".##..##..", "..####..."],
   back: [".........", "...#.....", "..##.....", ".#######.", "########.", ".#######.", "..##.....", "...#.....", "........."]
 };
 function pixelIcon(name) {
@@ -45086,6 +45141,13 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       spots.forEach(spot => items.push({ ghost: true, ...spot }));
       items.push({ person: list[0], big: true, x: g.fireX - (g.small ? 66 : 120), y: g.fireY + (g.small ? 22 : 34) });
     } else list.forEach((person, i) => items.push({ person, ...spots[i] }));
+    // Room for each name: the distance to the nearest tent whose name sits on about the same
+    // line, so long names are cut short (…) instead of running into each other.
+    const people = items.filter(item => item.person);
+    people.forEach(item => {
+      const near = people.filter(other => other !== item && Math.abs(other.y - item.y) < 26).map(other => Math.abs(other.x - item.x));
+      item.room = near.length ? Math.max(52, Math.min(...near) - 8) : null;
+    });
     items.sort((a, b) => a.y - b.y).forEach(item => {
       if (item.ghost) {
         const pitch = element("span", "crew-pitch");
@@ -45095,6 +45157,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         return;
       }
       campLayer.appendChild(createTent(item.person, item, { me, solo, leader: crew?.leader, small: g.small }));
+    });
+    // A name cut short shows the first name instead ("ALI" rather than "ALI U…").
+    campLayer.querySelectorAll(".crew-tent-label").forEach(label => {
+      const words = label.textContent.split(" ");
+      if (words.length > 1 && label.scrollWidth > label.clientWidth) label.textContent = words[0];
     });
     if (crew?.rest) {
       const more = element("span", "crew-more-tents", t("crew.moreTents", { n: crew.rest }));
@@ -45123,7 +45190,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     campLayer.appendChild(fireCanvas);
   }
 
-  function createTent(person, { x, y, big }, { me, solo, leader, small }) {
+  function createTent(person, { x, y, big, room }, { me, solo, leader, small }) {
     const isMe = person.id === me || person.isSelf;
     const played = person.days.has(today);
     const tent = element("div", `crew-tent${isMe ? " is-you" : ""}${played || solo ? "" : " is-asleep"}`);
@@ -45149,7 +45216,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     pair.setAttribute("aria-label", person.name);
     pair.addEventListener("click", () => openCard(person));
     const name = button("crew-tent-name", "", () => openCard(person));
-    name.append(shieldOf(person, small ? 12 : 16), isMe ? t("crew.you").toUpperCase() : person.name.toUpperCase());
+    name.append(shieldOf(person, small ? 12 : 16), element("span", "crew-tent-label", isMe ? t("crew.you").toUpperCase() : person.name.toUpperCase()));
+    if (room) name.style.maxWidth = `${room}px`;
     tent.append(pair, name);
     tent.title = played ? t("community.playedToday", { name: person.name }) : t("community.notToday", { name: person.name });
     return tent;
@@ -45846,8 +45914,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     if (isMe) {
       if (signedIn() && state.profile) {
         actions.push(keyButton("btn-primary", "pencil", t("card.editCamp"), () => document.dispatchEvent(new Event("open-tent-creator"))));
-        actions.push(keyButton("btn-secondary", "", t("card.rename"), () => below.replaceChildren(createRenameForm(below))));
       }
+      // Your streak road, the badges and rewards ahead (6 December 2026, team request: it
+      // was only behind the STREAK cell, and nobody found it).
+      actions.push(keyButton(actions.length ? "btn-secondary" : "btn-primary", "flame", t("card.streakRoad"), () => openStreakRoad({ count: streak.count, longest: streak.longest, look: getTentLook({ own: true }) })));
+      if (signedIn() && state.profile) actions.push(keyButton("btn-secondary", "", t("card.rename"), () => below.replaceChildren(createRenameForm(below))));
     } else {
       const played = person.days.has(today);
       const iPlayed = (people.find(item => item.id === me)?.days || new Map()).has(today);
@@ -56205,7 +56276,25 @@ function setPanel(key, title) {
   document.getElementById("versusStatsBody").dataset.title = title;
   panel.querySelector(".lobby-kicker").textContent = title;
 }
+// On a computer the side panel stands next to the menu card, bottoms level (6 December 2026,
+// team request: it floated at the middle of the screen's left edge, out of line with the card).
+let panelAligner = null;
+function alignSidePanel() {
+  const panel = document.getElementById("versusStats");
+  const card = document.getElementById("heroCard");
+  if (!panel || !card) return;
+  const box = card.getBoundingClientRect();
+  if (!box.width) return;
+  panel.style.setProperty("--panel-bottom", `${Math.max(12, Math.round(window.innerHeight - box.bottom))}px`);
+  panel.style.setProperty("--panel-left", `${Math.max(20, Math.round(box.left - 20 - panel.offsetWidth))}px`);
+}
 function renderSidePanel() {
+  if (!panelAligner) {
+    panelAligner = new ResizeObserver(() => alignSidePanel());
+    panelAligner.observe(document.getElementById("heroCard"));
+    window.addEventListener("resize", alignSidePanel);
+  }
+  requestAnimationFrame(alignSidePanel);
   const panel = document.getElementById("versusStats");
   const key = hero.key;
   const show = !hero.date && (key === "daily" || key === "camp" || (key === "duel" && Boolean(getUser())));
@@ -56230,7 +56319,13 @@ function renderLogPanel() {
   mini.replaceChildren(...panelMini([[num(stats.played), t("log.days")], [num(stats.average)], [num(stats.current), t("log.streak")]]));
   const max = getMaxScore(MAIN_MODE);
   const pips = panelEl("span", "lobby-pips");
-  log.lastFive.forEach(day => { const pip = panelEl("i", ""); pip.style.background = scoreColor(day.score, max); pip.title = `${t("common.day", { n: day.puzzleNumber })} · ${num(day.score)}`; pips.append(pip); });
+  // Passport stamps: the score in thousands, in the ink of its colour (the field journal).
+  log.lastFive.forEach(day => {
+    const pip = panelEl("i", "", `${num(Math.round(day.score / 100) / 10)}K`);
+    pip.style.setProperty("--stamp-ink", scoreColor(day.score, max));
+    pip.title = `${t("common.day", { n: day.puzzleNumber })} · ${num(day.score)}`;
+    pips.append(pip);
+  });
   const bestLink = panelEl("button", "panel-link", `${t("common.day", { n: stats.best.puzzleNumber })} · ${num(stats.best.score)} ›`);
   bestLink.type = "button";
   bestLink.addEventListener("click", () => { sounds.playClick(); archive.openArchive(stats.best.dateKey, MAIN_MODE); });
