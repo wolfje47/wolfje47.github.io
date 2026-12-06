@@ -7149,6 +7149,221 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
 #communityModal .crew-tabs { background: transparent; border: 0; border-bottom: 2px solid var(--glass-line); border-radius: 0; }
 #communityModal .crew-tabs .crew-tab { background: transparent; color: var(--muted); border-radius: 0; box-shadow: none; }
 #communityModal .crew-tabs .crew-tab.is-active { background: transparent; color: var(--text); box-shadow: inset 0 -3px 0 currentColor; }
+/* On the notebook paper: unseen clue pips and the give-up links in ink, not white */
+#gameView .side .pips i { background: rgba(42, 34, 56, 0.18); box-shadow: inset 0 0 0 1px rgba(42, 34, 56, 0.22); }
+#gameView .side .pips i.on { background: var(--accent); box-shadow: none; }
+#gameView .side .give-up { color: var(--muted); text-shadow: none; }
+#gameView .side .give-up:hover:not(:disabled) { color: var(--accent); }
+
+/* ---------- The cards over the globe as notebook pages (6 December 2026, the team built
+   mockups/overlays as shown) ----------
+   Every card that comes over the globe, in Daily and in Versus, is a page from the field
+   notebook: lined aged paper inside a stitched leather band, the words in ink, results as
+   stamps, the same keycaps. Daily writes in its red, Versus in its purple. */
+:root { --nb-paper: #d6c8a6; --nb-line: #c6b892; --nb-ink: #2a2238; --nb-ink-soft: #4f4558; --nb-faint: #6a5f70; --nb-leather: #5a3220; --nb-leather-d: #3b2a1e; --nb-stitch: rgba(201, 160, 106, 0.55); }
+:where(.round-intro-card, .guess-reveal-card, .pin-reveal-card, .climb-card, .score-burst-card, .streak-restore-card, #duelPanel, .duel-vs-card, .duel-vs-plate) {
+  --paper: var(--nb-paper); --paper-line: var(--nb-line);
+  --text: var(--nb-ink); --muted: var(--nb-ink-soft); --faint: var(--nb-faint);
+  --glass-line: rgba(42, 34, 56, 0.22); --glass-line-strong: rgba(42, 34, 56, 0.38); --line: rgba(42, 34, 56, 0.22); --line-strong: rgba(42, 34, 56, 0.38);
+  --gold: #8a5a00; --green: #1f7a44; --danger: #b8233a;
+  color: var(--text);
+  border: 12px solid var(--nb-leather) !important; border-top-width: 14px !important; border-radius: 6px !important;
+  outline: 2px dashed var(--nb-stitch); outline-offset: -8px;
+  background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.22)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px) !important;
+  background-attachment: local !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+  text-shadow: none;
+}
+/* The game's ink colour: its own accent, darkened to read on paper. */
+:where(.round-intro-card, .guess-reveal-card, .pin-reveal-card, .climb-card, .score-burst-card) { --ink-acc: color-mix(in srgb, var(--accent, #ff4d5e) 72%, #2a0a12); }
+#duelPanel, .duel-vs-card, .duel-vs-plate { --ink-acc: #6a34b8; }
+/* Keys keep their light letters on the paper. */
+:where(.round-intro-card, .guess-reveal-card, .pin-reveal-card, .climb-card, .score-burst-card, .streak-restore-card, #duelPanel, .duel-vs-card) :is(.btn, button.btn, .round-intro-go, .guess-reveal-next, .next-round, .pin-reveal-go, .duel-go) { --text: #f4f1e8; }
+/* The round card */
+.round-intro-card .round-intro-count { color: var(--muted); }
+.round-intro-card .round-intro-steps { display: flex !important; justify-content: center; gap: 8px; height: 44px; align-items: center; margin: 0; background: none; }
+.round-intro-card .round-intro-steps i { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 2px dashed rgba(42, 34, 56, 0.3); border-radius: 0; background: none !important; transform: none; }
+.round-intro-card .round-intro-steps i.is-done { border: 3px double var(--c); background: color-mix(in srgb, var(--c) 12%, transparent) !important; transform: rotate(var(--tilt)); }
+.round-intro-card .round-intro-steps i.is-now { border-color: var(--ink-acc); }
+.round-intro-card .round-intro-steps .stamp-icon { image-rendering: pixelated; }
+.round-intro-card .round-intro-name { color: var(--ink-acc); border: 3px double var(--ink-acc); background: color-mix(in srgb, var(--ink-acc) 8%, transparent); box-shadow: none; text-shadow: none; transform: rotate(-1.5deg); }
+.round-intro-card .round-intro-task { color: var(--text); }
+.round-intro-card .round-intro-given { border: 2px dashed color-mix(in srgb, var(--ink-acc) 70%, transparent); border-radius: 0; background: var(--paper); box-shadow: none; }
+.round-intro-card .round-intro-given-label { color: var(--ink-acc); }
+.round-intro-card .round-intro-given-text { color: var(--text); }
+.round-intro-card .round-intro-clock { color: var(--gold); }
+/* The Highs & Lows climb: the ranking as ledger lines, your pick in highlighter */
+.climb-card .climb-kicker { color: var(--ink-acc); border: 3px double var(--ink-acc); border-radius: 0; background: color-mix(in srgb, var(--ink-acc) 8%, transparent); transform: rotate(-1.5deg); }
+.climb-card .climb-stat { color: var(--text); }
+.climb-card #climbRank { filter: brightness(0.62) saturate(1.5); text-shadow: none; }
+.climb-card .climb-counter span { color: var(--muted); }
+.climb-card .climb-map { border: 2px solid rgba(42, 34, 56, 0.45); border-radius: 0; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); }
+.climb-card .climb-window { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.climb-card .climb-window::after { border: 2px solid var(--text); border-radius: 0; }
+.extreme-climb.is-landed .climb-card .climb-window::after { border-color: var(--gold); box-shadow: none; }
+.climb-card .climb-row { border-bottom: 1px dashed rgba(42, 34, 56, 0.22); border-radius: 0; }
+.climb-card .climb-row-name { color: var(--text); }
+.climb-card .climb-row-rank, .climb-card .climb-row-value { color: var(--muted); }
+.climb-card .climb-row.is-you { background: linear-gradient(transparent 14%, rgba(255, 212, 92, 0.6) 14% 86%, transparent 86%); }
+.climb-card .climb-row.is-you :is(.climb-row-name, .climb-row-rank, .climb-row-value) { color: var(--text); }
+.climb-card .climb-window.is-free .climb-row.is-you { border-radius: 0; outline: 2px solid var(--text); box-shadow: none; }
+.climb-card .climb-points { color: var(--ink-acc); text-shadow: none; }
+.climb-card .climb-line { color: var(--muted); }
+.climb-card .climb-hint { height: 40px; min-height: 0; padding: 0 16px; border: 0; border-bottom: 4px solid var(--key-edge, #141a33); border-radius: 6px; background: var(--key, #26305a); color: #f4f1e8; }
+.extreme-climb.is-landed .climb-card .climb-hint { background: var(--accent, #ff4d5e); border-bottom-color: color-mix(in srgb, var(--accent, #ff4d5e) 55%, #000); }
+/* The score card: on a computer an open notebook (the place left, your journey right) on the
+   dark sky; on a phone each page is the notebook page itself. */
+.score-burst-card .burst-page { --paper: var(--nb-paper); --text: var(--nb-ink); --muted: var(--nb-ink-soft); --faint: var(--nb-faint); --glass-line: rgba(42, 34, 56, 0.22); --gold: #8a5a00; color: var(--text); }
+.score-burst-card .burst-head-pill { color: var(--c, var(--ink-acc)); border: 3px double currentColor; border-radius: 0; background: color-mix(in srgb, currentColor 10%, transparent); transform: rotate(-2deg); }
+.score-burst-card .burst-chip { border: 2px dashed rgba(42, 34, 56, 0.3); border-radius: 0; background: none; color: var(--muted); }
+.score-burst-card .burst-chip.is-done { border: 3px double var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); transform: rotate(var(--tilt)); }
+.score-burst-card .score-burst-climb { border: 2px solid rgba(42, 34, 56, 0.45); border-radius: 0; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); }
+.score-burst-card .burst-tiles > div, .score-burst-card dl > div { border: 2px solid rgba(42, 34, 56, 0.3); border-radius: 0; background: none; }
+.score-burst-card :is(dt, .burst-answer-kicker, .burst-journey-label) { color: var(--muted); }
+.score-burst-card dd { color: var(--text); }
+.score-burst-card .score-burst-points, .score-burst-card .burst-points { text-shadow: none; }
+.score-burst-card .ladder-row { border-radius: 0; border-width: 0 0 1px; border-style: dashed; border-color: rgba(42, 34, 56, 0.25); background: none; box-shadow: none; }
+.score-burst-card .ladder-row.is-pick { background: linear-gradient(transparent 12%, rgba(255, 212, 92, 0.6) 12% 88%, transparent 88%); }
+.score-burst-card .ladder-row.is-answer { box-shadow: inset 4px 0 0 var(--ink-acc); }
+.score-burst-card :is(.ladder-you, .pecking-pin.is-pick) { background: var(--text); color: var(--nb-paper); border-color: var(--text); }
+.score-burst-card .info-card { background: none; border: 0; box-shadow: none; }
+.score-burst-card .info-card img, .score-burst-card .burst-photo img { border: 2px solid rgba(42, 34, 56, 0.4); border-radius: 0; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); }
+@media (min-width: 761px) {
+  .score-burst-card.is-paged { --text: #f4f1e8; --muted: #d8cfb8; --faint: #b9ae96; color: var(--text); border: 0 !important; outline: 0; border-radius: 0 !important; box-shadow: none !important; background: radial-gradient(circle at 50% 40%, #0d1a36, #04060d 72%) !important; }
+  .score-burst-card.is-paged .burst-chip { border-color: rgba(244, 241, 232, 0.3); color: var(--muted); }
+  .score-burst-card.is-paged .burst-head-pill { --ink-acc: color-mix(in srgb, var(--accent, #ff4d5e) 60%, #fff); }
+  .score-burst-card.is-paged .burst-pages { padding: 14px 12px 12px; column-gap: 0 !important; border-radius: 6px; background: var(--nb-leather); outline: 2px dashed var(--nb-stitch); outline-offset: -7px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 3px var(--nb-leather-d); }
+  .score-burst-card.is-paged .burst-page { border: 0 !important; border-radius: 0 !important; background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px) !important; }
+  .score-burst-card.is-paged .burst-page-answer { box-shadow: inset -16px 0 20px -16px rgba(60, 35, 15, 0.65) !important; border-right: 3px solid var(--nb-leather-d) !important; }
+  .score-burst-card.is-paged .burst-page-journey { box-shadow: inset 16px 0 20px -16px rgba(60, 35, 15, 0.65) !important; }
+}
+@media (max-width: 760px) {
+  .score-burst-card .burst-page { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+}
+/* The Drop a Pin reveal */
+.pin-reveal-card .pin-reveal-kicker { color: var(--muted); }
+.pin-reveal-card .pin-reveal-place { color: var(--text); }
+.pin-reveal-card .pin-reveal-where { color: var(--ink-brown, #6a3b2a); font-style: italic; }
+.pin-reveal-card .pin-reveal-away { color: var(--text); text-shadow: none; }
+.pin-reveal.is-landed .pin-reveal-card .pin-reveal-away { color: var(--ink-acc); }
+/* The guess reveal and new-clue cards: facts stamped in ink */
+.guess-reveal-card .temp-badge.is-turned, .guess-reveal-card .fact.is-turned:is(.is-match, .is-hint) { border: 3px double currentColor; border-radius: 0; background: color-mix(in srgb, currentColor 10%, transparent); }
+.guess-reveal-card .temp-badge, .guess-reveal-card .fact:is(.is-match, .is-hint) { filter: brightness(0.55) saturate(1.6); }
+.guess-reveal-card .temp-badge.is-turned { transform: rotate(-3deg); }
+.guess-reveal-card .fact { border-radius: 0; }
+.guess-reveal-card .fact.is-direction { background: none; border: 2px solid rgba(42, 34, 56, 0.3); }
+.guess-reveal-card .reveal-slot:not(.is-turned) { border: 2px dashed rgba(42, 34, 56, 0.3); border-radius: 0; background: none; color: var(--faint); }
+.guess-reveal-card .guess-reveal-outline { filter: brightness(0.7); }
+.guess-reveal-card :is(.clue-tag, .slot-cover) { color: var(--ink-acc); }
+.guess-reveal-card .clue-tag { border: 3px double currentColor; border-radius: 0; background: none; }
+/* Warm/cold and the "what we know" chips in the side notebook: in ink */
+#gameView .side :is(.temp-badge, .fact.fact-match, .known-chips > *) { filter: brightness(0.55) saturate(1.6); }
+/* The end of the day: an open notebook (the day on the left page, the journey on the right)
+   on a computer; the pages are notebook pages on a phone. */
+#victoryModal .end-page { --paper: var(--nb-paper); --text: var(--nb-ink); --muted: var(--nb-ink-soft); --faint: var(--nb-faint); --glass-line: rgba(42, 34, 56, 0.22); --gold: #8a5a00; --ink-acc: color-mix(in srgb, var(--accent, #ff4d5e) 72%, #2a0a12); color: var(--text); background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px) local; }
+#victoryModal .end-page :is(.btn) { --text: #f4f1e8; }
+#victoryModal .end-page :is(h2, #modalTitle) { color: var(--text); text-shadow: none; }
+#victoryModal .end-page .modal-badge { color: var(--ink-acc); border: 3px double currentColor; border-radius: 0; background: none; transform: rotate(-2deg); }
+#victoryModal .end-page .score-display { color: var(--ink-acc); text-shadow: none; }
+#victoryModal .end-page #modalSubtext, #victoryModal .end-page .end-next-line { color: var(--muted); }
+#victoryModal .end-page .end-squares > * { border-radius: 0; box-shadow: none; }
+#victoryModal .end-page .end-climb-chart { border: 2px solid rgba(42, 34, 56, 0.45) !important; border-radius: 0 !important; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); }
+#victoryModal .end-page .crew-invite { border: 2px dashed rgba(42, 34, 56, 0.3); border-radius: 0; background: none; }
+#victoryModal .end-page .crew-invite :is(p, span) { color: var(--muted); }
+#victoryModal .end-page :is(.field-label, .sample-note, .end-world-text) { color: var(--muted); }
+#victoryModal .end-page .round-breakdown > li { border-color: rgba(42, 34, 56, 0.22); background: none; }
+@media (min-width: 761px) {
+  #victoryModal .end-screen { background: radial-gradient(circle at 50% 40%, #0d1a36, #04060d 72%); }
+  #victoryModal .end-grid { width: min(1180px, 100%); margin: 0 auto; padding: 14px 12px 12px; border-radius: 6px; background: var(--nb-leather); outline: 2px dashed var(--nb-stitch); outline-offset: -7px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 3px var(--nb-leather-d); height: auto; align-self: center; }
+  #victoryModal .end-screen { align-content: center; }
+  #victoryModal .end-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-auto-rows: min-content; column-gap: 64px; align-content: start; padding: 22px 28px; background: linear-gradient(90deg, transparent calc(44.4% - 14px), rgba(60, 35, 15, 0.38) 44.4%, transparent calc(44.4% + 14px)), radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px); }
+  #victoryModal .end-main > * { grid-column: 1; }
+  #victoryModal .end-main > .end-climb-chart { grid-column: 2; grid-row: 1 / span 12; align-self: start; height: auto !important; aspect-ratio: 480 / 218; min-height: 0; background: none; }
+  #victoryModal .end-actions { width: min(1180px, 100%); margin: 14px auto 0; justify-content: flex-end; }
+}
+@media (max-width: 760px) {
+  #victoryModal .end-screen { background: #04060d; }
+  #victoryModal .end-page { border-top: 6px solid var(--nb-leather); border-radius: 10px 10px 0 0; padding-top: 14px; padding-left: 14px; padding-right: 14px; }
+}
+@media (min-width: 761px) {
+  #victoryModal .end-screen { grid-template-rows: auto auto auto !important; align-content: center !important; }
+  #victoryModal .end-actions .btn { flex: 0 0 auto; min-width: 180px; }
+}
+/* The small ones: a notice is a paper slip, SKIP a keycap, the streak restore a notebook card */
+#inputToast.is-floating, #gameView > #inputToast { border: 0; border-radius: 4px; background: var(--nb-paper); color: var(--nb-ink); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: none; backdrop-filter: none; transform: rotate(-1deg); }
+#inputToast.is-floating.is-problem, #gameView > #inputToast.is-problem { color: #b8233a; }
+.anim-skip { border: 0 !important; border-bottom: 4px solid var(--key-edge, #141a33) !important; border-radius: 6px !important; background: var(--key, #26305a) !important; color: #f4f1e8 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.streak-restore-card h2 { color: var(--text); text-shadow: none; }
+.streak-restore-card :is(p, .streak-restore-fine, .streak-tokens span) { color: var(--muted); }
+.streak-restore-card .streak-timer { color: #8a5a00; border: 3px double currentColor; border-radius: 0; background: none; transform: rotate(-2deg); }
+.streak-restore-card .streak-restore-later { color: var(--muted); }
+.streak-restore-card .streak-restore-flame b { color: var(--nb-paper); }
+/* Versus: the VS screen's plates are paper tags pinned on, the card a notebook page */
+.duel-vs-plate { border-width: 8px !important; border-top-width: 8px !important; outline-offset: -5px; padding: 6px 14px !important; transform: rotate(-2deg); }
+.duel-vs-half.is-them .duel-vs-plate { transform: rotate(2deg); }
+.duel-vs-plate strong { color: var(--text) !important; text-shadow: none !important; }
+.duel-vs-half.is-them .duel-vs-plate strong { color: var(--ink-acc) !important; }
+.duel-vs-plate small { color: var(--muted) !important; }
+:where(.duel-vs-card, #duelPanel) .duel-vs-ready { color: #1f7a44; }
+:where(.duel-vs-card, #duelPanel) :is(.duel-vs-next, .duel-vs-next b) { background: none; color: var(--ink-acc); }
+.duel-vs-card .duel-vs-next { border: 2px dashed color-mix(in srgb, var(--ink-acc) 60%, transparent); border-radius: 0; }
+.duel-vs-card .duel-vs-next span { color: var(--text); }
+/* Versus panel on paper: purple ink, categories as index cards */
+#duelPanel .duel-kicker { color: var(--ink-acc); }
+#duelPanel .duel-cat { border: 2px solid rgba(42, 34, 56, 0.3); border-radius: 0; background: #efe3c4; color: var(--text); box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); transform: rotate(-1deg); }
+#duelPanel .duel-cat:nth-child(2) { transform: rotate(1deg); }
+#duelPanel .duel-cat:hover:not(:disabled), #duelPanel .duel-cat:focus-visible { border-color: var(--ink-acc); background: #f4ead0; outline: 3px solid var(--ink-acc); outline-offset: 2px; transform: rotate(0) translateY(-2px); }
+#duelPanel .is-plus { color: #1f7a34; }
+#duelPanel .is-minus { color: #b8233a; }
+#duelPanel .input-group { background: #efe3c4; border-color: rgba(42, 34, 56, 0.3); box-shadow: none; }
+#duelPanel .input-group input { background: transparent; color: var(--nb-ink); }
+#duelPanel .input-group input::placeholder { color: var(--nb-faint); }
+#duelPanel .duel-go.is-ghost { color: var(--ink-acc); border-color: var(--ink-acc); }
+#duelPanel .duel-bid { background: #efe3c4; }
+#duelPanel .duel-bid:disabled { opacity: 0.45; }
+#duelPanel .duel-bump-button { color: var(--ink-acc); background: #efe3c4; border-color: var(--ink-acc); }
+#duelPanel .duel-tier b { color: #1f7a34; }
+/* Versus on paper: the opponent's purple as ink; keys keep their light purple face. */
+#duelPanel { --duel: #6a34b8; }
+#duelPanel .duel-go:not(.is-ghost) { background: #c58cff; }
+#duelPanel .duel-done-chip { background: transparent; border: 2px solid var(--ink-acc); border-radius: 0; transform: rotate(-2deg); }
+#duelPanel .duel-round-bars i { border-radius: 0; background: rgba(42, 34, 56, 0.25); }
+#duelPanel .duel-ava.is-big { border-radius: 0; }
+/* Match over on a computer: an open notebook on the night sky. */
+@media (min-width: 761px) {
+  .duel-view[data-phase="done"] #duelPanel {
+    border: 0 !important; outline: 0; box-shadow: none;
+    background: radial-gradient(ellipse at 50% 30%, #18213f, #070b17 70%) !important;
+    align-content: center; grid-template-rows: auto auto auto auto;
+  }
+  .duel-view[data-phase="done"] #duelPanel > .duel-chat,
+  .duel-view[data-phase="done"] #duelPanel > .duel-stickers { width: min(1100px, 100%); margin: 0 auto; }
+  .duel-view[data-phase="done"] #duelPanel > .duel-actions { --text: #f4f1e8; --muted: #b9c2dd; }
+  .duel-view[data-phase="done"] #duelPanel > .duel-actions .duel-rematch-note { color: #b9c2dd; }
+  .duel-view[data-phase="done"] #duelPanel > .duel-actions .is-ghost { color: #c58cff; border-color: #c58cff; }
+  .duel-view[data-phase="done"] .duel-pages {
+    gap: 0; padding: 0; border: 12px solid var(--nb-leather); border-top-width: 14px; border-radius: 6px;
+    outline: 2px dashed var(--nb-stitch); outline-offset: -8px;
+    background: var(--nb-leather); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); max-height: min(560px, calc(100dvh - 300px));
+  }
+  .duel-view[data-phase="done"] .duel-page {
+    justify-content: flex-start; padding: 28px 32px;
+    background: repeating-linear-gradient(to bottom, transparent 0 21px, var(--nb-line) 21px 22px), var(--nb-paper);
+    background-attachment: local;
+  }
+  .duel-view[data-phase="done"] .duel-page:first-child { box-shadow: inset -18px 0 22px -18px rgba(0, 0, 0, 0.4); justify-content: center; }
+  .duel-view[data-phase="done"] .duel-page + .duel-page { box-shadow: inset 18px 0 22px -18px rgba(0, 0, 0, 0.4); }
+}
+#duelPanel :is(.duel-lane .duel-player-name, .duel-lane .duel-player-score, .duel-podium-score, .duel-podium .duel-player-name) { filter: brightness(0.55) saturate(1.6); }
+@media (max-width: 760px) {
+  .duel-view[data-phase="done"] #duelClose { z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 20px); left: 20px; color: var(--nb-ink); background: rgba(42, 34, 56, 0.12); }
+}
+.burst-page :is(.pecking-end > b, .ladder-row.is-answer .ladder-rank, .ladder-row.is-answer .ladder-value, .ladder-row.is-last .ladder-rank, .ladder-row.is-last .ladder-value) { filter: brightness(0.55) saturate(1.6); }
+@media (max-width: 760px) {
+  .guess-reveal-card .guess-reveal-head { grid-template-columns: auto minmax(0, 1fr); }
+  .guess-reveal-card .guess-reveal-head > .temp-badge { grid-column: 1 / -1; justify-self: start; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -52862,6 +53077,17 @@ const AUTO_CONTINUE_CLUE_MS = 3500;
 const AUTO_CONTINUE_WRONG_MS = 2000;
 
 const today = toUtcDateKey(new Date());
+// A page left open past midnight UTC (phones keep tabs for days) would still play, save and
+// count the streak for yesterday. Outside a game the page reloads on the new date; in a game
+// it reloads when you're back in the menu (`showMenuGlobe` calls `dateMovedOn`).
+function dateMovedOn() {
+  if (toUtcDateKey(new Date()) === today) return false;
+  if (isGameViewVisible) return false;
+  location.reload();
+  return true;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dateMovedOn(); });
+setInterval(dateMovedOn, 60 * 1000);
 // The playtest (playtest.js), set up once the menu and archive exist; null when it's off.
 let playtest = null;
 
@@ -53242,9 +53468,17 @@ function showRoundIntro(index) {
   // A bar of segments: rounds done, this one, rounds to come.
   const steps = document.getElementById("roundIntroSteps");
   steps.style.setProperty("--steps", plan.length);
-  steps.replaceChildren(...plan.map((_, i) => Object.assign(document.createElement("i"), {
-    className: i < index ? "is-done" : i === index ? "is-now" : ""
-  })));
+  // As passport stamps (6 December 2026, mockups/overlays): each round's icon, a played one
+  // inked in the colour of its points, this one dashed in the game's ink.
+  const doneRounds = getDayScore(plan, day.rounds).rounds;
+  steps.replaceChildren(...plan.map((round, i) => {
+    const done = i < index && doneRounds[i]?.done;
+    const stamp = Object.assign(document.createElement("i"), { className: done ? "is-done" : i === index ? "is-now" : "" });
+    if (done) stamp.style.setProperty("--c", scoreColor(doneRounds[i].points));
+    stamp.style.setProperty("--tilt", STAMP_TILTS[i % STAMP_TILTS.length]);
+    stamp.append(createRoundIcon(round.type, done ? scoreColor(doneRounds[i].points) : i === index ? "#b8233a" : "#8a7f86", { scale: 1, className: "stamp-icon" }));
+    return stamp;
+  }));
   // Competitive: the clock, as its own short line.
   const clock = document.getElementById("roundIntroClock");
   clock.classList.toggle("hidden", activeMode !== "competitive");
@@ -58159,6 +58393,7 @@ const mainMenu = initializeMainMenu({
     extremeHeldRound = null;
     document.getElementById("gameView").classList.remove("is-revealing");
     isGameViewVisible = false;
+    if (dateMovedOn()) return;
     showMenuGlobe();
     community?.refreshGlance();
     // Something earned for your camp comes first (a supply drop), then a new explorer rank's
@@ -58405,7 +58640,11 @@ function openStreakRestore(broken) {
 // (this browser), only in the menu and not over another window.
 const STREAK_ASKED_KEY = "daily-geography:streak-asked:v1";
 function offerStreakRestore() {
+  if (dateMovedOn()) return;
   const { broken } = currentStreak();
+  // No free restore left this month: the offer can't help, so it doesn't open by itself
+  // (the cracked flame still opens it on a tap, and says why).
+  if (broken && !restoresLeft(streakStore, today)) return;
   if (!broken || isGameViewVisible || document.getElementById("streakRestore") || document.querySelector(".supply-drop, .pitch-overlay, .first-pitch")) return;
   if (localStorage.getItem(STREAK_ASKED_KEY) === broken.missed) return;
   if (document.querySelector(".modal-overlay:not(.hidden)")) return;
