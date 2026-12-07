@@ -7461,6 +7461,79 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
   .main-menu #heroCard.is-overview[data-key="camp"] #heroKicker { display: none; }
 }
 
+/* The climb map as an old expedition map (7 December 2026): parchment, not navy. */
+.climb-map { background: #d8c7a0; box-shadow: inset 0 0 0 1px rgba(110, 80, 52, 0.4); }
+.climb-key { color: #4f3a26; }
+.climb-key-item i { background: #d6246e; box-shadow: 0 0 0 1px #3b2a1a; }
+.climb-key-item.is-far i { background: #23348c; box-shadow: 0 0 0 1px #3b2a1a; }
+
+/* Readable on the end page's paper (7 December 2026, team: too faint). The five round boxes
+   are solid ink with paper-white numbers; the streak's week is stamped in dark ink. */
+#victoryModal .end-squares :is(span, button) { color: #fff8e6; font-size: 9px; }
+#victoryModal .end-squares .is-perfect { background: #1f7a34; }
+#victoryModal .end-squares .is-partial { background: #9a6200; }
+#victoryModal .end-squares .is-zero { background: #b8233a; }
+#victoryModal .streak-burst { --streak: #c2560c; border-color: rgba(194, 86, 12, 0.55); background: rgba(255, 248, 230, 0.35); }
+#victoryModal .streak-burst-count b s { color: #6b5a48; }
+#victoryModal .streak-burst-count span { color: #2a1408; }
+#victoryModal .streak-burst-count small { color: #4f3a26; }
+#victoryModal .streak-week i { border: 1.5px dashed rgba(59, 42, 26, 0.45); border-radius: 0; background: none; color: #6b5a48; font-size: 8px; }
+#victoryModal .streak-week i.on { border: 0; background: #c2560c; color: #fff8e6; }
+#victoryModal .streak-week i.fix { border: 0; background: #0e6f86; color: #fff8e6; }
+#victoryModal .streak-week i.today { border: 2px solid #2a1408; box-shadow: none; }
+#victoryModal .streak-week i.today.on { border-color: #2a1408; }
+/* The round's answer list on paper (Iceberg tiers, 7 December 2026): chips as paper slips
+   with an ink edge, the point labels in darker ink. */
+#scoreBurst .burst-tier-label, #scoreBurst .burst-tier-label strong { color: #5e3c00; }
+#scoreBurst .burst-tier-answers > span { border: 1px solid rgba(42, 34, 56, 0.45); background: rgba(255, 250, 235, 0.7); color: #2a1408; }
+#scoreBurst .burst-tier-answers > span.is-found { border-color: #1f7a34; background: #1f7a34; box-shadow: none; color: #fff8e6; }
+
+/* Contrast pass, 7 December 2026 (team): every small label on the menu's paper and the
+   score card's outcome pill in dark ink. */
+.main-menu #heroCard.is-overview .hero-kicker,
+.main-menu #heroCard.is-overview #heroResult small { color: #4f4558; }
+.main-menu #heroCard.is-overview #heroResult .is-score b { color: #1f7a34; }
+.main-menu #heroCard.is-overview #heroStreak { color: #2a2238; }
+.main-menu #heroCard.is-overview #heroStreak .streak { --streak: #c2560c; color: #c2560c; }
+#scoreBurst .score-burst-card.is-zero .score-burst-label,
+#scoreBurst .is-paged.is-zero .score-burst-label { background: rgba(255, 248, 230, 0.5); color: #a8410c; box-shadow: inset 0 0 0 2px #a8410c; }
+#scoreBurst .score-burst-card.is-perfect:not(.is-extreme) .score-burst-label,
+#scoreBurst .is-paged.is-perfect .score-burst-label { background: rgba(255, 248, 230, 0.5); color: #1f7a34; box-shadow: inset 0 0 0 2px #1f7a34; }
+/* VERSUS: hovering a card rings it inside its own edge, so it never reaches DUEL above. */
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three { row-gap: 14px; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > :is(#heroSide, #heroSide2):is(:hover, :focus-visible) {
+  outline: 0; transform: rotate(0); box-shadow: inset 0 0 0 3px #6a34b8, 3px 4px 0 rgba(0, 0, 0, 0.18);
+}
+.hero-crew-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; vertical-align: middle; }
+.hero-crew-nav b { color: #2a2238; font: 700 12px var(--font-mono); letter-spacing: 0; }
+.hero-crew-nav button { width: 26px; height: 24px; padding: 0; border: 2px solid #0e6f86; border-radius: 0; background: none; color: #0e6f86; font: 12px var(--font-display); line-height: 1; cursor: pointer; }
+.hero-crew-nav button:hover, .hero-crew-nav button:focus-visible { background: rgba(14, 111, 134, 0.12); outline: 0; }
+@media (min-width: 1000px) {
+  /* CREW without the side panel: the card takes the notebook's whole page. */
+  .main-menu .menu-bottom:has(#heroCard.is-overview[data-key="camp"]) .menu-hero { width: 100%; flex: 1 1 auto; align-self: stretch; }
+  .main-menu .menu-hero #heroCard.is-overview[data-key="camp"] { width: 100%; max-width: none; height: 100%; }
+  .main-menu #heroCard.is-overview[data-key="camp"] .hero-actions { margin-top: auto; }
+  .main-menu #heroCard.is-overview[data-key="camp"] .hero-person { min-height: 48px; }
+}
+
+/* Edit your camp on a laptop (7 December 2026, team): with always-visible scrollbars the
+   rail's labels and the cards' third column were cut off, and on a short screen the rail
+   scrolled. The rail never shows a scrollbar and gets compact on short screens; the cards
+   keep room for a thin scrollbar. */
+.camp-rail { scrollbar-width: none; }
+.camp-rail::-webkit-scrollbar { display: none; }
+.camp-drawer { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(185, 194, 221, 0.35) transparent; padding-right: 2px; }
+.camp-drawer::-webkit-scrollbar { width: 6px; }
+.camp-drawer::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(185, 194, 221, 0.35); }
+.camp-drawer::-webkit-scrollbar-track { background: transparent; }
+.camp-rail span { max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+@media (min-width: 861px) and (max-height: 900px) {
+  .camp-rail { gap: 4px; }
+  .camp-rail button { gap: 2px; padding: 4px 2px; }
+  .camp-rail canvas { width: 28px; height: 28px; }
+  .camp-rail span { font-size: 6px; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10797,6 +10870,10 @@ const EN = {
   "menu.ov.start": "▶ START {day}",
   "menu.ov.streakDue": "{n} days in a row. Play today to make it {m}.",
   "menu.ov.streakDone": "{n} days in a row. See you tomorrow.",
+  "menu.ov.streakDueChip": "days in a row. Play today to make it {m}.",
+  "menu.ov.streakDoneChip": "days in a row. See you tomorrow.",
+  "menu.ov.prevCrew": "Previous crew",
+  "menu.ov.nextCrew": "Next crew",
   "menu.ov.streakNone": "Play today to start a streak.",
   "menu.ov.score": "YOUR SCORE",
   "menu.ov.top": "OF THE WORLD TODAY",
@@ -13016,6 +13093,10 @@ const NL = {
   "menu.ov.start": "▶ START {day}",
   "menu.ov.streakDue": "{n} dagen op rij. Speel vandaag voor {m}.",
   "menu.ov.streakDone": "{n} dagen op rij. Tot morgen.",
+  "menu.ov.streakDueChip": "dagen op rij. Speel vandaag voor {m}.",
+  "menu.ov.streakDoneChip": "dagen op rij. Tot morgen.",
+  "menu.ov.prevCrew": "Vorige crew",
+  "menu.ov.nextCrew": "Volgende crew",
   "menu.ov.streakNone": "Speel vandaag om een reeks te beginnen.",
   "menu.ov.score": "JOUW SCORE",
   "menu.ov.top": "VAN DE WERELD VANDAAG",
@@ -14319,7 +14400,7 @@ const NL_TEXT = {
   "Where does the average person cause the least greenhouse gas emissions?": "Waar stoot de gemiddelde persoon de minste broeikasgassen uit?",
   "Which country has the most threatened bird species?": "Welk land heeft de meeste bedreigde vogelsoorten?",
   "Where is there the least fresh water per person?": "Waar is er het minste zoet water per persoon?",
-  "In 2025, from which country had the most people fled as refugees?": "Uit welk land waren in 2025 de meeste mensen gevlucht?",
+  "In 2025, which country had the most of its people living abroad as refugees?": "Van welk land woonden in 2025 de meeste mensen als vluchteling in het buitenland?",
   "Where does the government spend the smallest share of its budget on health care?": "Waar besteedt de overheid het kleinste deel van haar budget aan gezondheidszorg?",
   "Where is the most solar power made per person?": "Waar wordt per persoon de meeste zonnestroom opgewekt?",
   "Harbin Ice Festival": "IJsfestival van Harbin",
@@ -14801,7 +14882,7 @@ const NL_STATS = {
   anaemia: {"name": "Vrouwen met bloedarmoede", "highest": "Waar hebben de meeste vrouwen bloedarmoede (te weinig ijzer in het bloed)?", "lowest": "Waar hebben de minste vrouwen bloedarmoede (te weinig ijzer in het bloed)?"},
   ncddeaths: {"name": "Vroeg sterven aan hartziekte, kanker of diabetes", "highest": "Waar heeft een dertigjarige de grootste kans om voor zijn zeventigste te sterven aan hartziekte, kanker, diabetes of longziekte?", "lowest": "Waar heeft een dertigjarige de kleinste kans om voor zijn zeventigste te sterven aan hartziekte, kanker, diabetes of longziekte?"},
   healthgdp: {"name": "Zorguitgaven, deel van de economie", "highest": "Welk land besteedt het grootste deel van zijn economie aan zorg?", "lowest": "Welk land besteedt het kleinste deel van zijn economie aan zorg?"},
-  refugeesout: {"name": "Vluchtelingen uit het land", "highest": "Uit welk land waren in 2025 de meeste mensen gevlucht?", "lowest": "Uit welk land waren in 2025 de minste mensen gevlucht?"},
+  refugeesout: {"name": "Vluchtelingen uit het land", "highest": "Van welk land woonden in 2025 de meeste mensen als vluchteling in het buitenland?", "lowest": "Van welk land woonden in 2025 de minste mensen als vluchteling in het buitenland?"},
   ghgpp: {"name": "Broeikasgassen per persoon", "highest": "Waar stoot de gemiddelde persoon de meeste broeikasgassen uit?", "lowest": "Waar stoot de gemiddelde persoon de minste broeikasgassen uit?"},
   hunger: {"name": "Mensen die niet genoeg te eten krijgen", "highest": "Waar krijgen de meeste mensen niet genoeg te eten?", "lowest": "Waar krijgen de minste mensen niet genoeg te eten?"},
   govhealth: {"name": "Overheidsuitgaven die naar zorg gaan", "highest": "Waar besteedt de overheid het grootste deel van haar budget aan gezondheidszorg?", "lowest": "Waar besteedt de overheid het kleinste deel van haar budget aan gezondheidszorg?"},
@@ -26058,7 +26139,7 @@ const DAILY_DAYS = {
   "2026-12-07": {
     name: "Cleared for Takeoff",
     theme: "Travel, on International Civil Aviation Day.",
-    highs: ["refugeesout", "highest", "In 2025, from which country had the most people fled as refugees?"],
+    highs: ["refugeesout", "highest", "In 2025, which country had the most of its people living abroad as refugees?"],
     // https://en.wikipedia.org/wiki/Wright_Brothers_National_Memorial (site of the first powered flights, 1903)
     pin: { text: "Drop a pin on the Wright Brothers National Memorial, where the first powered flight took off in 1903.", wiki: "Wright Brothers National Memorial", kind: "spot" },
     paint: {
@@ -32316,8 +32397,8 @@ const STAT_WORDS = {
   endemiccrabs: ask("Freshwater crabs found nowhere else", "Where do the most freshwater crab species live that live nowhere else?", "Where do the fewest freshwater crab species live that live nowhere else?"),
   refugeesin: ask("Refugees taken in", "Which country has taken in the most refugees?", "Which country has taken in the fewest refugees?"),
   refugeeshost: ask("Refugees taken in per person", "Which country has taken in the most refugees for its population?", "Which country has taken in the fewest refugees for its population?"),
-  refugeesout: ask("Refugees from the country", "In 2025, from which country had the most people fled as refugees?", "In 2025, from which country had the fewest people fled as refugees?"),
-  refugeesoutpp: ask("Refugees from the country per person", "From which country have the most people fled as refugees, for its population?", "From which country have the fewest people fled as refugees, for its population?"),
+  refugeesout: ask("Refugees from the country", "In 2025, which country had the most of its people living abroad as refugees?", "In 2025, which country had the fewest of its people living abroad as refugees?"),
+  refugeesoutpp: ask("Refugees from the country per person", "Which country has the most of its people living abroad as refugees, for its population?", "Which country has the fewest of its people living abroad as refugees, for its population?"),
   urbangrowth: ask("Growth of cities", "Where are cities growing the fastest?", "Where are cities growing the slowest (or shrinking)?"),
   basicwater: ask("Basic drinking water", "Where do the most people have at least basic drinking water?", "Where do the fewest people have at least basic drinking water?"),
   ruralpower: ask("Electricity in the countryside", "Where do the most people in the countryside have electricity?", "Where do the fewest people in the countryside have electricity?"),
@@ -50547,8 +50628,8 @@ return { createFlagEditor, createCampCreator };
 __modules["menu-camp.js"] = (() => {
 // The menu's background: your own camp (6 December 2026, team request; mockups/menu-camp).
 // The same drawing as Edit your camp (drawScene in camp-art.js), with the items packed into
-// the part of the screen you see, blown up in whole pixels. Hover or tap an item and it gets
-// the creator's dashed outline; a click opens the creator. The fire flickers about nine times
+// the part of the screen you see, blown up in whole pixels. Hover an item for a pointer (no
+// outline: that's for the creator); a click opens the creator. The fire flickers about nine times
 // a second while the menu is open.
 //
 // On a computer (6 December 2026, mockups/menu-camp-desktop) the camp has the left of the
@@ -50691,8 +50772,9 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
     actx.setTransform(1, 0, 0, 1, 0, 0);
     actx.clearRect(0, 0, AW, H);
     actx.setTransform(1, 0, 0, 1, LEFT, 0);
-    const lit = hover === "head" || hover === "body" ? ["head", "body"] : hover ? [hover] : null;
-    boxes = drawScene(actx, look, now, { spots, highlight: lit }) || [];
+    // No dashed outlines on the menu (7 December 2026, the team): they belong to Edit your
+    // camp. Items still show a pointer and open the creator on a click.
+    boxes = drawScene(actx, look, now, { spots }) || [];
     blit(art, look, oy, now);
   }
 
@@ -51386,9 +51468,13 @@ __modules["world-map.js"] = (() => {
 const COUNTRIES = __modules["countries.js"].default;
 
 const MAP_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
-const SEA = "#071027";
-const LAND = "#2a3556";
-const BORDER = "#0b1430";
+// An old expedition map (7 December 2026, team: the navy map clashed with the notebook pages):
+// a sea-green wash, parchment land, borders and a graticule in sepia ink.
+const PAPER = "#d8c7a0";
+const SEA = "#a9c3bd";
+const LAND = "#efe2bf";
+const BORDER = "#6e5034";
+const INK = "#3b2a1a";
 const FLASH_MS = 180;
 const DOT_PX = 3.5; // a country smaller than this on screen is drawn as a dot this big
 const NORTH = 83;
@@ -51562,13 +51648,26 @@ function createWorldMap(canvas, colorOf, { view = null } = {}) {
     frame = 0;
     if (!shapes || !transform) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.fillStyle = "#050a1a";
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, width, height);
     traceWorld();
     ctx.fillStyle = SEA;
     ctx.fill();
     ctx.save();
     ctx.clip();
+    // The graticule, every 30°, faint and dashed like an old chart.
+    ctx.lineWidth = 0.75;
+    ctx.strokeStyle = "rgba(110, 80, 52, 0.35)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    for (let lon = -150; lon <= 150; lon += 30) {
+      for (let lat = NORTH; lat >= SOUTH; lat -= 2) { const [x, y] = toScreen(project(lon, lat)); lat === NORTH ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    }
+    for (let lat = -30; lat <= 60; lat += 30) {
+      for (let lon = -180; lon <= 180; lon += 4) { const [x, y] = toScreen(project(lon, lat)); lon === -180 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.lineJoin = "round";
     ctx.lineWidth = Math.min(1, 0.5 + transform.k / 400);
     ctx.strokeStyle = BORDER;
@@ -51595,13 +51694,17 @@ function createWorldMap(canvas, colorOf, { view = null } = {}) {
       if (Math.max(x1 - x0, y1 - y0) < DOT_PX && (fill !== LAND)) dots.push([toScreen(shape.centre), fill]);
     }
     ctx.restore();
+    traceWorld();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = BORDER;
+    ctx.stroke();
     for (const [[x, y], fill] of dots) {
       ctx.beginPath();
       ctx.arc(x, y, DOT_PX / 2 + 0.5, 0, Math.PI * 2);
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "#04060d";
+      ctx.strokeStyle = INK;
       ctx.stroke();
     }
     // Lines between two places (Drop a Pin: your pin to the spot), along the great circle.
@@ -51628,13 +51731,13 @@ function createWorldMap(canvas, colorOf, { view = null } = {}) {
       const r = p.big ? 6 : 4.5;
       ctx.beginPath();
       ctx.arc(x, y, r + 1.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#04060d";
+      ctx.fillStyle = INK;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = p.color;
       ctx.fill();
-      if (p.big) { ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
+      if (p.big) { ctx.lineWidth = 1.5; ctx.strokeStyle = "#fffaf0"; ctx.stroke(); }
     }
     // Keep drawing while something flashes or blinks.
     const flashing = [...lit.values()].some(at => now - at < FLASH_MS + 20);
@@ -57320,8 +57423,10 @@ function renderOverview(card, { key, state, date }) {
     if (!duel?.inLobby()) setText("heroStatus", "");
     // Your streak and what today does to it.
     const streak = currentStreak();
-    const words = streak.status === "played" && state === "done" ? t("menu.ov.streakDone", { n: num(streak.count) })
-      : streak.count ? t("menu.ov.streakDue", { n: num(streak.count), m: num(streak.count + 1) })
+    // With the flame chip (2 days or more) the chip says the number, so the sentence doesn't.
+    const chip = streak.count >= 2 ? "Chip" : "";
+    const words = streak.status === "played" && state === "done" ? t(`menu.ov.streakDone${chip}`, { n: num(streak.count) })
+      : streak.count ? t(`menu.ov.streakDue${chip}`, { n: num(streak.count), m: num(streak.count + 1) })
       : t("menu.ov.streakNone");
     streakLine.hidden = false;
     streakLine.replaceChildren(...(streak.count >= 2 ? [createStreakChip(streak)] : []), Object.assign(document.createElement("span"), { textContent: words }));
@@ -57364,6 +57469,21 @@ function renderOverview(card, { key, state, date }) {
     document.getElementById("heroRibbon").hidden = false;
     kicker.hidden = false;
     setText("heroKicker", t("menu.ov.crewKicker"));
+    // In more than one crew: ‹ 1 / 3 › to page through them (7 December 2026, team request).
+    const crews = crewPanelData.crews;
+    if (crews.length > 1) {
+      const at = Math.min(crewPanelAt, crews.length - 1);
+      const nav = Object.assign(document.createElement("span"), { className: "hero-crew-nav" });
+      const step = by => () => { sounds.playClick(); crewPanelAt = (at + by + crews.length) % crews.length; renderHero(); renderCrewPanel(); };
+      const arrow = (text, by, label) => {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", step(by));
+        return button;
+      };
+      nav.append(arrow("‹", -1, t("menu.ov.prevCrew")), Object.assign(document.createElement("b"), { textContent: `${at + 1} / ${crews.length}` }), arrow("›", 1, t("menu.ov.nextCrew")));
+      kicker.append(nav);
+    }
     setText("heroTitle", crew.name);
     const place = crew.place ? t("community.ordinal", { n: crew.place }).toUpperCase() : "";
     const gap = crew.gap ? t(crew.gap.ahead ? "community.ahead" : "community.behind", { n: num(crew.gap.n), name: crew.gap.name }) : "";
@@ -57379,7 +57499,8 @@ function renderOverview(card, { key, state, date }) {
     const members = crew.members || [];
     const played = members.filter(person => person.today !== null).sort((x, y) => y.today - x.today);
     const waiting = crew.today ? members.filter(person => person.today === null) : [];
-    const room = innerWidth < 1000 ? 4 : 6;
+    // A phone keeps it compact; a computer uses the notebook's whole page.
+    const room = innerWidth < 1000 ? 4 : Math.max(6, Math.floor((innerHeight - 470) / 48));
     const list = [...played, ...waiting];
     const shown = list.length > room ? list.slice(0, room - 1) : list;
     // You always have a row: when the list is cut, you take the last one shown.
@@ -58570,12 +58691,16 @@ document.getElementById("deepcutInput").addEventListener("keydown", event => {
   if (event.key === "Enter") { event.preventDefault(); submitDeepCut(); }
 });
 onTap(document.getElementById("pinpointConfirm"), () => { sounds.playClick(); confirmPinpointGuess(); });
-// In Pinpoint and Highs & Lows, Enter confirms the selected country (when not typing).
+// In Pinpoint and Highs & Lows, Enter confirms the selected country (when not typing); in
+// Mystery Country, a country clicked on the globe is guessed (7 December 2026, team: the name
+// was in the answer field but the focus wasn't, so Enter did nothing).
 document.addEventListener("keydown", event => {
-  if (event.key !== "Enter" || event.target.closest?.("input, textarea") || !(pinpointSelection || extremeSelection)) return;
-  if (!document.getElementById("roundIntro").classList.contains("hidden")) return;
+  const mysteryPick = mysterySelection && isPlaying("mystery") && document.getElementById("countryInput").value.trim();
+  if (event.key !== "Enter" || event.target.closest?.("input, textarea, button") || !(pinpointSelection || extremeSelection || mysteryPick)) return;
+  if (!document.getElementById("roundIntro").classList.contains("hidden") || document.querySelector(".modal-overlay:not(.hidden)")) return;
   event.preventDefault();
-  if (pinpointSelection) confirmPinpointGuess();
+  if (mysteryPick && !pinpointSelection && !extremeSelection) document.getElementById("submitBtn").click();
+  else if (pinpointSelection) confirmPinpointGuess();
   else confirmExtremePick();
 });
 onTap(document.getElementById("extremeConfirm"), () => { sounds.playClick(); confirmExtremePick(); });
