@@ -6865,7 +6865,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
      leather notebook on the right, the bookmark tabs above it, one sheet of paper with the
      card on top and the side panel (log, crew, YOUR VERSUS) under it. The camp has the rest
      of the screen; the name and the slogan stand over it like a title screen. */
-  .main-menu .menu-bottom { position: fixed; right: 56px; top: 136px; bottom: 32px; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: 0; width: clamp(560px, 36vw, 660px); margin: 0; padding: 12px 12px 12px 30px; border-radius: 10px; background: var(--leather); box-shadow: 0 0 0 3px var(--leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .main-menu .menu-bottom { position: fixed; right: 56px; top: max(136px, var(--book-top, 0px)); bottom: 32px; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: 0; width: clamp(560px, 36vw, 660px); margin: 0; padding: 12px 12px 12px 30px; border-radius: 10px; background: var(--leather); box-shadow: 0 0 0 3px var(--leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
   .main-menu .menu-bottom::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 3px; background: repeating-linear-gradient(var(--stitch) 0 8px, transparent 8px 14px); pointer-events: none; }
   .main-menu .menu-bottom::after { content: ""; position: absolute; inset: 12px 12px 12px 30px; border-radius: 3px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); pointer-events: none; }
   .main-menu .menu-bottom > .menu-hero { position: relative; z-index: 1; order: 1; flex: none; width: auto; }
@@ -6902,7 +6902,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   .main-menu .menu-cabinet::before { height: 200px; }
 }
 @media (min-width: 1000px) and (max-height: 760px) {
-  .main-menu .menu-bottom { top: 116px; bottom: 20px; }
+  .main-menu .menu-bottom { top: max(116px, var(--book-top, 0px)); bottom: 20px; }
   .main-menu .menu-marquee h1 { font-size: 26px; }
   .main-menu .menu-marquee .menu-tagline { font-size: 18px; margin-top: 10px; }
 }
@@ -6970,7 +6970,7 @@ body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-playe
 body:has(#mainMenu:not(.hidden)) #archiveModal .modal-close, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-open { color: #f4f1e8; }
 @media (min-width: 1000px) {
   body:has(#mainMenu:not(.hidden)) #archiveModal { background: none; }
-  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { position: fixed; top: 136px; right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); max-width: none; max-height: none; height: auto; margin: 0; overflow-y: auto; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { position: fixed; top: max(136px, var(--book-top, 0px)); right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); max-width: none; max-height: none; height: auto; margin: 0; overflow-y: auto; }
   body:has(#mainMenu:not(.hidden)) #archiveModal .archive-layout { display: flex; flex-direction: column; gap: 14px; overflow: visible; }
   body:has(#mainMenu:not(.hidden)) #archiveModal .screen-column { width: 100%; }
 }
@@ -56607,6 +56607,26 @@ const menuTravel = createTravelLayer(document.getElementById("menuGlobe"), point
 // Since 6 December 2026 your camp covers the menu globe (menu-camp.js): no traffic is
 // fetched or drawn, and the globe isn't drawn, until the flight into a game uncovers it.
 const menuShowing = () => globe.mode === "menu" && !globe.covered && !document.getElementById("mainMenu").classList.contains("hidden");
+// On a computer the notebook starts below the profile chip and its tabs (7 December 2026, team:
+// signed in, the chip has a second line (badge, streak) and ran into the tabs on a laptop).
+// --book-top: the chip's bottom + a gap + the tabs' height; the CSS keeps 136 px (116 on a
+// short screen) as the least.
+function placeBook() {
+  const menu = document.getElementById("mainMenu");
+  const chip = document.getElementById("menuAccountButton");
+  const dock = document.querySelector("#mainMenu .menu-dock");
+  if (!menu || !chip || !dock || innerWidth < 1000 || menu.classList.contains("hidden")) return;
+  const top = Math.ceil(chip.getBoundingClientRect().bottom + 10 + dock.offsetHeight);
+  const value = `${top}px`;
+  if (document.documentElement.style.getPropertyValue("--book-top") !== value) document.documentElement.style.setProperty("--book-top", value);
+}
+{
+  const watch = new ResizeObserver(() => placeBook());
+  ["menuAccountButton", "mainMenu"].forEach(id => { const node = document.getElementById(id); if (node) watch.observe(node); });
+  const dock = document.querySelector("#mainMenu .menu-dock");
+  if (dock) watch.observe(dock);
+  window.addEventListener("resize", placeBook);
+}
 // Where the notebook (or Crew's sheet) is, measured once and kept until it changes size, the
 // window resizes or Crew opens or closes (7 December 2026, lag: the camp asked for both on
 // every frame it drew, each a layout of the whole page).
