@@ -7632,6 +7632,101 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
   .main-menu #heroCard.is-overview[data-key="camp"] .play-tile-text { padding-top: 30px; }
 }
 
+/* ===== The end of the day (7 December 2026, the team's pick from mockups/end-day) =====
+   Your top % is the result (no metres), the journey carries the world's signs and no
+   distance plates, CHALLENGE A FRIEND, the ruler, the squares and the histogram are gone,
+   page 2 is the expedition log (a trail) and your crew's day. On the score card, the
+   journey makes room for your crew (a paper slip in ink) and the day so far. */
+#victoryModal .end-squares, #victoryModal .end-ruler, #victoryModal .end-challenge { display: none !important; }
+#victoryModal .end-score .end-sample { font-style: normal; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); color: #6a5f70; margin-left: 2px; white-space: nowrap; }
+#victoryModal .end-signs { margin: 8px 2px 0; font: 14px/1.45 var(--font-body); color: #4f4558; }
+#victoryModal .end-signs b { color: #2a2238; }
+#victoryModal .end-signs:empty { display: none; }
+
+/* The trail: a dashed path down the pins' column, behind them. */
+#victoryModal .end-log-label { margin-bottom: 4px; }
+#victoryModal .end-trail { position: relative; list-style: none; margin: 0 0 6px; padding: 0; }
+#victoryModal .end-trail::before { content: ""; position: absolute; left: 20px; top: 9px; bottom: 9px; width: 24px; transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='56'%3E%3Cpath d='M12 0 C 22 14, 2 42, 12 56' fill='none' stroke='%236a3b2a' stroke-width='2.5' stroke-dasharray='6 6'/%3E%3C/svg%3E") repeat-y center top / 24px 56px; }
+#victoryModal .end-trail-end { position: relative; padding: 0 0 0 52px; font: 8px/18px var(--font-display); letter-spacing: var(--ls-pixel); color: #6a5f70; }
+#victoryModal .end-trail-end.is-reached { color: #b8233a; }
+#victoryModal .end-trail-stop { position: relative; }
+#victoryModal .end-trail-button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 58px; padding: 4px 6px 4px 0; border: 0; border-radius: 6px; background: none; color: inherit; text-align: left; cursor: pointer; }
+#victoryModal .end-trail-button:hover, #victoryModal .end-trail-button:focus-visible { background: rgba(42, 34, 56, 0.07); outline: none; }
+#victoryModal .end-trail-pin { position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%; background: #efe3c4; box-shadow: 0 2px 0 rgba(60, 40, 20, 0.2); }
+#victoryModal .end-trail-pin canvas { image-rendering: pixelated; }
+#victoryModal .end-trail-note { display: grid; gap: 2px; min-width: 0; }
+#victoryModal .end-trail-note b { font: 600 15px var(--font-body); color: #2a2238; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#victoryModal .end-trail-how { display: flex; align-items: center; gap: 5px; min-width: 0; font: 13px var(--font-body); color: #4f4558; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#victoryModal .end-trail-flag { width: 18px; height: 13px; flex: none; object-fit: cover; border-radius: 2px; }
+#victoryModal .end-trail-points { font: 700 15px var(--font-mono, "Space Mono", monospace); color: var(--ink); }
+
+/* Your crew's day (and the score card's crew) as a paper slip in ink, not a dark card. */
+:is(#victoryModal, #scoreBurst) .crew-card { padding: 12px 12px 10px; border: 1px solid rgba(60, 40, 20, 0.25); border-radius: 2px; background: #efe3c4; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 3px 8px rgba(40, 25, 10, 0.2); color: #2a2238; }
+:is(#victoryModal, #scoreBurst) .crew-card-title { color: #b8233a; }
+:is(#victoryModal, #scoreBurst) .crew-card-group, :is(#victoryModal, #scoreBurst) .crew-card-note { color: #6a5f70; }
+:is(#victoryModal, #scoreBurst) .crew-card-select { border-color: rgba(42, 34, 56, 0.35); background: #f6ecd4; color: #2a2238; }
+:is(#victoryModal, #scoreBurst) .crew-card-place { color: #4f4558; }
+:is(#victoryModal, #scoreBurst) .crew-card-row.is-top .crew-card-place { color: #7a5200; }
+:is(#victoryModal, #scoreBurst) .crew-card-name, :is(#victoryModal, #scoreBurst) .crew-card-points { color: #2a2238; }
+:is(#victoryModal, #scoreBurst) .crew-card-pick { color: #4f4558; }
+:is(#victoryModal, #scoreBurst) .crew-card-row.is-me { background: linear-gradient(transparent 12%, rgba(255, 212, 92, 0.6) 12% 88%, transparent 88%); }
+:is(#victoryModal, #scoreBurst) .crew-day-stamp { border-color: color-mix(in srgb, var(--c, #6a5f70) 58%, #2a2238); background: color-mix(in srgb, var(--c, transparent) 22%, transparent); }
+:is(#victoryModal, #scoreBurst) .crew-day-stamp.is-open { border-color: rgba(42, 34, 56, 0.35); background: none; }
+#victoryModal .end-more .crew-card { margin-top: 10px; transform: rotate(-0.4deg); }
+#victoryModal .end-more .crew-invite { margin-top: 10px; }
+
+/* The score card: no journey, no metres; your crew and the day so far in its place. */
+#scoreBurst .score-burst-card .score-burst-climb, #scoreBurst #scoreBurstTotalLine, #scoreBurst [data-journey="unit"] { display: none !important; }
+#scoreBurst .burst-so-far { display: grid; align-content: start; gap: 12px; min-height: 0; }
+#scoreBurst .burst-so-far .crew-card { margin: 0; transform: rotate(-0.5deg); }
+#scoreBurst .burst-stamps-head { display: flex; justify-content: space-between; align-items: baseline; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); color: #2a2238; }
+#scoreBurst .burst-stamps-head b { font: 700 13px "Space Mono", monospace; color: #2a2238; }
+#scoreBurst .burst-stamps-row { display: flex; gap: 6px; margin-top: 6px; }
+#scoreBurst .burst-stamp { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 5px 0 4px; border: 2px dashed rgba(42, 34, 56, 0.35); color: rgba(42, 34, 56, 0.5); transform: rotate(var(--tilt, 0deg)); }
+#scoreBurst .burst-stamp.is-done { border: 3px double var(--ink); color: var(--ink); }
+#scoreBurst .burst-stamp.is-this { background: rgba(255, 212, 92, 0.35); }
+#scoreBurst .burst-stamp b { font: 700 11px "Space Mono", monospace; }
+#scoreBurst .burst-stamp canvas { image-rendering: pixelated; }
+#scoreBurst .burst-stamps-note { margin: 8px 0 0; font: 13px/1.4 var(--font-body); color: #4f4558; }
+@media (max-width: 760px) {
+  /* Without the journey page 1 is short: it sits in the middle of the page. */
+  #scoreBurst .is-paged .burst-page-journey { justify-content: safe center; }
+  #scoreBurst .is-paged .burst-so-far { order: 4; flex: none; margin-top: 14px; }
+  #scoreBurst .burst-stamp { padding: 9px 0 7px; }
+  #scoreBurst .burst-stamp b { font-size: 12px; }
+}
+@media (min-width: 761px) {
+  /* On a computer: the day so far (big stamps) in the journey's row, your crew under it;
+     the header's small chips would only repeat it. */
+  #scoreBurst .is-paged .burst-so-far { grid-row: 2 / 4; height: auto; min-height: 0; overflow-y: auto; align-self: stretch; align-content: center; }
+  /* Daily has no streak line, so the row above is free for it. */
+  #scoreBurst .is-paged .burst-j-sub:not(:has(.score-burst-streak:not(.hidden))) { display: none; }
+  #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) { align-content: start; gap: 10px; }
+  #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) .burst-stamp { padding: 6px 0 5px; gap: 3px; }
+  #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) .burst-stamp canvas { width: 16px; height: 16px; }
+  #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) .burst-stamp b { font-size: 12px; }
+  #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) .burst-stamps-note { display: none; }
+  #scoreBurst .is-paged .burst-stamps { order: -1; }
+  #scoreBurst .is-paged #scoreBurstChips { display: none; }
+  #scoreBurst .is-paged .burst-stamps-row { gap: 10px; margin-top: 10px; }
+  #scoreBurst .is-paged .burst-stamp { padding: 14px 0 10px; gap: 8px; }
+  #scoreBurst .is-paged .burst-stamp canvas { width: 32px; height: 32px; }
+  #scoreBurst .is-paged .burst-stamp b { font-size: 15px; }
+  #scoreBurst .is-paged .burst-stamps-head { font-size: 10px; }
+  #scoreBurst .is-paged .burst-stamps-head b { font-size: 16px; }
+}
+/* On a computer the end screen is an open notebook again (7 December 2026, mockups/end-day):
+   your result and the journey on the left page, the log and your crew on the right. */
+@media (min-width: 761px) {
+  #victoryModal .end-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; max-height: calc(100dvh - 120px); }
+  #victoryModal .end-main { display: flex !important; flex-direction: column; gap: 0; min-height: 0; padding: 24px 30px 22px; border-radius: 4px 0 0 4px; background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px); box-shadow: inset -18px 0 22px -18px rgba(40, 25, 10, 0.45); overflow-y: auto; }
+  #victoryModal .end-main > .end-climb-chart { width: 100%; height: auto !important; aspect-ratio: 480 / 218; margin-top: 16px; flex: none; }
+  #victoryModal .end-main .end-share { margin-top: 16px; }
+  #victoryModal .end-more { display: flex !important; flex-direction: column; gap: 6px; min-height: 0; padding: 24px 30px 22px; border-radius: 0 4px 4px 0; background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(70, 45, 15, 0.2)), repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px); box-shadow: inset 18px 0 22px -18px rgba(40, 25, 10, 0.45); overflow-y: auto; }
+  #victoryModal .end-next-page { display: none; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -8319,10 +8414,11 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
        and the archive days still to play. -->
   <div id="victoryModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal victory-modal end-screen">
-      <!-- Two pages (18 November 2026, docs/design-standard-plan.md): the day's journey with
-           the total, the squares SHARE sends and SHARE itself; then the rounds, you vs the
-           world (sample numbers for now) and your stats. Side by side on a computer, swiped on
-           a phone. HOME and ARCHIVE stay at the bottom of both. -->
+      <!-- Two pages (7 December 2026, the team's pick from mockups/end-day): your top % of
+           the world, the day's journey with the world's signs on it (no distance plates) and
+           SHARE; then the expedition log (a trail through the five rounds) and your crew's
+           day. Side by side on a computer, swiped on a phone. HOME and ARCHIVE stay at the
+           bottom of both. -->
       <div class="end-grid" id="endPages">
         <section class="end-page end-main" aria-label="Your result" data-i18n-attr="aria-label:end.yourResult">
           <header class="end-head">
@@ -8337,24 +8433,17 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
           <!-- The day streak's "+1" when today's Daily counted (renderEndStreak, streak-view.js). -->
           <div class="end-streak" id="endStreak" hidden></div>
           <div class="end-climb-chart" id="endClimb"></div>
-          <!-- On a phone: the world's top % as a ruler under the journey (showFinalModal). -->
+          <p class="end-signs" id="endSigns"></p>
           <div class="end-ruler" id="endRuler" hidden></div>
           <div class="end-versus" id="endVersus" hidden></div>
-          <div class="crew-invite" id="endCrew" hidden></div>
           <button class="btn btn-primary end-share" id="copyResultBtn" type="button">COPY RESULT</button>
           <button class="btn btn-secondary end-challenge px-swords" id="challengeBtn" type="button" hidden data-i18n="challenge.button">CHALLENGE A FRIEND</button>
           <p class="end-next-line"><span id="endNextDay"></span><button class="end-next-page" id="endNextPage" type="button" data-i18n="end.roundsNext">ROUNDS ›</button></p>
         </section>
         <section class="end-page end-more" aria-label="Your rounds" data-i18n-attr="aria-label:end.yourRoundsLabel">
-          <span class="field-label" data-i18n="end.yourRounds">YOUR ROUNDS</span>
-          <ol class="round-breakdown end-rounds" id="modalBreakdown"></ol>
-          <span class="field-label" data-i18n="end.vsWorldSample">YOU VS THE WORLD · SAMPLE</span>
-          <div class="end-world">
-            <strong class="end-percent" id="endPercent"></strong>
-            <div id="endDistribution"></div>
-            <p class="end-world-text" id="endWorldText"></p>
-            <p class="sample-note" data-i18n="end.sample">Sample numbers until the game has real players.</p>
-          </div>
+          <span class="field-label end-log-label" data-i18n="end.log">EXPEDITION LOG</span>
+          <ol class="end-trail" id="endTrail"></ol>
+          <div class="crew-invite" id="endCrew" hidden></div>
           <button class="end-link stats-open-button" id="endStatsButton" type="button"><span data-i18n="end.yourStats">Your stats</span><b data-i18n="end.statsLink">STATS ›</b></button>
         </section>
       </div>
@@ -9744,7 +9833,14 @@ const EN = {
   "end.nextDay": "Next expedition in {h}h {m}m",
   "end.yourResult": "Your result",
   "end.vsWorld": "YOU VS THE WORLD TODAY",
-  "end.roundsNext": "ROUNDS ›",
+  // The end screen (7 December 2026, mockups/end-day): your top % is the result.
+  "end.subtextTop": "of the world today · {perfect} of {total} perfect rounds", "end.sampleTag": "SAMPLE",
+  "end.signPassed": "You passed the {n} sign.", "end.signNone": "You didn't reach the top 50% sign today.",
+  "end.signNext": "Next up: the top {n}% sign.", "end.signTop": "Nobody got further.",
+  "end.log": "EXPEDITION LOG", "end.trailStart": "BASE CAMP", "end.trailReached": "REACHED · {top}",
+  "burst.soFar": "THE DAY SO FAR", "burst.worldLater": "Where you stand against the world comes at the end of the day.",
+  "burst.worldNow": "Next: where you stand against the world.",
+  "end.roundsNext": "YOUR LOG ›",
   "end.yourRoundsLabel": "Your rounds",
   "end.yourRounds": "YOUR ROUNDS",
   "end.everyone": "EVERYONE TODAY",
@@ -11951,7 +12047,14 @@ const NL = {
   "end.nextDay": "Volgende expeditie over {h} u {m} min",
   "end.yourResult": "Je uitslag",
   "end.vsWorld": "JIJ TEGEN DE WERELD VANDAAG",
-  "end.roundsNext": "RONDES ›",
+  // Het eindscherm (7 december 2026, mockups/end-day): je top % is de uitslag.
+  "end.subtextTop": "van de wereld vandaag · {perfect} van {total} rondes perfect", "end.sampleTag": "VOORBEELD",
+  "end.signPassed": "Je kwam voorbij het bord {n}.", "end.signNone": "Je haalde het bord top 50% vandaag niet.",
+  "end.signNext": "Volgende: het bord top {n}%.", "end.signTop": "Niemand kwam verder.",
+  "end.log": "EXPEDITIELOGBOEK", "end.trailStart": "BASISKAMP", "end.trailReached": "BEREIKT · {top}",
+  "burst.soFar": "DE DAG TOT NU", "burst.worldLater": "Waar je staat tegenover de wereld, zie je aan het einde van de dag.",
+  "burst.worldNow": "Nu: waar je staat tegenover de wereld.",
+  "end.roundsNext": "JE LOGBOEK ›",
   "end.yourRoundsLabel": "Je rondes",
   "end.yourRounds": "JE RONDES",
   "end.everyone": "IEDEREEN VANDAAG",
@@ -38851,7 +38954,7 @@ function climb(summit = 6000) {
       const box = explorer(p, s.look, x + (flip ? 3 : -3), y - 8 - bump, { rows: 14, now: s.now, pose: poseOf(s), flip });
       blit(p, SNOWMOBILE, x - 15, y - 12 - bump, { flip });
       if (s.moving) for (let i = 0; i < 6; i += 1) p.px(x + (flip ? 1 : -1) * (17 + i * 2 + Math.floor(Math.random() * 2)), y - 1 - (i % 3), "rgba(255,255,255,0.85)");
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       plates.avoid({ l: x - 17, t: Math.min(box.t, y - 14), r: x + 17, b: y + 3 });
       // The summit flag, and a star once it's reached.
       blit(p, FLAG(s.goal ? "#ffd45c" : "#e0484f", Math.floor(s.now * 3) % 2), PEAK.x, PEAK.y - 20);
@@ -39038,7 +39141,7 @@ function balloon(summit = 6000) {
         p.rect(x, y - 26 - f, 1, 3, "#ffe08a");
       }
       if (s.goal) bigStar(p, x + 26, y - 50, "#ffd45c", s.now, true);
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       plates.avoid({ l: x - 20, t: y - 62, r: x + 20, b: y + 2 });
       plates.avoid(box);
       // The height reached, every 1,000: a faint line across the sky and its plate.
@@ -39203,7 +39306,7 @@ function mine(summit = 6000) {
       blit(p, PICK[swing ? 1 : 0], x + (flip ? -15 : 5), y - 15, { flip });
       if (s.moving && swing) [[-1, 0], [1, -1], [0, -2]].forEach(([dx, dy]) => p.px(x + (flip ? -16 : 16) + dx, y - 6 + dy, L(layerAt(y)).light));
       if (s.goal) bigStar(p, x + (flip ? -16 : 16), y - tunnelH / 2, "#e0f2ff", s.now, true);
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       plates.avoid({ l: x - 16, t: box.t, r: x + 16, b: y + 2 });
       // The depth reached, every 1,000.
       eachReached(s, (f, v) => {
@@ -39367,7 +39470,7 @@ function train(summit = 6000) {
         p.ell(x, y, 16, 4, "#f4f6fa"); p.ell(x - 6, y - 3, 7, 4, "#ffffff"); p.ell(x + 6, y - 2, 8, 4, "#ffffff");
         p.ctx.globalAlpha = 1;
       });
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       // The train: a wagon for every round finished so far, behind the engine.
       const at = s.route.at(s.f);
       const flip = at.dx < 0;
@@ -39569,7 +39672,7 @@ function dive(summit = 6000) {
       explorer(p, s.look, x, y - 3, { rows: 12, now: s.now, pose: "idle" });
       p.ctx.restore();
       if (s.goal) bigStar(p, x + 26, y - 16, "#9ad8ff", s.now, true);
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       plates.avoid({ l: x - 16, t: y - 28, r: x + 16, b: y + 2 });
       // The depth reached, every 1,000: a gauge mark on the left, a dotted line to the cable.
       eachReached(s, (f, v) => {
@@ -39716,7 +39819,7 @@ function sled(summit = 6000) {
       });
       // A snow cairn where each round ended.
       s.stops.forEach(stop => { const q = s.route.at(stop.f); blit(p, CAIRN, q.x + 4, q.y + 2); });
-      plates.begin(s.view, s.small);
+      plates.begin(s.view, s.small || s.noPlates);
       // The team: three huskies ahead on the route, the sled, the explorer on the runners.
       const at = s.route.at(s.f);
       const flip = at.dx < 0;
@@ -39840,7 +39943,7 @@ const SMALL_WIDTH = 240;
 // journeys (journey-scenes-tall.js, no longer used) is ignored: the paged score card gives
 // the journey its own box.
 // `look`: the player's camp look (base.js getTentLook), whose explorer travels.
-function createJourney(type, container, { summit = 6000, tall = null, look = null } = {}) {
+function createJourney(type, container, { summit = 6000, tall = null, look = null, plates = true } = {}) {
   // The standing scene is laid out for its box. If the box changes shape later (a line or
   // button under it, fonts, the card settling; 6 December 2026, playtest: stretched on the
   // score card and letterboxed on the end screen), the scene is laid out again (`build`).
@@ -39904,6 +40007,8 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
     pose: "idle",
     goal: false,
     small: false,
+    // `plates: false`: no distance plates ("1,000 m"), e.g. when the end screen shows the world's top % instead.
+    noPlates: !plates,
     sparks: [],
     rounds: 0,
     unit: JOURNEYS[type]?.unit || "m",
@@ -39978,7 +40083,7 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
     scene.frame(p, state);
     // The scale plates go on top of everything, clear of Atlas (journey-hd.js).
     // Plates inside what the camera shows (in the scene's own coordinates, `ox` in).
-    if (tall) flushPlates(p, { L: state.view.x - ox, R: state.view.x + state.view.w - ox, T: state.view.y, H: state.view.y + state.view.h });
+    if (tall && !state.noPlates) flushPlates(p, { L: state.view.x - ox, R: state.view.x + state.view.w - ox, T: state.view.y, H: state.view.y + state.view.h });
     // Atlas thinking after a round without points.
     if (state.thinking) {
       const head = scene.head(state);
@@ -50203,6 +50308,39 @@ function element(tag, className, text) {
   return node;
 }
 
+// What someone did on a round (also your own rounds in the end screen's log), in a few words (and a flag where there's a country).
+function describeRound(round, state, progress = getRoundProgress(round, state)) {
+  const line = { text: "", country: null };
+  switch (round.type) {
+    case "extreme": {
+      line.country = getCountry(state.pick);
+      line.text = `${countryName(line.country)} · #${progress.result?.rank}`;
+      break;
+    }
+    case "pin": {
+      const away = distance(progress.km || 0);
+      line.text = t("crew.away", { d: `${num(Math.round(away.value))} ${away.unit}` });
+      break;
+    }
+    case "mystery":
+    case "pinpoint": {
+      line.text = progress.solved ? t("crew.guesses", { n: state.guesses.length }) : t("crew.missed");
+      break;
+    }
+    case "deepcut": {
+      const answer = state.answer && getDeepCutAnswers(round).find(candidate => candidate.text === state.answer);
+      line.text = answer ? answer.label : t("crew.noAnswer");
+      break;
+    }
+    case "paint": {
+      line.text = t("crew.found", { found: progress.found, total: progress.total });
+      break;
+    }
+    default: line.text = "";
+  }
+  return line;
+}
+
 // syncDay(date): sends your day to the account (awaited, so the server knows you picked);
 // openCrew(): opens Crew; myLook(): your tent look (for your own head).
 function initCrewCard({ syncDay, openCrew, myLook }) {
@@ -50224,38 +50362,7 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
   // (an older server).
   const stateOf = value => (value && typeof value === "object" && !Array.isArray(value) && !("lat" in value) ? value : value ? { pick: value } : null);
 
-  // What someone did on a round, in a few words (and a flag where there's a country).
-  function describe(round, state, progress) {
-    const line = { text: "", country: null };
-    switch (round.type) {
-      case "extreme": {
-        line.country = getCountry(state.pick);
-        line.text = `${countryName(line.country)} · #${progress.result?.rank}`;
-        break;
-      }
-      case "pin": {
-        const away = distance(progress.km || 0);
-        line.text = t("crew.away", { d: `${num(Math.round(away.value))} ${away.unit}` });
-        break;
-      }
-      case "mystery":
-      case "pinpoint": {
-        line.text = progress.solved ? t("crew.guesses", { n: state.guesses.length }) : t("crew.missed");
-        break;
-      }
-      case "deepcut": {
-        const answer = state.answer && getDeepCutAnswers(round).find(candidate => candidate.text === state.answer);
-        line.text = answer ? answer.label : t("crew.noAnswer");
-        break;
-      }
-      case "paint": {
-        line.text = t("crew.found", { found: progress.found, total: progress.total });
-        break;
-      }
-      default: line.text = "";
-    }
-    return line;
-  }
+  const describe = describeRound;
 
   // Your crewmates, or the ones in the group you chose.
   function shownMates(mates, myGroups, choice) {
@@ -50446,7 +50553,7 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
   };
 }
 
-return { initCrewCard };
+return { describeRound, initCrewCard };
 })();
 
 // ---- camp-creator.js
@@ -53493,7 +53600,7 @@ const { initChallenges } = __modules["challenge.js"];
 const { createDuel } = __modules["duel-view.js"];
 const { initLiveInvites, openLivePicker } = __modules["live-invite.js"];
 const { createBaseLine, defaultBaseIso, getBase, getTent, getTentColor, forgetTentLook, getTentLook, onBaseChange, pickBase, setBase, setGuest, setTentLevelSource, syncBase, tentLonLat } = __modules["base.js"];
-const { initCrewCard } = __modules["crew-card.js"];
+const { initCrewCard, describeRound } = __modules["crew-card.js"];
 const { celebrateTent, createExplorerHead, createTentCanvas, tentLevel, tentToCelebrate } = __modules["tents.js"];
 const { createCampCreator } = __modules["camp-creator.js"];
 const { createHeadshot, createLoadout } = __modules["camp-art.js"];
@@ -54136,15 +54243,15 @@ let burstRun = 0;
 // Its goal is the mode's highest score: 9,000 in competitive, 6,000 in casual.
 // `tall`: the standing journey over the whole score card on a phone ({ top, bottom }, the
 // free band between the points bar and the card at the bottom, as fractions of its height).
-function journeyIn(current, containerId, { tall = null } = {}) {
+function journeyIn(current, containerId, { tall = null, plates = true } = {}) {
   const type = getJourney(activeDate, activeMode);
   const summit = getMaxScore(activeMode);
   const container = document.getElementById(containerId);
   const tallKey = tall ? [tall.top, tall.bottom, container.clientWidth, container.clientHeight].map(value => Math.round(value * 100)).join(":") : "";
   // The player's own explorer travels (journey-explorer.js), as their camp looks now.
   setJourneyLook(getTentLook());
-  if (current?.type === type && current.summit === summit && current.tallKey === tallKey) return current;
-  return Object.assign(createJourney(type, container, { summit, tall }), { summit, tallKey });
+  if (current?.type === type && current.summit === summit && current.tallKey === tallKey && current.plates === plates) return current;
+  return Object.assign(createJourney(type, container, { summit, tall, plates }), { summit, tallKey, plates });
 }
 // On a phone the score card is the journey, standing, over the whole screen: the points in
 // a bar at the top, the answer and NEXT in a card at the bottom, and the route in between
@@ -54508,9 +54615,14 @@ function arrangeBurstPages(info, index) {
     const top = make("div", { className: "burst-j-top" });
     top.append(make("span", { id: "scoreBurstJourneyLabel", className: "burst-j-label" }), part("scoreBurstPointsBox"));
     const sub = make("div", { className: "burst-j-sub" });
-    sub.append(part("scoreBurstTotalLine"), part("scoreBurstStreak"), crewBox);
+    sub.append(part("scoreBurstTotalLine"), part("scoreBurstStreak"));
+    // Where the journey was (7 December 2026, the team's pick from mockups/end-day: the
+    // journey and the world's top % come at the end of the day): your crew on this round,
+    // as a paper slip, and the day so far as five stamps. The journey is still made (hidden).
+    const soFar = make("div", { id: "scoreBurstSoFar", className: "burst-so-far" });
+    soFar.append(crewBox, make("div", { id: "scoreBurstStamps", className: "burst-stamps" }));
     const tiles = make("dl", { id: "scoreBurstTiles", className: "info-facts burst-j-tiles" });
-    first.append(part("scoreBurstRound"), part("scoreBurstLabel"), top, sub, part("scoreBurstClimb"), tiles, hint);
+    first.append(part("scoreBurstRound"), part("scoreBurstLabel"), top, sub, soFar, part("scoreBurstClimb"), tiles, hint);
     // Drop a Pin: a flat map with both pins, with a tab to see the photo instead.
     const map = make("div", { id: "scoreBurstMap", className: "burst-map", hidden: true });
     map.append(make("canvas", {}), make("span", { id: "scoreBurstMapAway", className: "burst-map-away" }));
@@ -54561,7 +54673,6 @@ function fillBurstDesktop(index, result) {
   // end screen shows that round's moment, not the whole day).
   const fullScore = getDayScore(plan, day.rounds);
   const dayScore = { ...fullScore, total: fullScore.rounds.slice(0, index + 1).reduce((sum, round) => sum + round.points, 0) };
-  const words = JOURNEYS[getJourney(activeDate, activeMode)];
   const color = scoreColor(result.points);
   const card = document.querySelector(".score-burst-card");
   card.style.setProperty("--burst-grade", color);
@@ -54575,8 +54686,25 @@ function fillBurstDesktop(index, result) {
       Object.assign(document.createElement("b"), { textContent: i + 1 }), document.createTextNode(round.done ? round.points.toLocaleString(locale()) : "·"));
     return chip;
   }));
-  setText("scoreBurstJourneyLabel", `${t("burst.yourJourney")} · ${t("burst.thisRound")}`);
-  const unit = ` ${words.unit}`;
+  setText("scoreBurstJourneyLabel", t("burst.thisRound"));
+  // No metres on the score card (7 December 2026, team request): points are just points.
+  const unit = "";
+  // The day so far: a stamp per round, in the ink of its points, this one marked.
+  const stamps = document.getElementById("scoreBurstStamps");
+  if (stamps) {
+    const row = Object.assign(document.createElement("div"), { className: "burst-stamps-row" });
+    dayScore.rounds.forEach((round, i) => {
+      const stamp = Object.assign(document.createElement("span"), { className: `burst-stamp${i <= index ? " is-done" : ""}${i === index ? " is-this" : ""}` });
+      if (i <= index) stamp.style.setProperty("--ink", stampInk(round.points));
+      stamp.style.setProperty("--tilt", STAMP_TILTS[i % STAMP_TILTS.length]);
+      stamp.append(createRoundIcon(plan[i].type, i <= index ? scoreColor(round.points) : "#8a7f86", { scale: 1, dim: i > index, className: "stamp-icon" }),
+        Object.assign(document.createElement("b"), { textContent: i <= index ? round.points.toLocaleString(locale()) : String(i + 1) }));
+      row.append(stamp);
+    });
+    const head = Object.assign(document.createElement("div"), { className: "burst-stamps-head" });
+    head.append(Object.assign(document.createElement("span"), { textContent: t("burst.soFar") }), Object.assign(document.createElement("b"), { textContent: dayScore.total.toLocaleString(locale()) }));
+    stamps.replaceChildren(head, row, Object.assign(document.createElement("p"), { className: "burst-stamps-note", textContent: t(index === plan.length - 1 ? "burst.worldNow" : "burst.worldLater") }));
+  }
   const max = getMaxScore(activeMode);
   const tile = (label, value) => {
     const fact = document.createElement("div");
@@ -56706,11 +56834,19 @@ function showFinalModal() {
   const dayInfo = getDayInfo(activeDate, activeMode);
   setText("perfectBadge", `${MODE_INFO[activeMode].short} · ${t(perfect === plan.length ? "end.flawless" : "end.complete")}`);
   setText("modalTitle", t(dayInfo ? "end.titleNamed" : "end.title", { n: getPuzzleNumber(activeDate), name: dayInfo?.name }));
-  const words = applyJourneyWords();
-  setText("modalSubtext", t("end.subtext", { unit: words.unit, max: getMaxScore(activeMode).toLocaleString(locale()), perfect, total: plan.length }));
+  applyJourneyWords();
+  // Your top % of the world is the result (7 December 2026, the team's pick from
+  // mockups/end-day: "the only thing that matters is the top %", no metres). Sample numbers
+  // for now, and it says so.
+  const worldStats = getDayStats(activeDate, activeMode);
+  const topPercent = getTopPercent(worldStats, dayScore.total);
+  setText("modalScore", formatTopPercent(topPercent).toUpperCase());
+  const subtext = document.getElementById("modalSubtext");
+  subtext.replaceChildren(document.createTextNode(`${t("end.subtextTop", { perfect, total: plan.length })} `),
+    Object.assign(document.createElement("em"), { className: "end-sample", textContent: t("end.sampleTag") }));
 
   // The screen is shown first, so the journey can take its size from it: on a phone it
-  // stands up and fills page 1 (the band is the whole box), on a computer it's the wide scene.
+  // stands up and fills page 1, on a computer it's the wide scene.
   document.getElementById("victoryModal").dataset.mode = activeMode;
   document.getElementById("victoryModal").classList.remove("hidden");
   document.getElementById("endPages").scrollLeft = 0;
@@ -56718,69 +56854,48 @@ function showFinalModal() {
   // takes its size from the room left (added after it, they squashed the standing journey).
   playtest?.renderEnd(activeMode);
   const onPhone = window.matchMedia("(max-width: 760px)").matches;
-  // Where the world's top 50, 20, 5 and 1 % started today, as signs on the route, and
-  // your own top % over the explorer (sample numbers for now, and the sign says so).
-  const worldStats = getDayStats(activeDate, activeMode);
-  // On a phone the signs crowded the standing journey (26 November 2026, the team's pick A
-  // from mockups/end-phone): the journey stays clean and the world is a ruler under it.
-  renderEndRuler(onPhone ? worldStats : null, dayScore.total);
+  renderEndRuler(null, dayScore.total);
   renderEndStreak(dayScore.completed);
-  // PLAY WITH YOUR CREW goes to page 2 on a phone, so the journey gets the room.
-  const crewBox = document.getElementById("endCrew");
-  if (onPhone) document.querySelector("#victoryModal .end-more").prepend(crewBox);
-  else document.getElementById("endVersus").after(crewBox);
-  // A challenge you took for this day, and CHALLENGE A FRIEND (challenge.js).
+  // A challenge you took for this day ("You beat Sky by 340"). CHALLENGE A FRIEND itself
+  // is gone from the end screen (7 December 2026, team request).
   challenges?.renderEnd(activeDate, activeMode, dayScore.total, dayScore.completed);
-  // With a crew: your day against theirs; without, an invitation to make one.
+  document.getElementById("challengeBtn").hidden = true;
+  // Your crew's day, on page 2 under the log; without a crew, an invitation to make one.
   crewCard?.renderEnd(document.getElementById("endCrew"), { show: activeMode === MAIN_MODE && dayScore.completed, date: activeDate, plan, mine: dayScore.rounds.map(round => round.points) });
-  // The day's journey, round by round in each round's colour. Made last of page 1: it takes
-  // its size from the room that's left, so everything else on the page comes first (27
-  // November 2026: the ruler, CHALLENGE A FRIEND and the playtest buttons came after it, and
-  // the standing journey on a phone was squashed into the smaller box).
-  endClimb = journeyIn(endClimb, "endClimb", { tall: onPhone ? { top: 0.05, bottom: 0.96 } : null });
+  // The day's journey with the world's signs on it: where the top 50, 20, 5 and 1% started
+  // today, and you. No distance plates (the signs are what matters). Made last of page 1:
+  // it takes its size from the room that's left.
+  endClimb = journeyIn(endClimb, "endClimb", { tall: onPhone ? { top: 0.05, bottom: 0.96 } : null, plates: false });
   const stretches = getStretches(dayScore);
-  if (onPhone) endClimb.setRanks?.(null);
-  else endClimb.setRanks?.({
+  endClimb.setRanks?.({
     marks: [50, 20, 5, 1].map(n => ({ value: scoreAtTopPercent(worldStats, n), label: t("end.rankMark", { n }), short: `${n}%` })),
-    you: t("end.rankYou", { n: formatTopPercent(getTopPercent(worldStats, dayScore.total)).toUpperCase() }),
-    youShort: t("end.rankYouShort", { n: Math.max(1, Math.ceil(getTopPercent(worldStats, dayScore.total))) }),
+    you: t("end.rankYou", { n: formatTopPercent(topPercent).toUpperCase() }),
+    youShort: t("end.rankYouShort", { n: Math.max(1, Math.ceil(topPercent)) }),
     note: t("end.rankSample")
   });
   endClimb.draw(0, { stretches });
   const replayMs = endClimb.replay({ stretches });
-  const finishCount = countUp(document.getElementById("modalScore"), dayScore.total, { duration: 1800 });
-  // The replay and the count-up take a few seconds; SKIP shows the day's end at once.
+  // The replay takes a few seconds; SKIP shows the day's end at once.
   endSkip = showSkip(() => {
     clearTimeout(skipTimer);
     endClimb.finish();
-    finishCount();
   });
   const hideSkip = endSkip;
   const skipTimer = setTimeout(hideSkip, Math.max(1800, replayMs || 0));
-
-
-  // You against everyone who played today (sample numbers for now).
-  const stats = getDayStats(activeDate, activeMode);
-  const topPercent = getTopPercent(stats, dayScore.total);
-  setText("endPercent", formatTopPercent(topPercent));
-  setText("endWorldText", t("end.world", { better: Math.max(0, Math.round(100 - topPercent)), players: stats.players.toLocaleString(locale()), average: stats.averageScore.toLocaleString(locale()), unit: words.unit }));
-  document.getElementById("endDistribution").replaceChildren(createDistributionChart({ stats, completed: true, score: dayScore.total }));
+  // One line under the journey: the last sign you passed, and the next one.
+  const marks = [50, 20, 5, 1].map(n => ({ n, at: scoreAtTopPercent(worldStats, n) }));
+  const passed = marks.filter(mark => dayScore.total >= mark.at).at(-1);
+  const next = marks.find(mark => dayScore.total < mark.at);
+  const signs = document.getElementById("endSigns");
+  signs.replaceChildren();
+  const [before, after] = (passed ? t("end.signPassed", { n: "\u0000" }) : t("end.signNone")).split("\u0000");
+  signs.append(before);
+  if (passed) signs.append(Object.assign(document.createElement("b"), { textContent: t("end.rankMark", { n: passed.n }).toLowerCase() }), after);
+  signs.append(` ${next ? t("end.signNext", { n: next.n }) : t("end.signTop")}`);
 
   // More to play: the earlier days not finished yet, on the ARCHIVE button.
   const unplayed = getAllPuzzleDays().filter(date => date <= today && date !== activeDate && (record => !record.completed && !record.noGame)(getDayRecord(date, activeMode))).length;
   setText("endArchiveButton", unplayed ? t("end.archiveCount", { n: unplayed }) : t("menu.archive"));
-  // The squares SHARE sends, one per round: green perfect, gold some points, red none.
-  // A click on one opens that round's score card again (26 November 2026, team request).
-  document.getElementById("endSquares").replaceChildren(...dayScore.rounds.map((round, index) => {
-    const square = Object.assign(document.createElement("button"), {
-      type: "button",
-      className: round.isPerfect ? "is-perfect" : round.score > 0 ? "is-partial" : "is-zero",
-      textContent: String(index + 1),
-      title: t("end.reviewRound", { n: index + 1 })
-    });
-    square.addEventListener("click", () => { sounds.playClick(); reviewRound(index); });
-    return square;
-  }));
   // When the next day opens (today's game only; days change at midnight UTC, like `today`).
   const nextDay = document.getElementById("endNextDay");
   nextDay.hidden = activeDate !== today;
@@ -56789,30 +56904,45 @@ function showFinalModal() {
     const left = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now.getTime();
     nextDay.textContent = t("end.nextDay", { h: Math.floor(left / 3600000), m: Math.floor(left / 60000) % 60 });
   }
+  renderEndTrail(dayScore, topPercent);
+}
 
-  const breakdown = document.getElementById("modalBreakdown");
-  breakdown.replaceChildren(...plan.map((round, index) => {
+// The expedition log (7 December 2026, the team's pick C from mockups/end-day): a dashed
+// trail from BASE CAMP through the five rounds, each a pin with its icon, what you did and
+// its points in the ink of its score, to where you reached. A tap opens that round's score
+// card again.
+function renderEndTrail(dayScore, topPercent) {
+  const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? "" });
+  const ends = (text, className) => { const item = make("li", `end-trail-end ${className}`); item.append(make("span", "", text)); return item; };
+  const stops = plan.map((round, index) => {
     const result = dayScore.rounds[index];
-    const item = document.createElement("li");
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = `breakdown-row ${result.isPerfect ? "is-perfect" : result.score > 0 ? "is-partial" : "is-failed"}`;
-    row.style.setProperty("--round-color", scoreColor(result.points));
-    row.title = t("end.reviewRound", { n: index + 1 });
-    row.append(
-      Object.assign(document.createElement("span"), { className: "breakdown-name", textContent: `${index + 1}. ${roundName(round)}` }),
-      Object.assign(document.createElement("span"), { className: "breakdown-mult", textContent: [result.multiplier > 1 ? `×${num1(result.multiplier)}` : "", result.speed > 1 ? `×${num(result.speed, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ""].filter(Boolean).join(" ") }),
-      Object.assign(document.createElement("strong"), { textContent: result.points.toLocaleString(locale()) }),
-      Object.assign(document.createElement("span"), { className: "breakdown-open", textContent: t("end.view") })
-    );
-    row.addEventListener("click", () => {
-      sounds.playClick();
-      { endSkip(); document.getElementById("victoryModal").classList.add("hidden"); }
-      goToRound(index);
-    });
-    item.appendChild(row);
+    const item = make("li", "end-trail-stop");
+    item.style.setProperty("--ink", stampInk(result.points));
+    const button = make("button", "end-trail-button");
+    button.type = "button";
+    button.title = t("end.reviewRound", { n: index + 1 });
+    const pin = make("span", "end-trail-pin");
+    pin.append(createRoundIcon(round.type, scoreColor(result.points), { scale: 2, className: "stamp-icon" }));
+    const note = make("span", "end-trail-note");
+    let line = { text: "" };
+    try { line = describeRound(round, day.rounds[index]); } catch { /* no line */ }
+    const how = make("small", "end-trail-how");
+    if (line.country) how.append(createFlagImage(line.country, "end-trail-flag"));
+    how.append(line.text);
+    note.append(make("b", "", `${index + 1}. ${roundName(round)}`), how);
+    button.append(pin, note, make("strong", "end-trail-points", `+${result.points.toLocaleString(locale())}`));
+    button.addEventListener("click", () => { sounds.playClick(); reviewRound(index); });
+    item.append(button);
     return item;
-  }));
+  });
+  document.getElementById("endTrail").replaceChildren(ends(t("end.trailStart"), "is-start"), ...stops,
+    ends(t("end.trailReached", { top: formatTopPercent(topPercent).toUpperCase() }), "is-reached"));
+}
+// A round's points as ink on paper: its score colour, darkened so it reads.
+function stampInk(points) {
+  const hex = scoreColor(points);
+  const ink = [0x2a, 0x22, 0x38];
+  return `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.58 + ink[k] * 0.42).toString(16).padStart(2, "0")).join("")}`;
 }
 
 // The world's top % as one bar from 0 to the day's maximum: where the top 50, 20, 5 and 1%
