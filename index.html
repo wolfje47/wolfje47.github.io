@@ -6888,7 +6888,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
      leather notebook on the right, the bookmark tabs above it, one sheet of paper with the
      card on top and the side panel (log, crew, YOUR VERSUS) under it. The camp has the rest
      of the screen; the name and the slogan stand over it like a title screen. */
-  .main-menu .menu-bottom { position: fixed; right: 56px; top: 124px; bottom: 32px; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: 0; width: clamp(560px, 36vw, 660px); margin: 0; padding: 12px 12px 12px 30px; border-radius: 10px; background: var(--leather); box-shadow: 0 0 0 3px var(--leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .main-menu .menu-bottom { position: fixed; right: 56px; top: 136px; bottom: 32px; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: 0; width: clamp(560px, 36vw, 660px); margin: 0; padding: 12px 12px 12px 30px; border-radius: 10px; background: var(--leather); box-shadow: 0 0 0 3px var(--leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
   .main-menu .menu-bottom::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 3px; background: repeating-linear-gradient(var(--stitch) 0 8px, transparent 8px 14px); pointer-events: none; }
   .main-menu .menu-bottom::after { content: ""; position: absolute; inset: 12px 12px 12px 30px; border-radius: 3px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); pointer-events: none; }
   .main-menu .menu-bottom > .menu-hero { position: relative; z-index: 1; order: 1; flex: none; width: auto; }
@@ -6911,7 +6911,8 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   .main-menu .menu-dock .dock-item[data-state="done"] .dock-label { color: #12060a; }
   /* The title over the camp: on DAILY the name and the slogan big; on CREW and VERSUS small,
      with the scene's own heading (#menuScene) under it. */
-  .main-menu .menu-topbar { align-items: flex-start; }
+  /* The profile and the gear line up with the notebook's right edge, clear of the tabs. */
+  .main-menu .menu-topbar { align-items: flex-start; padding-right: 36px; }
   .main-menu .menu-marquee { display: block; padding: 18px 0 0 36px; }
   .main-menu .menu-marquee h1 { font-size: 34px; line-height: 1.2; text-shadow: 0 4px 0 #000, 0 0 30px rgba(69, 227, 255, 0.25); }
   .main-menu .menu-marquee .menu-tagline { display: block; margin: 14px 0 0; color: #fff; font: 600 22px var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
@@ -6924,7 +6925,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   .main-menu .menu-cabinet::before { height: 200px; }
 }
 @media (min-width: 1000px) and (max-height: 760px) {
-  .main-menu .menu-bottom { top: 104px; bottom: 20px; }
+  .main-menu .menu-bottom { top: 116px; bottom: 20px; }
   .main-menu .menu-marquee h1 { font-size: 26px; }
   .main-menu .menu-marquee .menu-tagline { font-size: 18px; margin-top: 10px; }
 }
@@ -6992,7 +6993,7 @@ body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-week .day-cell.is-playe
 body:has(#mainMenu:not(.hidden)) #archiveModal .modal-close, body:has(#mainMenu:not(.hidden)) #archiveModal .archive-stats-open { color: #f4f1e8; }
 @media (min-width: 1000px) {
   body:has(#mainMenu:not(.hidden)) #archiveModal { background: none; }
-  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { position: fixed; top: 124px; right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); max-width: none; max-height: none; height: auto; margin: 0; overflow-y: auto; }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .screen-modal { position: fixed; top: 136px; right: 56px; bottom: 32px; width: clamp(560px, 36vw, 660px); max-width: none; max-height: none; height: auto; margin: 0; overflow-y: auto; }
   body:has(#mainMenu:not(.hidden)) #archiveModal .archive-layout { display: flex; flex-direction: column; gap: 14px; overflow: visible; }
   body:has(#mainMenu:not(.hidden)) #archiveModal .screen-column { width: 100%; }
 }
@@ -7364,6 +7365,101 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
   .guess-reveal-card .guess-reveal-head { grid-template-columns: auto minmax(0, 1fr); }
   .guess-reveal-card .guess-reveal-head > .temp-badge { grid-column: 1 / -1; justify-self: start; }
 }
+/* VERSUS in the logbook (6 December 2026, team request: DUEL and the code field were dark on
+   dark): the three match types as index cards on the paper, ink letters; the code field paper. */
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > :is(#heroGo, #heroSide, #heroSide2) {
+  border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 2px; background: #efe3c4; color: #2a2238;
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.18); filter: none; opacity: 1;
+}
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > :is(#heroGo, #heroSide, #heroSide2) * { color: #2a2238; text-shadow: none; }
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > :is(#heroGo, #heroSide, #heroSide2) small,
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > :is(#heroGo, #heroSide, #heroSide2) span + span { color: #4f4558; }
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > #heroGo { transform: rotate(-1deg); }
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > #heroSide { transform: rotate(0.8deg); }
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > #heroSide2 { transform: rotate(-0.6deg); }
+.main-menu #heroCard[data-key="duel"] .hero-actions.is-three > :is(#heroGo, #heroSide, #heroSide2):is(:hover, :focus-visible) {
+  border-color: #6a34b8; background: #f4ead0; outline: 3px solid #6a34b8; outline-offset: 2px; transform: rotate(0) translateY(-2px);
+}
+.main-menu #heroJoinField { border: 2px solid rgba(42, 34, 56, 0.35); background: #efe3c4; color: #2a2238; box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06); }
+.main-menu #heroJoinField::placeholder { color: #6f6478; }
+.main-menu #heroJoinField:focus { border-color: #6a34b8; outline: none; }
+/* Score colours on the paper (6 December 2026, team: the gold 500s were unreadable): the
+   stamps take a darker ink of their colour, and their words are in that ink. */
+.main-menu #heroRounds li.is-done { --ink: color-mix(in srgb, var(--c, var(--round-color)) 55%, #2a1408); }
+.main-menu #heroRounds li.is-done :is(b, span) { color: var(--ink); }
+#versusStats .lobby-pips i { color: color-mix(in srgb, var(--stamp) 50%, #1a0d12); border-color: color-mix(in srgb, var(--stamp) 55%, #1a0d12); outline-color: color-mix(in srgb, var(--stamp) 55%, #1a0d12); font-size: 8px; opacity: 1; }
+
+/* ---------- The menu overview (6 December 2026, team pick from mockups/menu-overview) ----------
+   Each tab leads with one main thing and one big button; quieter numbers sit under it. */
+.main-menu .menu-hero .hero-card.is-overview { height: auto; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.main-menu .hero-card.is-overview > #heroArt { display: none; }
+.main-menu .hero-card.is-overview > :is(.play-tile-text, #heroBody, #heroVersusRow, .hero-actions) { grid-column: 1 / -1; }
+.hero-kicker { display: block; color: var(--muted); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.hero-kicker[hidden] { display: none; }
+.main-menu .hero-card.is-overview #heroTitle { color: var(--ink, #2a2238); font-size: 20px; }
+.main-menu .hero-card.is-overview #heroText { font-style: italic; }
+.main-menu .hero-card.is-overview #heroStatus:empty { display: none; }
+.hero-place { color: #0e6f86; font: 12px var(--font-display); font-style: normal; letter-spacing: var(--ls-pixel); }
+.main-menu .hero-card.is-overview #heroBody { display: grid; gap: 14px; height: auto; }
+/* DAILY: the streak line, the stamps, the result. */
+.hero-streak { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; border: 2px dashed rgba(42, 34, 56, 0.3); color: var(--muted); font: 600 14px/22px var(--font-body); }
+.hero-streak[hidden] { display: none; }
+.hero-streak .streak { flex: none; }
+.hero-result { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hero-result[hidden] { display: none; }
+.hero-result > div { padding: 8px 12px; border: 2px solid rgba(42, 34, 56, 0.3); background: rgba(255, 255, 255, 0.22); }
+.hero-result b { display: block; color: #2a2238; font: 700 24px/1.15 var(--font-mono); }
+.hero-result .is-score b { color: #1f7a34; }
+.hero-result small { color: #4f4558; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+/* CREW: today in your crew. */
+.hero-today { display: grid; }
+.hero-today[hidden] { display: none; }
+.hero-today-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px; }
+.hero-today-head b { color: #2a2238; font: 700 14px var(--font-mono); }
+.hero-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; border: 0; border-bottom: 1px dashed rgba(42, 34, 56, 0.3); background: none; color: #2a2238; font: 600 15px var(--font-body); text-align: left; }
+.hero-person.is-you { background: linear-gradient(transparent 18%, rgba(255, 212, 92, 0.55) 18% 86%, transparent 86%); }
+.hero-person > b { font: 700 16px var(--font-mono); }
+.hero-person-who { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hero-person-who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-person-who small { display: block; color: #4f4558; font: 12px var(--font-body); }
+.hero-person-who:hover > span, .hero-person-who:focus-visible > span { text-decoration: underline; }
+.hero-person-head { flex: none; width: 26px; height: 26px; image-rendering: pixelated; }
+.hero-person.is-waiting .hero-person-who > span { color: #4f4558; }
+.hero-person.is-more { display: block; color: #0e6f86; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+.hero-nudge { padding: 6px 10px; border: 2px solid #0e6f86; border-radius: 0; background: none; color: #0e6f86; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+.hero-nudge:hover:not(:disabled) { background: rgba(14, 111, 134, 0.12); }
+.hero-nudge:disabled { opacity: 0.6; cursor: default; }
+/* VERSUS: one big DUEL, Party smaller under it, then invite and the code. */
+.main-menu .hero-card.is-overview[data-key="duel"] .hero-actions { order: 0; }
+.main-menu .hero-card.is-overview[data-key="duel"] > #heroVersusRow { order: 1; }
+.main-menu .hero-card.is-overview[data-key="duel"] .hero-actions.is-three { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo {
+  grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; column-gap: 14px; row-gap: 2px;
+  min-height: 64px; padding: 12px 18px; border: 0; border-radius: 6px; background: #c58cff; color: #12060a; box-shadow: 0 5px 0 #6a34b8; transform: none; outline: 0; text-align: left;
+}
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo .mode-pips { grid-row: span 2; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo b { color: #12060a; font-size: 14px; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo small { grid-column: 2; color: #12060a; font: 600 13px var(--font-body); letter-spacing: 0; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo .hero-go-arrow { grid-column: 3; grid-row: 1 / span 2; font: 18px var(--font-display); font-style: normal; color: #12060a; }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo:is(:hover, :focus-visible) { background: #d2a4ff; outline: 0; transform: translateY(-2px); }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > :is(#heroSide, #heroSide2) { min-height: 0; padding: 8px 10px; }
+.hero-go-arrow { font-style: normal; }
+/* The side panel under it: a kicker, and Versus's record in one line. */
+#versusStats .panel-kicker { display: block; margin-bottom: 4px; color: #4f4558; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); line-height: 22px; }
+#versusStats .panel-record { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; line-height: 22px; }
+#versusStats .panel-record b { font: 700 17px var(--font-mono); }
+#versusStats .panel-record b.is-win { color: #1f7a34; }
+#versusStats .panel-record > span:not(.lobby-pips) { color: #4f4558; font-size: 13px; }
+#versusStats .panel-record .lobby-pips { margin-left: auto; }
+@media (max-width: 999px) {
+  .main-menu .hero-card.is-overview .hero-rounds span { display: none; }
+  .main-menu .hero-card.is-overview #heroTitle { font-size: 16px; }
+  .main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > :is(#heroSide, #heroSide2) .mode-pips { display: none; }
+}
+@media (max-width: 999px) {
+  /* The season ribbon is long on a phone; the crew's name says enough. */
+  .main-menu #heroCard.is-overview[data-key="camp"] #heroKicker { display: none; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -7418,6 +7514,7 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
             <span class="play-tile-ribbon" id="heroRibbon"></span>
             <span class="play-tile-art" id="heroArt" aria-hidden="true"></span>
             <span class="play-tile-text">
+              <small class="hero-kicker" id="heroKicker" hidden></small>
               <strong id="heroTitle">HIGHS &amp; LOWS</strong>
               <span id="heroText"></span>
               <small id="heroStatus"></small>
@@ -7431,8 +7528,13 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
             <!-- DAILY: today's five rounds and how far you got; CREW: your crew's week (social.js).
                  The middle row of the card, which has one fixed size on every tab. -->
             <div class="hero-body" id="heroBody" hidden>
+              <!-- The overview (6 December 2026, mockups/menu-overview): DAILY your streak, the
+                   five rounds and, once played, your score and top %; CREW today in your crew. -->
+              <p class="hero-streak" id="heroStreak" hidden></p>
               <ol class="hero-rounds" id="heroRounds" hidden></ol>
+              <div class="hero-result" id="heroResult" hidden></div>
               <div class="hero-crew" id="heroCrew" hidden></div>
+              <div class="hero-today" id="heroToday" hidden></div>
             </div>
             <!-- VERSUS: invite friends or crewmates straight into a match (live-invite.js), and
                  join with a code, on one row under the mode tiles. -->
@@ -10689,7 +10791,29 @@ const EN = {
   "card.nextBadgeValue": "{name} in {n}",
   "archive.inARowFor": p => `${p.n} more ${plural(p.n, "day", "days")} in a row for ${p.name}`,
   "card.streak": "STREAK",
-  "card.streakValue": ({ n, longest }) => `${n} · best ${longest}`
+  "card.streakValue": ({ n, longest }) => `${n} · best ${longest}`,
+  "menu.ov.dailyKicker": "TODAY'S EXPEDITION",
+  "menu.ov.played": "✓ PLAYED · {day}",
+  "menu.ov.start": "▶ START {day}",
+  "menu.ov.streakDue": "{n} days in a row. Play today to make it {m}.",
+  "menu.ov.streakDone": "{n} days in a row. See you tomorrow.",
+  "menu.ov.streakNone": "Play today to start a streak.",
+  "menu.ov.score": "YOUR SCORE",
+  "menu.ov.top": "OF THE WORLD TODAY",
+  "menu.ov.sample": "The top % is still sample data.",
+  "menu.ov.logbook": "YOUR LOGBOOK",
+  "menu.ov.versusKicker": "LIVE · SAME QUESTIONS, SAME CLOCK",
+  "menu.ov.versusTitle": "Play a friend",
+  "menu.ov.versusText": "Five rounds, about 6 minutes.",
+  "menu.ov.duelSub": "Make a match and send the link",
+  "menu.ov.record": "YOUR RECORD",
+  "menu.ov.crewKicker": "YOUR CREW",
+  "menu.ov.crewRibbon": "{month} · {n} DAYS LEFT",
+  "menu.ov.place": "this season",
+  "menu.ov.today": "TODAY",
+  "menu.ov.you": "You",
+  "menu.ov.notYet": "not yet",
+  "menu.ov.more": "+{n} more"
 };
 
 return { EN };
@@ -12886,7 +13010,29 @@ const NL = {
   "card.nextBadgeValue": "{name} over {n}",
   "archive.inARowFor": p => `Nog ${p.n} ${plural(p.n, "dag", "dagen")} op rij voor ${p.name}`,
   "card.streak": "REEKS",
-  "card.streakValue": ({ n, longest }) => `${n} · beste ${longest}`
+  "card.streakValue": ({ n, longest }) => `${n} · beste ${longest}`,
+  "menu.ov.dailyKicker": "EXPEDITIE VAN VANDAAG",
+  "menu.ov.played": "✓ GESPEELD · {day}",
+  "menu.ov.start": "▶ START {day}",
+  "menu.ov.streakDue": "{n} dagen op rij. Speel vandaag voor {m}.",
+  "menu.ov.streakDone": "{n} dagen op rij. Tot morgen.",
+  "menu.ov.streakNone": "Speel vandaag om een reeks te beginnen.",
+  "menu.ov.score": "JOUW SCORE",
+  "menu.ov.top": "VAN DE WERELD VANDAAG",
+  "menu.ov.sample": "Het top % is nog voorbeelddata.",
+  "menu.ov.logbook": "JOUW LOGBOEK",
+  "menu.ov.versusKicker": "LIVE · DEZELFDE VRAGEN, DEZELFDE KLOK",
+  "menu.ov.versusTitle": "Speel tegen een vriend",
+  "menu.ov.versusText": "Vijf rondes, ongeveer 6 minuten.",
+  "menu.ov.duelSub": "Maak een match en stuur de link",
+  "menu.ov.record": "JOUW RECORD",
+  "menu.ov.crewKicker": "JOUW CREW",
+  "menu.ov.crewRibbon": "{month} · NOG {n} DAGEN",
+  "menu.ov.place": "dit seizoen",
+  "menu.ov.today": "VANDAAG",
+  "menu.ov.you": "Jij",
+  "menu.ov.notYet": "nog niet",
+  "menu.ov.more": "+{n} meer"
 };
 
 return { NL };
@@ -47313,6 +47459,15 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     hasNudged: id => nudged.has(id),
     refreshGlance,
     crewPanel,
+    // From the menu's crew scene: open Crew on that crew, then someone's player card
+    // (no id: just Crew).
+    async openMember(groupId, personId) {
+      if (groupId) state.groupId = groupId;
+      await open();
+      if (!personId) return;
+      const person = state.boards.get(state.groupId)?.people?.find(item => item.id === personId);
+      if (person) openCard(person);
+    },
     // After signing in or out: refresh the screen if it's open, use a waiting invite, and
     // take Atlas's setting from the account.
     onAccountChange(account) {
@@ -50516,6 +50671,7 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
     ctx.fillStyle = plate; ctx.fillRect(Math.round(x - w / 2 - pad), Math.round(y - h), Math.round(w + pad * 2), h);
     ctx.fillStyle = color; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText(text, Math.round(x - w / 2), Math.round(y - pad));
+    return { x: x - w / 2 - pad, y: y - h, w: w + pad * 2, h };
   }
   // A sprite straight onto the screen at K CSS px per art pixel, feet at `feet`.
   function big(sprite, x, feet, K, { flip = false, dark = false } = {}) {
@@ -50569,18 +50725,21 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
         put(a, pet, outside ? ex0 + box.x - pb.w + 4 - pb.x : ex0 + box.x + box.w - 4 - pb.x, bottom, !outside);
       }
       put(a, sprite, ex0, bottom);
-      return { person, x, top: bottom - sprite.h + 2 + box.y };
+      return { person, x, top: bottom - sprite.h + 2 + box.y, bottom, w: box.w };
     });
     put(a, fire, Math.round(mid - fireBox.x - fireBox.w / 2), 162);
-    boxes = [];
+    // Each crewmate can be clicked (body and name tag): their player card (onItem "member:<id>").
+    // The ones by the fire were drawn last and stand in front, so they're tested first.
+    boxes = [...slots].reverse().map(({ person, x, top, bottom, w }) => ({ id: `member:${person.id}`, x: x - w / 2 - 2, y: top - 12, w: w + 4, h: bottom - top + 12 }));
     blit(art, look, oy, now);
     const words = scene.words;
     for (const { person, x, top } of slots) {
       const px = layout.ox + x * k;
       label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
-      label((person.lead ? "#1 " : "") + (person.you ? words.you : person.name).toUpperCase(), px, ch - Math.round(16 * z), { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+      const tag = label((person.lead ? "#1 " : "") + (person.you ? words.you : person.name).toUpperCase(), px, ch - Math.round(16 * z), { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+      boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
     }
-    if (scene.more > 0) label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" });
+    if (scene.more > 0) boxes.push({ id: "more", screen: true, ...label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" }) });
   }
 
   // VERSUS: a stare-down. You left in your world, your last rival right in theirs (a dark
@@ -50685,8 +50844,11 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
   function hit(event) {
     if (!layout || layout.oy === undefined) return null;
     const box = canvas.getBoundingClientRect();
-    const ax = (event.clientX - box.left - layout.ox) / layout.k, ay = (event.clientY - box.top - layout.oy) / layout.k;
-    return boxes.find(b => ax >= b.x && ax <= b.x + b.w && ay >= b.y && ay <= b.y + b.h)?.id || null;
+    const sx = event.clientX - box.left, sy = event.clientY - box.top;
+    const ax = (sx - layout.ox) / layout.k, ay = (sy - layout.oy) / layout.k;
+    const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    // Name tags first (they lie over the feet), then the sprites.
+    return boxes.find(b => b.screen && inside(b, sx, sy))?.id || boxes.find(b => !b.screen && inside(b, ax, ay))?.id || null;
   }
   canvas.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return;
@@ -53034,7 +53196,7 @@ const { CAPITALS } = __modules["capital-data.js"];
 const { FIND_LABELS, askQuestion, formatValue, getStandings, getStat, missingReason, scorePick } = __modules["extremes.js"];
 const { area: areaIn, distance, getUnits } = __modules["units.js"];
 const { pinWhere } = __modules["pin-where.js"];
-const { setUnits } = __modules["i18n.js"];
+const { setUnits, tr } = __modules["i18n.js"];
 const { LANGUAGES, applyI18n, clueText, countryName, getLang, localNames, locale, num, onLangChange, placeName, setLang, t, tapWords, unitText } = __modules["i18n.js"];
 // Note: every module must import a given file with the same "?v=" tag, or the browser
 // loads two separate copies of it. All files use one shared tag, bumped on each release.
@@ -56591,7 +56753,17 @@ createMenuCamp(document.getElementById("menuCamp"), {
   // On a computer the camp has the screen up to the notebook (B, mockups/menu-camp-desktop).
   campRight: () => document.querySelector("#mainMenu .menu-bottom").getBoundingClientRect().left - 40,
   getScene: () => menuScene(),
-  onItem: () => { sounds.playClick(); openCampCreator(); }
+  // DAILY: an item opens the camp creator. CREW: a crewmate opens their player card, +N MORE
+  // opens Crew (team request, 6 December 2026).
+  onItem: id => {
+    sounds.playClick();
+    if (id === "more" || id.startsWith("member:")) {
+      const crew = crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
+      community?.openMember(crew?.id, id === "more" ? null : id.slice(7));
+      return;
+    }
+    openCampCreator();
+  }
 });
 // The scene behind the notebook on a computer, per tab: DAILY your camp, CREW your crew round
 // your fire (from the side panel's crew data), VERSUS a stare-down with your last rival (from
@@ -57117,8 +57289,133 @@ function renderHero() {
   document.getElementById("heroCrew").hidden = key !== "camp";
   document.getElementById("heroBody").hidden = !showRounds && key !== "camp";
   document.getElementById("heroVersusRow").hidden = !versus;
+  renderOverview(card, { key, state, date });
   if (versus && duel?.inLobby()) renderLobby(card);
   renderLobbyAround();
+}
+
+// The overview (6 December 2026, team request: "no clear overview"; mockups/menu-overview,
+// with the team's answers): each tab leads with one main thing and one big button.
+// DAILY today's expedition (its name and theme, your streak, the five rounds, START or your
+// score and top %); VERSUS start a match fast (DUEL big, Party smaller, invite and code);
+// CREW today in your crew (who played, who still has to, with NUDGE). The quieter numbers
+// stand under it in the side panel (DAILY: days, average, streak; VERSUS: your record).
+function renderOverview(card, { key, state, date }) {
+  const kicker = document.getElementById("heroKicker");
+  const streakLine = document.getElementById("heroStreak");
+  const result = document.getElementById("heroResult");
+  const todayBox = document.getElementById("heroToday");
+  kicker.hidden = streakLine.hidden = result.hidden = todayBox.hidden = true;
+  card.classList.remove("is-overview");
+  if (date || card.classList.contains("is-locked")) return;
+  const go = document.getElementById("heroGo");
+  if (key === "daily" && state !== "none") {
+    card.classList.add("is-overview");
+    const info = getDayInfo(today, "daily");
+    const day = t("common.day", { n: getPuzzleNumber(today) }).toUpperCase();
+    kicker.hidden = false;
+    setText("heroKicker", t("menu.ov.dailyKicker"));
+    if (info) { setText("heroTitle", info.name); setText("heroText", info.theme ? tr(info.theme) : ""); }
+    if (state === "done") setText("heroRibbon", t("menu.ov.played", { day }));
+    if (!duel?.inLobby()) setText("heroStatus", "");
+    // Your streak and what today does to it.
+    const streak = currentStreak();
+    const words = streak.status === "played" && state === "done" ? t("menu.ov.streakDone", { n: num(streak.count) })
+      : streak.count ? t("menu.ov.streakDue", { n: num(streak.count), m: num(streak.count + 1) })
+      : t("menu.ov.streakNone");
+    streakLine.hidden = false;
+    streakLine.replaceChildren(...(streak.count >= 2 ? [createStreakChip(streak)] : []), Object.assign(document.createElement("span"), { textContent: words }));
+    // Played: your score and your top % today (the top % is still sample data, and says so).
+    if (state === "done") {
+      const score = getDayRecord(today, "daily").score ?? 0;
+      const top = formatTopPercent(getTopPercent(getDayStats(today, "daily"), score)).toUpperCase();
+      const cell = (value, label, className = "") => {
+        const box = Object.assign(document.createElement("div"), { className });
+        box.append(Object.assign(document.createElement("b"), { textContent: value }), Object.assign(document.createElement("small"), { textContent: label }));
+        return box;
+      };
+      result.hidden = false;
+      result.replaceChildren(cell(num(score), t("menu.ov.score"), "is-score"), cell(top, t("menu.ov.top")));
+      result.title = t("menu.ov.sample");
+    }
+    if (!duel?.inLobby()) {
+      if (state === "done") go.textContent = `${t("menu.seeResults").replace(/^✓\s*/, "")} ›`;
+      else if (state === "new") go.textContent = t("menu.ov.start", { day });
+    }
+    return;
+  }
+  if (key === "duel" && !duel?.inLobby()) {
+    card.classList.add("is-overview");
+    kicker.hidden = false;
+    setText("heroKicker", t("menu.ov.versusKicker"));
+    setText("heroTitle", t("menu.ov.versusTitle"));
+    setText("heroText", t("menu.ov.versusText"));
+    setText("heroStatus", "");
+    const sub = go.querySelector("small");
+    if (sub) sub.textContent = t("menu.ov.duelSub");
+    if (!go.querySelector(".hero-go-arrow")) go.append(Object.assign(document.createElement("em"), { className: "hero-go-arrow", textContent: "▶" }));
+    return;
+  }
+  const crew = key === "camp" && getUser() && crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
+  if (crew) {
+    card.classList.add("is-overview");
+    const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
+    setText("heroRibbon", t("menu.ov.crewRibbon", { month: month.toUpperCase(), n: crew.daysLeft }));
+    document.getElementById("heroRibbon").hidden = false;
+    kicker.hidden = false;
+    setText("heroKicker", t("menu.ov.crewKicker"));
+    setText("heroTitle", crew.name);
+    const place = crew.place ? t("community.ordinal", { n: crew.place }).toUpperCase() : "";
+    const gap = crew.gap ? t(crew.gap.ahead ? "community.ahead" : "community.behind", { n: num(crew.gap.n), name: crew.gap.name }) : "";
+    const text = document.getElementById("heroText");
+    text.replaceChildren(...(place ? [Object.assign(document.createElement("b"), { className: "hero-place", textContent: place }), ` ${t("menu.ov.place")}`] : []), ...(gap ? [`${place ? " · " : ""}${gap}`] : []));
+    setText("heroStatus", "");
+    document.getElementById("heroCrew").hidden = true;
+    document.getElementById("heroBody").hidden = false;
+    todayBox.hidden = false;
+    const make = (tag, className, textContent = "") => Object.assign(document.createElement(tag), { className, textContent });
+    const head = make("div", "hero-today-head");
+    head.append(make("span", "hero-kicker", t("menu.ov.today")), make("b", "", crew.today ? t("crew.todayValue", { n: crew.today.played, total: crew.today.total }) : ""));
+    const members = crew.members || [];
+    const played = members.filter(person => person.today !== null).sort((x, y) => y.today - x.today);
+    const waiting = crew.today ? members.filter(person => person.today === null) : [];
+    const room = innerWidth < 1000 ? 4 : 6;
+    const list = [...played, ...waiting];
+    const shown = list.length > room ? list.slice(0, room - 1) : list;
+    // You always have a row: when the list is cut, you take the last one shown.
+    const me = list.find(person => person.you);
+    if (me && !shown.includes(me)) shown[shown.length - 1] = me;
+    const rest = list.length - shown.length;
+    const rows = shown.map(person => {
+      const row = make("div", `hero-person${person.you ? " is-you" : ""}${person.today === null ? " is-waiting" : ""}`);
+      const who = make("button", "hero-person-who");
+      who.type = "button";
+      who.append(createHeadshot(person.you ? getTentLook() : person.look || cleanLook({}), 26, "hero-person-head"), make("span", "", person.you ? t("menu.ov.you") : person.name));
+      if (person.today === null) who.lastChild.append(make("small", "", t("menu.ov.notYet")));
+      who.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, person.id); });
+      row.append(who);
+      if (person.today !== null) row.append(make("b", "", num(person.today)));
+      else if (!person.you) {
+        const nudge = make("button", "hero-nudge", t(community?.hasNudged(person.id) ? "community.nudgeSent" : "community.nudge"));
+        nudge.type = "button";
+        nudge.disabled = Boolean(community?.hasNudged(person.id));
+        nudge.addEventListener("click", async () => {
+          sounds.playClick();
+          await community?.nudge(person);
+          if (community?.hasNudged(person.id)) { nudge.textContent = t("community.nudgeSent"); nudge.disabled = true; }
+        });
+        row.append(nudge);
+      } else row.append(make("span", ""));
+      return row;
+    });
+    if (rest > 0) {
+      const more = make("button", "hero-person is-more", t("menu.ov.more", { n: rest }));
+      more.type = "button";
+      more.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, null); });
+      rows.push(more);
+    }
+    todayBox.replaceChildren(head, ...rows);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -57403,8 +57700,11 @@ function alignRows(rows, originOf, boxes = "") {
     const isBox = typeof boxes === "function" ? boxes(row) : boxes && row.matches(boxes);
     const y = (isBox ? row.getBoundingClientRect().top : baselineOf(row)) - originOf(row);
     const want = isBox ? 0 : RULE_BASELINE;
-    const extra = (((want - y) % RULE) + RULE) % RULE;
-    if (extra > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
+    let extra = (((want - y) % RULE) + RULE) % RULE;
+    // A row a hair below its line is pulled up a little, not pushed a whole line down: with
+    // sub-pixel layout it otherwise flipped between two lines and the text jumped 22 px.
+    if (extra > RULE - 3) extra -= RULE;
+    if (Math.abs(extra) > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
   }
 }
 const ARCHIVE_ROWS = "#archiveModal .modal-head, #archiveModal .calendar-nav, #archiveModal .archive-stats, #archiveModal .calendar-weekdays, #archiveModal .calendar-week:not(.calendar-weekdays), #archiveModal .calendar-legend, #archiveModal .overview-head > *, #archiveModal .overview-waiting > *, #archiveModal .overview-play, #archiveModal .overview-result, #archiveModal .overview-crew-title, #archiveModal .overview-crew-row, #archiveModal .overview-crew-note, #archiveModal .overview-rounds-open, #archiveModal .overview-round, #archiveModal .sample-note, #archiveModal #archivePlay > *";
@@ -57494,7 +57794,11 @@ function renderSidePanel() {
   panel.hidden = !show;
   if (!show) return;
   if (key === "daily") renderLogPanel();
-  else if (key === "camp") renderCrewPanel();
+  else if (key === "camp") {
+    renderCrewPanel();
+    // With a crew, today in your crew is on the card itself (the overview); no panel under it.
+    panel.hidden = crewPanelData?.kind === "crews" && Boolean(getUser());
+  }
   else renderVersusStats();
 }
 // DAILY: your expedition log.
@@ -57526,13 +57830,12 @@ function renderLogPanel() {
   const roundText = entry => t("log.roundAvg", { name: ROUND_INFO[entry.type]?.name || entry.type, n: num(entry.avg) });
   const shield = log.nextShield;
   const playedToday = modeState(MAIN_MODE) === "done";
+  // The overview (6 December 2026, team pick): only days, average and streak under the card;
+  // the last five and the records are in Your stats.
+  void pips; void bestLink; void roundText; void shield;
   body.replaceChildren(
-    panelBig([[num(stats.played), t("log.days")], [num(stats.average), t("log.avg")], [num(stats.current), t("log.streak"), stats.current ? "is-win" : ""]]),
-    panelLine(t("log.lastFive"), pips),
-    panelLine(t("log.bestDay"), bestLink),
-    ...(log.best ? [panelLine(t("log.bestRound"), roundText(log.best)), panelLine(t("log.hardest"), roundText(log.hardest))] : []),
-    ...(stats.rounds ? [panelLine(t("log.spotOn"), t("log.spotOnValue", { n: num(stats.spotOn), total: num(stats.rounds) }))] : []),
-    ...(shield ? [panelLine(t("log.nextShield"), shield.days ? t("log.shieldDays", { name: shield.name, n: shield.days }) : t("log.shieldRange", { name: shield.name, range: shield.range }))] : []),
+    panelEl("span", "panel-kicker", t("menu.ov.logbook")),
+    panelBig([[num(stats.played), t("log.days")], [num(stats.average), t("log.avg")], [num(currentStreak().count), t("log.streak"), currentStreak().count ? "is-win" : ""]]),
     panelEl("p", "lobby-note", playedToday ? t("end.nextDay", nextDayIn()) + "." : t("log.open"))
   );
 }
@@ -57552,7 +57855,7 @@ function renderCrewPanel() {
     crewPanelLoading = true;
     community.crewPanel().then(data => {
       crewPanelData = data; crewPanelLoading = false; crewPanelFetched = Date.now(); crewPanelUser = signedIn;
-      if (hero.key === "camp") renderCrewPanel();
+      if (hero.key === "camp") { renderHero(); renderCrewPanel(); }
     });
   }
   const data = crewPanelData;
@@ -57654,10 +57957,12 @@ function renderVersusStats() {
   const line = (label, value) => { const row = el("div", "lobby-line"); row.append(el("span", "", label), typeof value === "string" ? el("b", "", value) : value); return row; };
   const pips = el("span", "lobby-pips");
   record.last.forEach(result => pips.append(el("i", result.size > 2 ? "is-p" : result.won ? "is-w" : result.drew ? "is-d" : "is-l", result.size > 2 ? String(result.place) : result.won ? t("duel.vs.w") : result.drew ? t("duel.vs.d") : t("duel.vs.l"))));
-  body.replaceChildren(big, line(t("lobby.lastFive"), pips), line(t("lobby.avg"), num(record.avg)), line(t("lobby.best"), num(record.best)),
-    ...(record.bestStyle ? [line(t("lobby.bestRound"), t("lobby.roundStyle", { n: DUEL_ROUNDS.indexOf(record.bestStyle) + 1, style: t(`duel.style.${record.bestStyle}`) }))] : []),
-    ...(record.parties ? [line(t("lobby.parties"), t("lobby.partiesLine", { n: num(record.parties), w: num(record.partyWins) }))] : []),
-    note);
+  // The overview (6 December 2026, team pick): your record in one line with the last five;
+  // the rest is in Your stats › Versus.
+  void big; void line;
+  const recordLine = el("div", "panel-record");
+  recordLine.append(el("b", "", num(record.matches)), el("span", "", t("lobby.matches")), el("b", "", `${pct}%`), el("span", "", t("lobby.won")), el("b", record.streak?.kind === "W" ? "is-win" : "", streak), el("span", "", t("lobby.streak")), pips);
+  body.replaceChildren(el("span", "panel-kicker", t("menu.ov.record")), recordLine);
 }
 // The VERSUS tab of Your stats: the same record as YOUR VERSUS, in the stats' own layout.
 setVersusStatsFill((body, again) => {
