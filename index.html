@@ -43470,6 +43470,9 @@ function showCellTip(cell, text) {
   cellTipTimer = setTimeout(() => cellTip.classList.add("hidden"), 2400);
 }
 
+// A calendar shows the date of the month (7 December 2026, team request: "31" on 1 December
+// read as a date); the day's number stays in its title and label ("Day 31: not played").
+const dateOfMonth = day => String(Number(day.dateKey.slice(8, 10)));
 function createDayCell(day, { isSelected, onSelect }) {
   const cell = element("button", "day-cell");
   cell.type = "button";
@@ -43482,14 +43485,14 @@ function createDayCell(day, { isSelected, onSelect }) {
     // Not playable, but a tap says why (phones have no hover for the title).
     cell.setAttribute("aria-disabled", "true");
     cell.classList.toggle("is-today", day.isToday);
-    cell.appendChild(element("span", "day-cell-number", String(day.puzzleNumber)));
+    cell.appendChild(element("span", "day-cell-number", dateOfMonth(day)));
     cell.title = t(state === "future" ? "archive.cellFuture" : "archive.cellNoGame", { n: day.puzzleNumber });
     cell.addEventListener("click", () => showCellTip(cell, cell.title));
     return cell;
   }
   cell.classList.toggle("is-today", day.isToday);
   cell.classList.toggle("is-selected", isSelected);
-  cell.appendChild(element("span", "day-cell-number", String(day.puzzleNumber)));
+  cell.appendChild(element("span", "day-cell-number", dateOfMonth(day)));
   if (state === "played") {
     const top = element("span", "day-cell-top");
     top.append(element("small", "", t("archive.top")), `${day.topPercent < 1 ? 1 : Math.ceil(day.topPercent)}%`);
