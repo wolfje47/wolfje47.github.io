@@ -7729,6 +7729,74 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
   #victoryModal .end-next-page { display: none; }
 }
 
+/* ---------- Buttons: printed (7 December 2026, team choice B from mockups/buttons-theme) ----------
+   Replaces the navy keycaps. Every button is a paper chip with a 2 px ink line and a hard ink
+   shadow, like a printed sticker in the logbook. The one main action of a place is the same chip
+   in the game colour (--accent in a game, --tile / the Versus violet in the menu). Hover lifts it
+   a pixel, pressing pushes it onto its shadow. Paper chips also stand out on the dark screens. */
+:root { --pr-paper: #efe4c6; --pr-paper-hover: #f7eed6; --pr-ink: #2a2238; --pr-off: #cbbf9f; }
+:is(.btn, .hero-side, .crew-close, .calendar-nav-step, .climb-card .climb-hint, .streak-road-x, .pcard-close, .next-round, .round-intro-go, .guess-reveal-next, .menu-hero .play-tile-go, .duel-go, .camp-create, .crew-tent-nudge) {
+  border: 2px solid var(--pr-ink);
+  border-radius: 4px;
+  background: var(--pr-face, var(--pr-paper));
+  color: var(--pr-ink);
+  box-shadow: 3px 3px 0 var(--pr-ink);
+  text-shadow: none;
+  filter: none;
+  transition: transform 0.07s, box-shadow 0.07s, background 0.12s;
+}
+:is(.btn, .hero-side, .crew-close, .calendar-nav-step, .climb-card .climb-hint, .streak-road-x, .pcard-close, .next-round, .round-intro-go, .guess-reveal-next, .menu-hero .play-tile-go, .duel-go, .camp-create, .crew-tent-nudge):is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--pr-ink);
+  background: var(--pr-face, var(--pr-paper));
+  color: var(--pr-ink);
+  filter: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--pr-ink);
+}
+:is(.btn, .hero-side, .crew-close, .calendar-nav-step, .climb-card .climb-hint, .streak-road-x, .pcard-close, .next-round, .round-intro-go, .guess-reveal-next, .menu-hero .play-tile-go, .duel-go, .camp-create, .crew-tent-nudge):active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--pr-ink);
+}
+:is(.btn, .hero-side, .calendar-nav-step, .menu-hero .play-tile-go, .duel-go):disabled {
+  --pr-face: var(--pr-off);
+  opacity: 1;
+  border-color: var(--pr-ink);
+  color: #6a5f70;
+  box-shadow: 2px 2px 0 #6a5f70;
+  transform: none;
+}
+:is(.btn, .hero-side, .crew-close, .calendar-nav-step, .streak-road-x, .pcard-close, .next-round, .round-intro-go, .guess-reveal-next, .menu-hero .play-tile-go, .duel-go):focus-visible { outline: 2px dashed currentColor; outline-offset: 4px; }
+.btn:not(.btn-primary):not(.is-primary):is(:hover, :focus-visible):not(:disabled),
+.hero-side:is(:hover, :focus-visible), .crew-close:hover, .calendar-nav-step:hover, .climb-card .climb-hint:hover, .streak-road-x:hover, .pcard-close:hover { --pr-face: var(--pr-paper-hover); }
+
+/* The one filled chip of a place: the game colour, ink letters. */
+.btn-primary, .btn.is-primary, .next-round, .round-intro-go, .guess-reveal-next { --pr-face: var(--accent); }
+.menu-hero .play-tile-go { --pr-face: var(--tile); }
+.duel-go { --pr-face: var(--duel); }
+.camp-create, .crew-tent-nudge { --pr-face: var(--gold); }
+.btn.account-provider.is-primary { --pr-face: #fff; }
+.pcard .btn:not(.btn-primary), .pcard .btn-primary { color: var(--pr-ink); }
+.pcard .btn-primary { --pr-face: #e07a4f; }
+.crew-tent-nudge { border-width: 2px; box-shadow: 2px 2px 0 var(--pr-ink); }
+
+/* Versus: the big DUEL chip. */
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo { border: 2px solid var(--pr-ink); border-radius: 4px; background: #c58cff; box-shadow: 3px 3px 0 var(--pr-ink); }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo:is(:hover, :focus-visible) { background: #d2a4ff; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pr-ink); }
+.main-menu #heroCard.is-overview[data-key="duel"] .hero-actions.is-three > #heroGo:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* SKIP over animations (was !important navy). */
+.anim-skip { border: 2px solid var(--pr-ink) !important; border-radius: 4px !important; background: var(--pr-paper) !important; color: var(--pr-ink) !important; box-shadow: 3px 3px 0 var(--pr-ink) !important; }
+.anim-skip:active { transform: translate(3px, 3px); box-shadow: none !important; }
+
+/* Settings rows: wide paper chips with an ink icon square. */
+.settings-row { border: 2px solid var(--pr-ink); border-radius: 4px; background: var(--pr-paper); color: var(--pr-ink); box-shadow: 3px 3px 0 #000; transition: transform 0.07s, box-shadow 0.07s; }
+.settings-row:hover, .settings-row:focus-visible { border-color: var(--pr-ink); background: var(--pr-paper-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; outline: none; }
+.settings-row:active { transform: translate(3px, 3px); box-shadow: none; }
+.settings-row svg { border-radius: 3px; background: var(--pr-ink); color: var(--pr-paper); box-shadow: none; }
+.settings-row em, .settings-row b { color: #4f4558; }
+#settingsSoundButton em { border: 2px solid var(--pr-ink); border-radius: 3px; color: var(--pr-ink); }
+.main-menu .menu-bottom .hero-side { --text: var(--pr-ink); --muted: #4f4558; color: var(--pr-ink); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
