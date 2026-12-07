@@ -16975,10 +16975,10 @@ function rng(seed) {
 
 class Sprite {
   constructor(w, h) { this.w = w; this.h = h; this.p = new Array(w * h).fill(null); }
-  set(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; this.p[y * this.w + x] = c; }
+  set(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; this.p[y * this.w + x] = c; this._img = this._box = null; }
   get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.p[y * this.w + x]; }
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); return this; }
-  each(fn) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const v = this.get(x, y); if (v !== null) { const n = fn(v, x, y); if (n !== undefined) this.p[y * this.w + x] = n; } } }
+  each(fn) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const v = this.get(x, y); if (v !== null) { const n = fn(v, x, y); if (n !== undefined) { this.p[y * this.w + x] = n; this._img = this._box = null; } } } }
   outline(c = K) {
     const add = [];
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
@@ -16988,12 +16988,40 @@ class Sprite {
     add.forEach(([x, y]) => this.set(x, y, c));
     return this;
   }
+  // Measured once (until a pixel changes): the camp and journeys ask for it every frame.
   bounds() {
+    if (this._box) return { ...this._box };
     let x0 = this.w, y0 = this.h, x1 = -1, y1 = -1;
     this.each((v, x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-    return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    this._box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    return { ...this._box };
+  }
+  // The finished sprite as a small canvas, painted once (until a pixel changes). Drawing it
+  // with drawImage replaces a fillRect per pixel on every frame (7 December 2026, lag: the
+  // menu's camp spent ~6 ms a frame on that).
+  image() {
+    if (this._img) return this._img;
+    const canvas = document.createElement("canvas");
+    canvas.width = this.w; canvas.height = this.h;
+    const c = canvas.getContext("2d");
+    for (let i = 0; i < this.p.length; i++) {
+      const v = this.p[i];
+      if (v === null) continue;
+      c.fillStyle = v;
+      c.fillRect(i % this.w, Math.floor(i / this.w), 1, 1);
+    }
+    return (this._img = canvas);
   }
   draw(ctx, ox, oy, { alpha = 1, rows = null } = {}) {
+    if (!rows && typeof document !== "undefined") {
+      const smooth = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(this.image(), Math.round(ox), Math.round(oy));
+      ctx.globalAlpha = 1;
+      ctx.imageSmoothingEnabled = smooth;
+      return;
+    }
     ctx.globalAlpha = alpha;
     for (let y = 0; y < this.h; y++) {
       if (rows && (y < rows[0] || y >= rows[1])) continue;
@@ -35308,7 +35336,12 @@ class PixelGlobe {
       toVector: (lat, lon, radius) => this.latLonToVector3(lat, lon, radius)
     });
     this.applyNightLights = (material, texture) => this.daylight.applyNightLights(material, texture);
-    this.loadEarthTextures(earthMaterial);
+    // The earth image (up to 690 KB) waits until the page has loaded and is idle, so it doesn't
+    // compete with the menu's scripts on a slow connection (7 December 2026, lag): the menu's
+    // camp covers the globe anyway. Drawn before then (the flight into a game), it starts at once.
+    this.earthMaterial = earthMaterial;
+    const later = () => (window.requestIdleCallback || (fn => setTimeout(fn, 200)))(() => this.startTextures(), { timeout: 3000 });
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
     this.loadCountryBorders();
 
     // Soft blue atmosphere rim around the edge of the globe.
@@ -35353,6 +35386,12 @@ class PixelGlobe {
     this.container.append(this.renderer.domElement, this.tooltip, ...(this.labelLayer ? [this.labelLayer] : []));
     this.resizeObserver.observe(this.container);
     this.resize();
+  }
+
+  startTextures() {
+    if (this.texturesStarted) return;
+    this.texturesStarted = true;
+    this.loadEarthTextures(this.earthMaterial);
   }
 
   loadEarthTextures(material) {
@@ -37029,6 +37068,8 @@ class PixelGlobe {
     requestAnimationFrame(() => this.animate());
     // The menu globe behind your camp (menu-camp.js) isn't drawn at all.
     if (this.mode === "menu" && this.covered) return;
+    // Shown (a game) once the page has loaded: the earth image can't wait for idle time.
+    if (!this.texturesStarted && document.readyState === "complete") this.startTextures();
     const distance = this.camera.position.z;
     if (Math.abs(this.targetCameraDistance - distance) > 0.05) {
       this.camera.position.z = distance + (this.targetCameraDistance - distance) * 0.18;
@@ -40041,7 +40082,13 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
       }
     }
     const width = canvas.clientWidth;
-    if (!width) return;
+    // Hidden (a closed score card or end screen): give the memory back (7 December 2026, lag;
+    // a wide journey kept two canvases of up to 1920 × 872 each). Shown again, the resize
+    // observer sizes them anew and the next frame redraws.
+    if (!width) {
+      if (canvas.width > 1) { canvas.width = canvas.height = 1; art.width = art.height = 1; artScale = 0; dirty = true; }
+      return;
+    }
     state.small = width < SMALL_WIDTH;
     const scale = Math.min(8, Math.max(1, Math.ceil(width * (window.devicePixelRatio || 1) / W)));
     if (canvas.width !== W * scale || canvas.height !== H * scale) {
@@ -40252,6 +40299,7 @@ function createJourney(type, container, { summit = 6000, tall = null, look = nul
       timer = setTimeout(() => { timer = 0; wake(); }, 600);
       return;
     }
+    if (canvas.width <= 1) resize(); // shown again after its memory was freed
     const busy = nowMs - lastMoveAt < 400 || state.sparks.length || mood || gliding();
     if (dirty || busy || nowMs - lastPaint > 80) {
       render(nowMs);
@@ -51269,7 +51317,10 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
   // The first frame waits a frame, so the caller's module has finished loading (getScene reads it).
   requestAnimationFrame(function tick(now) {
     requestAnimationFrame(tick);
-    if (!isShowing() || document.hidden || now - lastDraw < frameMs) return;
+    // The menu hidden (a game, or the tab in the background for a while): hand the canvas
+    // memory back; measure() sizes it again when the menu shows.
+    if (!isShowing()) { if (canvas.width > 1) { canvas.width = canvas.height = 1; layout = null; } return; }
+    if (document.hidden || now - lastDraw < frameMs) return;
     lastDraw = now;
     draw(now);
   });
@@ -52543,6 +52594,12 @@ function createTravelLayer(host, project) {
     hits.length = 0;
     tagBoxes.length = 0;
   }
+  // Nothing to draw for a while: hand the canvas memory back (fit() sizes it again).
+  function release() {
+    canvas.width = canvas.height = 0;
+    hits.length = 0;
+    tagBoxes.length = 0;
+  }
   // Where each tag with a key was put this frame (to tap the whole tag): { left, right, top, bottom, key }.
   const tagBoxes = [];
   // Where each vehicle was drawn this frame (to tap or hover it): { x, y, route }.
@@ -52661,7 +52718,7 @@ function createTravelLayer(host, project) {
     });
     queue.length = 0;
   }
-  return { canvas, ctx, fit, project, trail, wake, vehicle, station, placeLabels, hits, tagBoxes, remove: () => canvas.remove() };
+  return { canvas, ctx, fit, release, project, trail, wake, vehicle, station, placeLabels, hits, tagBoxes, remove: () => canvas.remove() };
 }
 
 // Flags for station tags (flagcdn, as everywhere in the game), loaded once.
@@ -52704,10 +52761,17 @@ const rankOf = vehicle => {
 // first(): a vehicle drawn before all others (the one whose card is open), or null.
 function startAmbient(layer, { isRunning, onFrame = () => {}, vehicles = () => [], first = () => null }) {
   let frame = 0;
+  // Not running: the layer is cleared once and then left alone (it cleared a full-screen
+  // canvas every frame; 7 December 2026, lag).
+  let cleared = false;
   const step = () => {
     frame = requestAnimationFrame(step);
+    if (!isRunning()) {
+      if (!cleared) { layer.release(); cleared = true; }
+      return;
+    }
+    cleared = false;
     layer.fit();
-    if (!isRunning()) return;
     const nowS = Date.now() / 1000;
     const lead = first();
     const drawn = [];
@@ -55598,10 +55662,17 @@ function extremeRoute(uptoIndex = day.rounds.length) {
   }
   return points;
 }
+// Only while a Highs & Lows game shows; otherwise the layer is cleared once (it cleared a
+// full-screen canvas every frame, also in the menu; 7 December 2026, lag).
+let gameTravelClear = false;
 (function drawGameTravel(now) {
   requestAnimationFrame(drawGameTravel);
+  if (activeMode !== "extremes" || !isGameViewVisible || globe.mode !== "game" || !day) {
+    if (!gameTravelClear) { gameTravel.release(); gameTravelClear = true; }
+    return;
+  }
+  gameTravelClear = false;
   gameTravel.fit();
-  if (activeMode !== "extremes" || !isGameViewVisible || globe.mode !== "game" || !day) return;
   const route = extremeRoute();
   for (let index = 1; index < route.length; index += 1) gameTravel.trail(legTrack(route[index - 1], route[index]).points, "rgba(255, 212, 92, 0.9)");
   route.slice(1).forEach(point => gameTravel.station(point, "", true));
