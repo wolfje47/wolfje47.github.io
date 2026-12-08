@@ -51398,7 +51398,7 @@ function spriteCanvas(sprite, dark = false) {
 // area ends (the notebook). getScene(): on a computer, { kind: "daily" }, { kind: "crew",
 // members, more, words } or { kind: "versus", rival, you, words }. isShowing(): whether the
 // menu is up. onItem(id): a click on an item.
-function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, getScene = () => ({ kind: "daily" }), isShowing, onItem, frameMs = FRAME_MS }) {
+function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = () => innerWidth, getScene = () => ({ kind: "daily" }), isShowing, onItem, frameMs = FRAME_MS }) {
   const makeArt = () => Object.assign(document.createElement("canvas"), { width: AW, height: H });
   const art = makeArt(), art2 = makeArt();
   const actx = art.getContext("2d");
@@ -51531,6 +51531,79 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
     if (scene.more > 0) boxes.push({ id: "more", screen: true, ...label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" }) });
   }
 
+  // CREW on a phone: the season's top 3 in columns, the leader just left of the fire; if you
+  // aren't in the top 3, you stand small at the back on the right. Names are first names,
+  // cut to their column so no tag runs into the next; +N MORE sits under the header.
+  function drawCrewPhone(look, scene, now, oy, [x0, x1], nameY) {
+    const { k, ch } = layout, z = ch / 900;
+    const w = x1 - x0;
+    const frame = Math.floor(now / 160), slow = Math.floor(now / 500) % 2;
+    const all = scene.all?.length ? scene.all : scene.members;
+    const top = all.slice(0, 3);
+    const me = top.some(person => person.you) ? null : all.find(person => person.you);
+    // Columns from left to right: #3, #1, [fire], #2, (you small).
+    const at = me ? { 2: 0.125, 0: 0.37, 1: 0.63 } : { 2: 0.18, 0: 0.42, 1: 0.78 };
+    const fireAt = me ? 0.5 : 0.6, col = w * (me ? 0.25 : 0.3);
+    const meAt = 0.88;
+    const a = background(art, look, now);
+    // Tents behind, one per person shown (yours too), in the same order.
+    const tents = [[top[2], at[2]], [top[0], at[0]], [top[1], at[1]], [me, meAt]].filter(([person]) => person);
+    tents.forEach(([person], i) => {
+      const sprite = tentSprite(person.look, frame), box = sprite.bounds();
+      put(a, sprite, Math.round(x0 + (i + 0.5) * w / tents.length - box.x - box.w / 2), 124);
+    });
+    const slots = top.map((person, i) => {
+      const x = x0 + w * at[i], bottom = 160;
+      const sprite = explorerSprite(person.look.explorer, { pose: person.you ? "wave" : "idle", frame: Math.floor(now / 400), blink: (Math.floor(now / 100 + x) % 34) === 0 });
+      const box = sprite.bounds(), ex0 = Math.round(x - box.x - box.w / 2);
+      if (hasPet(person.look) && i === 2) {
+        const pet = petSprite(person.look.pet, slow), pb = pet.bounds();
+        put(a, pet, ex0 + box.x - pb.w + 4 - pb.x, bottom);
+      }
+      put(a, sprite, ex0, bottom);
+      return { person, x, top: bottom - sprite.h + 2 + box.y, bottom, w: box.w, rank: i + 1 };
+    });
+    const fire = fireSprite(frame), fireBox = fire.bounds();
+    put(a, fire, Math.round(x0 + w * fireAt - fireBox.x - fireBox.w / 2), 162);
+    boxes = slots.map(({ person, x, top: t, bottom, w: bw }) => ({ id: `member:${person.id}`, x: x - bw / 2 - 2, y: t - 12, w: bw + 4, h: bottom - t + 12 }));
+    blit(art, look, oy, now);
+    const words = scene.words;
+    const fit = (text, max) => {
+      ctx.font = `${Math.max(8, Math.round(9 * z))}px ${PIXEL_FONT}`;
+      if (ctx.measureText(text).width <= max) return text;
+      while (text.length > 1 && ctx.measureText(text + "…").width > max) text = text.slice(0, -1);
+      return text.trimEnd() + "…";
+    };
+    const room = col * k - Math.round(16 * z) - 4;
+    for (const { person, x, top: t, rank } of slots) {
+      const px = layout.ox + x * k;
+      label(person.today === null ? words.notYet : person.today, px, oy + t * k - Math.round(6 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      const first = person.you ? words.you : String(person.name).trim().split(/\s+/)[0];
+      const tag = label(fit(`#${rank} ${first.toUpperCase()}`, room), px, nameY, { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+      boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
+    }
+    // You, small, at the back (half the scale), with a gold YOU tag and your place.
+    if (me) {
+      const K = Math.max(1, Math.floor(k / 2));
+      const sprite = explorerSprite(me.look.explorer, { pose: "wave", frame: Math.floor(now / 400), blink: false });
+      const px = layout.ox + (x0 + w * meAt) * k, feet = oy + 136 * k;
+      const body = big(sprite, px, feet, K);
+      const place = all.indexOf(me) + 1;
+      const tag = label(fit(`#${place} ${words.you}`, room), px, nameY, { color: "#12060a", plate: "#ffd45c" });
+      boxes.push({ id: `member:${me.id}`, screen: true, ...tag }, { id: `member:${me.id}`, screen: true, x: body.left, y: body.top, w: body.right - body.left, h: feet - body.top });
+    }
+    // +N MORE under the header, only on the menu (Crew's own table lists everyone) and only
+    // when the sky above the score tags has room for it.
+    const rest = all.length - 3 - (me ? 1 : 0);
+    const sky = oy + Math.min(...slots.map(slot => slot.top)) * k - Math.round(30 * z) - Math.round(topY());
+    if (rest > 0 && !scene.inCrew && sky >= 34) {
+      const text = words.moreN ? words.moreN(rest) : words.more;
+      ctx.font = `${Math.max(8, Math.round(8 * z))}px ${PIXEL_FONT}`;
+      const tw = ctx.measureText(text).width + Math.round(12 * z);
+      boxes.push({ id: "more", screen: true, ...label(text, layout.cw - 12 - tw / 2, Math.round(topY()) + 30, { size: 8, color: "#b9c2dd" }) });
+    }
+  }
+
   // VERSUS: a stare-down. You left in your world, your last rival right in theirs (a dark
   // silhouette, "who's next?", when there is none), big, a white slash and VS between.
   // VERSUS: a stare-down. You on the left in your world; on the right your opponents (your
@@ -51618,12 +51691,26 @@ function createMenuCamp(canvas, { getLook, feetY, campRight = () => innerWidth, 
       // the name tags just above the card, the feet above them.
       const scene = getScene();
       if (scene.kind === "crew" && scene.members?.length) {
+        // The season's top 3 round the fire, sized to fit between the header and the card
+        // (7 December 2026, team: on a real phone the scene ran into the title and the names
+        // into each other). Measured from the tallest explorer's head to the fire's foot, plus
+        // the score tag above the heads.
         const nameY = Math.round(feetY() + 12);
-        const oy = Math.round(nameY - 10 - 162 * k);
+        const tall = Math.max(...(scene.all?.length ? scene.all : scene.members).slice(0, 3).map(person => {
+          const sprite = explorerSprite(person.look.explorer, { pose: "idle", frame: 0 });
+          return 162 - (160 - sprite.h + 2 + sprite.bounds().y);
+        }));
+        const room = nameY - 6 - Math.round(topY()) - 30;
+        const kc = Math.max(1, Math.min(Math.max(2, Math.ceil(layout.cw / AW)), Math.floor(room / tall)));
+        const base = layout;
+        const ox = Math.round((base.cw - AW * kc) / 2) + LEFT * kc;
+        layout = { ...base, k: kc, ox, view: [Math.max(-LEFT, Math.ceil(-ox / kc)) + 2, Math.min(AW - LEFT, Math.floor((base.cw - ox) / kc)) - 2] };
+        const oy = Math.round(nameY - 6 - 162 * kc);
         layout.oy = oy;
-        drawCrew(look, scene, now, oy, layout.view, nameY);
+        drawCrewPhone(look, scene, now, oy, layout.view, nameY);
         return;
       }
+      if (layout.k !== Math.max(2, Math.ceil(layout.cw / AW))) measure();
       const oy = Math.round(feetY() - 147 * k);
       layout.oy = oy;
       drawCamp(look, now, oy, layout.view);
@@ -56997,6 +57084,14 @@ createMenuCamp(document.getElementById("menuCamp"), {
     if (sheet && sheet !== campPlace.sheet) { campPlace.sheet = sheet; campPlaceWatch.observe(sheet); }
     return (campPlace.feet = (sheet || document.querySelector("#mainMenu .menu-bottom")).getBoundingClientRect().top - 24);
   },
+  // On a phone: the bottom of the header (the menu's title and chip, or Crew's top bar), so
+  // the crew scene stays below it.
+  topY: () => {
+    const crew = document.getElementById("communityModal");
+    const open = crew?.classList.contains("is-open") && !crew.classList.contains("is-over-game");
+    const bar = open ? document.getElementById("crewTop") : document.querySelector("#mainMenu .menu-topbar");
+    return bar ? bar.getBoundingClientRect().bottom : 64;
+  },
   // On a computer the camp has the screen up to the notebook (B, mockups/menu-camp-desktop).
   campRight: () => campPlace.right ?? (campPlace.right = document.querySelector("#mainMenu .menu-bottom").getBoundingClientRect().left - 40),
   getScene: () => menuScene(),
@@ -57031,7 +57126,9 @@ function menuScene() {
     const members = (crew?.members || []).map(person => ({ ...person, look: person.you ? getTentLook() : person.look || cleanLook({}), today: person.today === null ? null : num(person.today) }));
     // You and the top three others of the season.
     const shown = [...members.filter(person => person.you), ...members.filter(person => !person.you).slice(0, 3)];
-    scene = { kind: "crew", members: shown, more: members.length - shown.length, words: { ...words, more: t("menu.scene.more", { n: members.length - shown.length }) } };
+    // all: the whole crew in season order (a phone shows the season's top 3, and you small behind
+    // them if you're not in it).
+    scene = { kind: "crew", inCrew: crewOpen, members: shown, all: members, more: members.length - shown.length, words: { ...words, more: t("menu.scene.more", { n: members.length - shown.length }), moreN: n => t("menu.scene.more", { n }) } };
     if (crew) {
       const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
       title = crew.name.toUpperCase();
