@@ -8029,6 +8029,30 @@ button.duel-end-row:hover { background: rgba(239, 228, 198, 0.4); }
 }
 @media (prefers-reduced-motion: reduce) { .duel-poster-ready i { animation: none; } }
 
+/* ---------- Printed buttons, fixed (8 December 2026, team bug report) ----------
+   Versus kept its keys violet even when they were off (#duelPanel .duel-go overrides the
+   printed :disabled face), so LOCK IN looked ready before you had picked. Off is the grey
+   paper chip everywhere. The quiet Versus key (PASS in Bid It, is-ghost) took the dark
+   Versus ink as its face with the same ink as letters: now a paper chip with violet ink.
+   The archive's month arrows were a navy key with ink letters: now paper chips too. */
+#duelPanel .duel-go:disabled,
+#duelPanel .duel-go:disabled:is(:hover, :focus-visible) {
+  background: var(--pr-off); color: #6a5f70; border-color: #6a5f70;
+  box-shadow: 2px 2px 0 #6a5f70; transform: none; cursor: not-allowed;
+}
+#duelPanel .duel-go.is-ghost { --pr-face: var(--pr-paper); background: var(--pr-paper); color: var(--ink-acc, #6a34b8); border-color: var(--pr-ink); }
+#duelPanel .duel-go.is-ghost:is(:hover, :focus-visible):not(:disabled) { background: var(--pr-paper-hover); }
+body:has(#mainMenu:not(.hidden)) #archiveModal .calendar-nav-step,
+#archiveModal .calendar-nav-step { background: var(--pr-face, var(--pr-paper)); color: var(--pr-ink); border: 2px solid var(--pr-ink); border-bottom-width: 2px; }
+#archiveModal .calendar-nav-step:hover:not(:disabled) { --pr-face: var(--pr-paper-hover); }
+#archiveModal .calendar-nav-step:disabled { --pr-face: var(--pr-off); opacity: 0.55; color: #6a5f70; box-shadow: 2px 2px 0 #6a5f70; cursor: default; }
+/* The archive on paper (from the menu): STATS › and ✕ were white on paper. Paper chips with ink. */
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeArchiveButton) {
+  border: 2px solid var(--pr-ink); background: var(--pr-paper); color: var(--pr-ink);
+  box-shadow: 2px 2px 0 var(--pr-ink);
+}
+body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeArchiveButton):hover { background: var(--pr-paper-hover); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10958,6 +10982,7 @@ const EN = {
   "duel.to": "TO",
   "duel.rankOf": "#{rank} of {of}: {stat}",
   "duel.lockIn": "LOCK IN",
+  "duel.locking": "LOCKING…",
   "duel.lockedWait": "Locked in. Waiting for {name}…",
   "duel.bothLocked": "Both locked in.",
   "duel.pinHint": "Click the globe to drop your pin. Click again to move it.",
@@ -13225,6 +13250,7 @@ const NL = {
   "duel.to": "NAAR",
   "duel.rankOf": "#{rank} van {of}: {stat}",
   "duel.lockIn": "VASTZETTEN",
+  "duel.locking": "VASTZETTEN…",
   "duel.lockedWait": "Vastgezet. Wachten op {name}…",
   "duel.bothLocked": "Allebei vastgezet.",
   "duel.pinHint": "Klik op de globe om je speld te zetten. Klik opnieuw om hem te verplaatsen.",
@@ -49308,11 +49334,17 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       : style === "route" ? { route: local.route || [] }
       : { countries: local.painted || [] };
   }
+  // LOCK IN shows at once that it took (LOCKING…, the button off) until the referee answers,
+  // so a second tap or Enter can't send it twice; a refused answer gives the button back.
+  let locking = "";
   async function lockIn() {
     const answer = currentAnswer();
-    if (!answer) return;
+    if (!answer || locking === localKey) return;
     clearTimeout(draftTimer);
+    locking = localKey;
+    renderPanel();
     await move({ type: "answer", answer });
+    if (locking === localKey && !state()?.locked?.[me()]) { locking = ""; renderPanel(); }
   }
   // While you play, your answer goes to the referee as a draft: if the clock runs out before
   // you lock in, your last answer counts, without the speed bonus. Drafts skip the queue of
@@ -49491,6 +49523,13 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (pressed && performance.now() - pressedAt < PRESS_MAX_MS) {
       renderWaiting = true;
       setTimeout(() => { if (renderWaiting && pressed) renderPanel(); }, PRESS_MAX_MS - (performance.now() - pressedAt) + 50);
+      return;
+    }
+    // Typing a chat line on the end screen: its box sits deep in the poster, which every
+    // update rebuilds, and moving a focused box out of the page blurs it (another player's
+    // message, a rematch vote, …). Wait until you leave the box; it redraws then.
+    if (chatBox && document.activeElement === chatBox.field && chatBox.node.parentNode !== panel && state()?.phase === "done") {
+      renderWaiting = true;
       return;
     }
     pressed = false;
@@ -49773,7 +49812,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       fillPanel(...parts);
       return;
     }
-    const go = button(t("duel.lockIn"), "duel-go", lockIn);
+    const go = button(locking === localKey ? t("duel.locking") : t("duel.lockIn"), "duel-go", lockIn);
     if (round.style === "pin") {
       parts.push(el("p", "duel-hint", local.pin ? t("duel.pinMoved") : t("duel.pinHint")));
       go.disabled = !local.pin || !ready;
@@ -49825,7 +49864,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       const chips = el("div", "duel-chips");
       if (picked) chips.append(chip(picked, "is-start"));
       go.disabled = !local.iso || !ready;
-      parts.push(el("p", "duel-hint", t(picked ? "duel.highsPicked" : "duel.highsHint")), chips, countryEntry(country => pickHighs(country), t("duel.orType"), !ready), go);
+      parts.push(el("p", "duel-hint", t(picked ? "duel.highsPicked" : "duel.highsHint")), chips, countryEntry(country => pickHighs(country), t("duel.orType"), !ready, () => lockIn()), go);
     } else if (round.style === "iceberg") {
       parts.push(el("p", "duel-hint", t(round.question.countries ? "duel.icebergHintGlobe" : "duel.icebergHint")), icebergEntry(!ready, round.question.countries));
       if ((local.misses || []).length) {
@@ -49837,6 +49876,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       fillPanel(...parts);
       return;
     }
+    if (locking === localKey) go.disabled = true;
     parts.push(el("p", "duel-fine is-last-counts", t("duel.lastCounts")));
     fillPanel(...parts);
   }
@@ -49875,10 +49915,11 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     return form;
   }
 
-  function countryEntry(onCountry, placeholder, disabled = false) {
+  function countryEntry(onCountry, placeholder, disabled = false, onEmpty = null) {
     const key = localKey;
     if (entry?.key === key) {
       entry.onCountry = onCountry;
+      entry.onEmpty = onEmpty;
       entry.field.placeholder = placeholder;
       entry.field.setAttribute("aria-label", placeholder);
       // Re-rendering moves the box, which loses its focus: give it back.
@@ -49894,11 +49935,13 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const list = el("div", "autocomplete-list hidden");
     list.setAttribute("role", "listbox");
     wrap.append(field, list);
-    entry = { key, node: wrap, field, onCountry };
+    entry = { key, node: wrap, field, onCountry, onEmpty };
     const mine = entry;
     createCountryInput({
       input: field, list, countries: COUNTRIES,
       onSubmit: (value, picked) => {
+        // Enter on an empty box: LOCK IN, when there's something to lock (Highs & Lows).
+        if (!picked && !value.trim()) { mine.onEmpty?.(); return { status: "kept" }; }
         const country = picked || findCountry(value);
         if (!country) { showToastNotice(t("duel.unknownCountry"), { problem: true }); return { status: "kept" }; }
         mine.onCountry(country);
@@ -50428,6 +50471,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const send = button(t("duel.chatSend"), "duel-go is-small", submit);
     form.append(field, send);
     form.addEventListener("submit", event => { event.preventDefault(); submit(); });
+    // A redraw held while you typed goes once you leave the box (a press in the panel lets go first).
+    field.addEventListener("blur", () => setTimeout(() => { if (renderWaiting && !pressed) { renderWaiting = false; renderPanel(); } }, 0));
     chatBox = { key, node: form, field };
     return form;
   }
@@ -50659,6 +50704,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (doneChatOpen === chatKey) foot2.append(chatEntry());
     else foot2.append(button(t("duel.end.say"), "duel-chat-pill", () => {
       doneChatOpen = chatKey;
+      // The click comes while the press still holds redraws: draw now, then focus the box.
+      pressed = false;
       renderPanel();
       panel.querySelector(".duel-chat input")?.focus();
     }));
@@ -50753,7 +50800,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   document.addEventListener("keydown", event => {
     if (!open || event.key !== "Enter" || event.target.closest?.("input")) return;
     const s = state();
-    if (s?.phase === "play" && ["pin", "guess", "paint"].includes(s.rounds[s.round].style) && !s.locked[me()]) lockIn();
+    if (s?.phase === "play" && ["pin", "guess", "paint", "highs"].includes(s.rounds[s.round].style) && !s.locked[me()]) lockIn();
     if ((s?.phase === "reveal" || s?.phase === "intro") && !s.ready[me()]) move({ type: "ready" });
   });
   onLangChange(() => render());
