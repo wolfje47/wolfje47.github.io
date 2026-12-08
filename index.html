@@ -7797,6 +7797,238 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
 #settingsSoundButton em { border: 2px solid var(--pr-ink); border-radius: 3px; color: var(--pr-ink); }
 .main-menu .menu-bottom .hero-side { --text: var(--pr-ink); --muted: #4f4558; color: var(--pr-ink); }
 
+/* Versus: the answer of a round on paper (8 December 2026, playtest: "4.43 World Cups per million
+   people" ran off the card three times, and the pale green box looked washed out on paper).
+   The unit sits once under THE ANSWER; each row is rank, country and the bare number; the
+   answer row is marked in green ink, the box is a paper strip with a green ink rule. */
+#duelPanel .duel-answer { gap: 6px; padding: 10px 12px 12px 14px; border: 0; border-left: 4px solid #2f7a3c; border-radius: 3px; background: rgba(239, 228, 198, 0.75); }
+#duelPanel .duel-answer .duel-kicker { color: #2f7a3c; }
+.duel-answer-unit { margin: -2px 0 2px; color: var(--nb-ink-soft, #4f4558); font: 600 13px var(--font-body); }
+.duel-answer-top li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 0; }
+.duel-answer-rank { color: var(--nb-ink-soft, #4f4558); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.duel-answer-top li > :nth-child(2) { justify-self: start; min-width: 0; }
+#duelPanel .duel-answer-top-value { color: var(--nb-ink, #2a2238); font: 700 16px var(--font-mono); }
+#duelPanel .duel-answer-top li.is-right .duel-answer-rank, #duelPanel .duel-answer-top li.is-right .duel-answer-top-value { color: #2f7a3c; }
+#duelPanel .duel-answer-top .duel-chip.is-right { border-color: #2f7a3c; box-shadow: inset 0 0 0 1px #2f7a3c; }
+
+/* ---------- Versus: the tally board (8 December 2026, team choice C, Party C2, from
+   mockups/versus-readable). A paper strip on a leather strap: big scores in mono ink, names
+   in the reading font, the round and clock in the middle, a share bar, one lead sentence, and
+   the clock as a pencil line along the bottom that turns red in the last 5 s. ---------- */
+#duelTop.duel-top {
+  --ink: #2a2238;
+  display: block; padding: 7px; border: 0; border-radius: 10px; overflow: visible;
+  background: #5a3220; box-shadow: 0 0 0 2px #3b2a1e, 0 10px 24px rgba(0, 0, 0, 0.5); backdrop-filter: none;
+  width: min(560px, calc(100% - 160px));
+}
+#duelTop.duel-top::before { content: ""; position: absolute; inset: 3px; border: 1.5px dashed rgba(232, 205, 160, 0.55); border-radius: 8px; pointer-events: none; }
+#duelTop .duel-top-row { display: none; }
+#duelTop .duel-lanes { position: relative; display: block; padding: 8px 10px 0; border-radius: 4px 4px 0 0; color: var(--ink); background: repeating-linear-gradient(#d6c8a6 0 21px, #c6b892 21px 22px); }
+#duelTop .duel-clock { position: relative; height: 5px; min-width: 0; margin: 0; border-radius: 0 0 4px 4px; background: #d6c8a6; box-shadow: inset 0 0 0 20px rgba(42, 34, 56, 0.12); visibility: visible; }
+#duelTop .duel-clock-fill { border-radius: 0; background: var(--ink); }
+#duelTop:not(.has-clock) .duel-clock-fill { transform: scaleX(0); }
+#duelTop[data-clock="ready"] .duel-clock-fill { background: rgba(42, 34, 56, 0.3); }
+#duelTop[data-clock="low"] .duel-clock-fill { background: #b3262f; animation: none; }
+#duelTop[data-clock="low"], #duelTop[data-clock="low"] .duel-clock { animation: none; }
+.duel-tally-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.duel-tally-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.duel-tally-side.is-them { flex-direction: row-reverse; text-align: right; }
+.duel-tally-side canvas { flex: none; width: 30px; height: 30px; image-rendering: pixelated; }
+.duel-tally-text { display: grid; min-width: 0; }
+.duel-tally-side.is-them .duel-tally-text { justify-items: end; }
+.duel-tally-score { color: var(--ink-me); font: 700 24px/1 var(--font-mono); }
+.duel-tally-score.is-negative { color: #b3262f; }
+.duel-tally-name { max-width: 100%; overflow: hidden; color: #4f4558; font: 600 12px/1.3 var(--font-body); text-overflow: ellipsis; white-space: nowrap; }
+.duel-tally-tag { width: fit-content; margin-top: 1px; padding: 1px 4px; border: 1.5px solid #2f7a3c; border-radius: 3px; color: #2f7a3c; font: 6px/1.4 var(--font-display); letter-spacing: var(--ls-pixel); }
+.duel-tally-tag.is-gone { border-color: #8a7f8f; color: #6a6070; }
+.duel-tally-mid { display: grid; justify-items: center; gap: 2px; }
+#duelTop .duel-tally-mid .duel-round { color: #6a6070; font: 7px var(--font-display); letter-spacing: var(--ls-pixel); white-space: nowrap; }
+#duelTop .duel-tally-mid .duel-clock-time { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); visibility: hidden; animation: none; }
+#duelTop.has-clock .duel-tally-mid .duel-clock-time { visibility: visible; }
+#duelTop .duel-tally-mid .duel-clock-text { position: static; color: inherit; font: 700 18px/1 var(--font-mono); text-shadow: none; }
+#duelTop .duel-tally-mid .pxclock { width: 14px; height: 14px; }
+#duelTop[data-clock="low"] .duel-tally-mid .duel-clock-time { color: #b3262f; animation: none; }
+#duelTop[data-clock="ready"] .duel-tally-mid .duel-clock-time { color: #6a6070; }
+#duelTop[data-clock="ready"] .duel-tally-mid .duel-clock-text { font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.duel-tally-share { display: flex; height: 12px; margin: 8px 0 6px; overflow: hidden; border: 2px solid var(--ink); border-radius: 3px; background: #efe4c6; }
+.duel-tally-share span { height: 100%; background: var(--me); border-right: 2px solid var(--ink); transition: width 0.6s ease; }
+.duel-tally-share span:last-child { border-right: 0; }
+.duel-tally.is-duo .duel-tally-share { position: relative; overflow: visible; }
+.duel-tally.is-duo .duel-tally-share::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 2px dashed var(--ink); }
+#duelTop .duel-tally .duel-lead { display: block; justify-self: stretch; margin: 0 0 6px; overflow: hidden; color: var(--ink); font: 600 13px/1.3 var(--font-body); letter-spacing: 0; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+#duelTop .duel-tally .duel-lead[data-who="you"] { color: #2f7a3c; }
+#duelTop .duel-tally .duel-lead[data-who="them"] { color: #6a34b8; }
+/* A Party: everyone in a row, in standings order. */
+.duel-tally.is-party .duel-tally-mid { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#duelTop .duel-tally.is-party .duel-round { font-size: 8px; color: var(--ink); }
+.duel-tally-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.duel-tally-side.is-col { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border: 2px solid transparent; border-radius: 3px; text-align: center; }
+.duel-tally-side.is-col .duel-tally-text { justify-items: center; }
+.duel-tally-side.is-col canvas { width: 24px; height: 24px; }
+.duel-tally-side.is-col .duel-tally-score { font-size: 20px; }
+.duel-tally-side.is-col .duel-tally-name { font-size: 11px; }
+.duel-tally-side.is-col.is-you { border-color: var(--ink); background: color-mix(in srgb, var(--me) 45%, #efe4c6); box-shadow: 2px 2px 0 var(--ink); }
+.duel-tally-side.is-col.is-gone { opacity: 0.5; }
+.duel-tally-place { color: var(--ink-me); font: 7px var(--font-display); letter-spacing: var(--ls-pixel); }
+@media (min-width: 761px) {
+  .duel-tally-row { grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  #duelTop.duel-top { top: calc(6px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; padding: 6px; }
+  .duel-tally-score { font-size: 22px; }
+  .duel-tally-share { margin: 6px 0 5px; height: 10px; }
+  #duelTop .duel-tally .duel-lead { margin-bottom: 5px; }
+}
+
+/* ---------- Versus: Big signal and one type rule (8 December 2026, team choice B from
+   mockups/versus-readable). Pixel font only for short UPPERCASE labels and buttons; every
+   sentence and every name in the reading font, bold; every number in mono. One printed hero
+   card per screen with the number that matters. ---------- */
+#duelPanel .duel-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+#duelPanel .duel-kick .duel-kicker { white-space: nowrap; }
+#duelPanel .duel-cat-tag { padding: 1px 7px 2px; border: 1.5px solid currentColor; border-radius: 999px; color: var(--ink-acc); font: 700 11px/1.3 var(--font-body); }
+#duelPanel .duel-title { font: 700 20px/1.3 var(--font-body); letter-spacing: normal; text-transform: none; }
+@media (max-width: 760px) { #duelPanel .duel-title { font-size: 18px; } }
+#duelPanel .duel-picked strong { font: 700 20px/1.3 var(--font-body); letter-spacing: normal; }
+#duelPanel .duel-side > .duel-kicker:first-child { color: color-mix(in srgb, var(--me) 52%, #1a1030); font: 700 14px/1.3 var(--font-body); letter-spacing: normal; }
+#duelPanel .duel-side[data-who="you"] > .duel-kicker:first-child { color: #8a5a00; }
+#duelPanel .duel-detail, #duelPanel .duel-bidline { color: var(--nb-ink-soft, #4f4558); font: 600 13px/1.4 var(--font-body); }
+#duelPanel .duel-wait { font-weight: 600; }
+.duel-cols[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.duel-cols.is-party[data-n="2"] { grid-template-columns: 1fr 1fr; }
+/* The hero card: printed paper with an ink line and a hard ink shadow, like the buttons. */
+#duelPanel .duel-hero { display: grid; justify-items: center; gap: 4px; padding: 12px 14px 14px; border: 2px solid var(--nb-ink, #2a2238); border-radius: 4px; background: #efe4c6; box-shadow: 3px 3px 0 var(--nb-ink, #2a2238); text-align: center; }
+#duelPanel .duel-hero > .duel-kicker { color: var(--nb-ink-soft, #4f4558); }
+#duelPanel .duel-hero-number { color: var(--ink-acc); font: 700 56px/1 var(--font-mono); }
+#duelPanel .duel-hero-number small { color: var(--nb-ink-soft, #4f4558); font: 700 28px var(--font-mono); }
+#duelPanel .duel-hero.is-points .duel-hero-number { color: #2f7a3c; }
+#duelPanel .duel-hero.is-zero .duel-hero-number { color: #b3262f; }
+#duelPanel .duel-hero .duel-detail.is-what { color: var(--nb-ink, #2a2238); font-size: 14px; }
+#duelPanel .duel-hero .duel-strikes { justify-items: center; }
+#duelPanel .duel-hero .duel-chips { justify-content: center; }
+@media (max-width: 760px) {
+  #duelPanel .duel-hero { padding: 8px 12px 10px; }
+  #duelPanel .duel-hero-number { font-size: 44px; }
+}
+/* A phone: the sheet never climbs over the tally board; a tall sheet scrolls instead. */
+@media (max-width: 760px) {
+  #duelView:not([data-phase="done"]):not([data-phase="lobby"]):not([data-phase="versus"]) .duel-panel { max-height: calc(100dvh - var(--duel-top-bottom, 110px)); overflow-y: auto; }
+}
+#duelPanel .duel-find { border: 1.5px solid currentColor; background: transparent; color: #a8285e; }
+#duelPanel .duel-find.is-lowest { background: transparent; color: #1f5f9e; }
+/* The last 10 seconds (8 December 2026, team request: the clock should still do something):
+   the time turns red ink and thumps once a second, the pencil line goes red and thicker;
+   in the last 5 the thump comes twice a second and the strap's edge glows red. */
+#duelTop:is([data-clock="warn"], [data-clock="low"]) .duel-clock-fill { background: #b3262f; }
+#duelTop:is([data-clock="warn"], [data-clock="low"]) .duel-clock { height: 7px; }
+#duelTop[data-clock="warn"] .duel-tally-mid .duel-clock-time { color: #b3262f; animation: duel-thump 1s steps(2, end) infinite; }
+#duelTop[data-clock="low"] .duel-tally-mid .duel-clock-time { color: #b3262f; animation: duel-thump 0.5s steps(2, end) infinite; }
+#duelTop[data-clock="low"] { animation: duel-strap-glow 0.5s steps(2, end) infinite; }
+@keyframes duel-thump { 0% { transform: scale(1.22); } 50% { transform: scale(1); } }
+@keyframes duel-strap-glow { 0% { box-shadow: 0 0 0 2px #b3262f, 0 0 18px rgba(255, 77, 94, 0.6); } 50% { box-shadow: 0 0 0 2px #3b2a1e, 0 10px 24px rgba(0, 0, 0, 0.5); } }
+@media (prefers-reduced-motion: reduce) {
+  #duelTop:is([data-clock="warn"], [data-clock="low"]) .duel-tally-mid .duel-clock-time, #duelTop[data-clock="low"] { animation: none; }
+}
+
+/* ---------- Versus match over: the fight poster (8 December 2026, team choice A from
+   mockups/versus-end). The night sky; a leather-framed paper poster with the result, the
+   fighters on plinths and one big rematch button; the rounds as a tally card under it
+   (beside it on a computer). Stickers a small tray, chat one dashed line, links quiet. ---------- */
+.duel-view[data-phase="done"] #duelPanel {
+  display: block; padding: 0; overflow: hidden;
+  border: 0 !important; outline: 0; box-shadow: none;
+  background: radial-gradient(ellipse at 50% 0%, #1a1240 0, #070914 60%) !important;
+}
+.duel-view[data-phase="done"] #duelPanel::before, .duel-view[data-phase="done"] #duelPanel::after { content: none; }
+.duel-view[data-phase="done"] #duelClose { color: #e9eefb; background: rgba(255, 255, 255, 0.08); }
+.duel-end-wrap {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; justify-items: center; align-content: start; gap: 16px;
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 14px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+.duel-poster { position: relative; width: 100%; max-width: 480px; padding: 10px; border-radius: 10px; background: var(--nb-leather); box-shadow: 0 0 0 2px var(--nb-leather-d), 0 24px 60px rgba(0, 0, 0, 0.55); }
+.duel-poster::before { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--nb-stitch); border-radius: 8px; pointer-events: none; }
+.duel-poster-sheet, .duel-end-rounds {
+  color: var(--nb-ink);
+  background: repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px);
+}
+.duel-poster-sheet { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 12px; border-radius: 4px; }
+.duel-poster-top, .duel-end-rounds-head { display: flex; justify-content: space-between; gap: 8px; }
+#duelPanel :is(.duel-poster-top, .duel-end-rounds-head) .duel-kicker { color: var(--nb-ink-soft); font-size: 8px; }
+.duel-poster-title { margin: 0; text-align: center; font: 22px/1.3 var(--font-display); letter-spacing: var(--ls-pixel); color: color-mix(in srgb, var(--me, #ffd45c) 52%, #1a1030); overflow-wrap: anywhere; }
+.duel-poster-face { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 6px; margin-top: 14px; }
+.duel-poster-face.is-party { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.duel-poster-face.is-party[data-n="4"] { --n: 4; }
+.duel-fighter { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.duel-fighter.is-winner { transform: translateY(-14px); }
+.duel-poster-face.is-party .duel-fighter[data-place="2"] { transform: translateY(-6px); }
+.duel-fighter .duel-crown { height: 20px; color: #c08a00; font: 18px var(--font-display); }
+.duel-poster-face.is-party .duel-fighter:not(.is-winner) .duel-crown { color: var(--nb-ink-soft); font-size: 8px; line-height: 20px; }
+.duel-fighter-ava canvas { display: block; width: 64px; height: 64px; image-rendering: pixelated; }
+.duel-plinth { display: grid; justify-items: center; gap: 2px; min-width: 0; max-width: 100%; padding: 6px 10px 8px; border: 2px solid var(--nb-ink); border-radius: 3px; background: #efe4c6; box-shadow: 3px 3px 0 var(--nb-ink); }
+.duel-fighter.is-winner .duel-plinth { background: color-mix(in srgb, var(--me) 40%, #efe4c6); }
+.duel-plinth-score { font: 700 26px/1 var(--font-mono); color: color-mix(in srgb, var(--me) 52%, #1a1030); }
+.duel-plinth-name { max-width: 100%; overflow: hidden; color: var(--nb-ink); font: 700 14px var(--font-body); text-overflow: ellipsis; white-space: nowrap; }
+.duel-poster-face.is-party .duel-plinth { padding: 5px 6px 6px; }
+.duel-poster-face.is-party .duel-plinth-score { font-size: 19px; }
+.duel-poster-face.is-party .duel-plinth-name { font-size: 12px; }
+.duel-poster-face.is-party[data-n="4"] .duel-fighter-ava canvas { width: 48px; height: 48px; }
+.duel-poster-vs { align-self: center; padding-bottom: 20px; color: #b3262f; font: 18px var(--font-display); transform: rotate(-8deg); }
+.duel-poster-line { margin: 2px 0 0; text-align: center; color: var(--nb-ink); font: 700 15px/1.35 var(--font-body); }
+.duel-poster-line:empty { display: none; }
+.duel-poster-ready { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: var(--nb-ink); font: 600 13px var(--font-body); }
+.duel-poster-ready i { width: 10px; height: 10px; border-radius: 50%; background: #2f7a3c; box-shadow: 0 0 0 3px rgba(47, 122, 60, 0.25); animation: duel-ready-blink 1s steps(2) infinite; }
+@keyframes duel-ready-blink { 50% { opacity: 0.3; } }
+#duelPanel .duel-poster-go { width: 100%; min-height: 56px; font-size: 12px; }
+.duel-poster-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.duel-poster-foot .duel-chat { flex: 1; margin: 0; }
+.duel-stickers.is-tray { justify-content: flex-start; gap: 2px; }
+.duel-stickers.is-tray .duel-sticker { width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; opacity: 0.8; }
+.duel-stickers.is-tray .duel-sticker canvas { width: 22px; height: 22px; }
+.duel-stickers.is-tray .duel-sticker:hover:not(:disabled) { opacity: 1; background: rgba(42, 34, 56, 0.08); }
+.duel-quiet { padding: 4px 2px; border: 0; background: none; color: var(--nb-ink-soft); font: 600 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.duel-quiet:hover, .duel-quiet:focus-visible { color: var(--nb-ink); }
+.duel-chat-pill { height: 30px; padding: 0 12px; border: 1.5px dashed var(--nb-faint); border-radius: 15px; background: transparent; color: var(--nb-faint); font: 600 12px var(--font-body); cursor: pointer; }
+.duel-chat-pill:hover, .duel-chat-pill:focus-visible { border-color: var(--nb-ink); color: var(--nb-ink); }
+/* The rounds as a tally card. */
+.duel-end-rounds { width: 100%; max-width: 480px; padding: 12px 14px 10px; border-radius: 6px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.duel-end-rounds-head { margin-bottom: 6px; }
+.duel-end-tally { display: grid; --colw: 58px; }
+.duel-end-tally:has(.duel-end-row.is-head > :nth-child(5)) { --colw: 48px; }
+.duel-end-row {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) repeat(var(--cols, 2), var(--colw)); align-items: center; gap: 6px;
+  width: 100%; padding: 7px 2px; border: 0; border-bottom: 1px dashed rgba(42, 34, 56, 0.25); border-radius: 0;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+button.duel-end-row:hover { background: rgba(239, 228, 198, 0.4); }
+.duel-end-row.is-open { background: rgba(239, 228, 198, 0.65); }
+.duel-end-row.is-head { padding-top: 2px; border-bottom: 2px solid var(--nb-ink); cursor: default; }
+#duelPanel .duel-end-row.is-head .duel-kicker { overflow: hidden; color: var(--nb-ink-soft); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+#duelPanel .duel-end-row.is-head .duel-kicker:nth-child(n+3) { text-align: right; color: color-mix(in srgb, var(--me) 52%, #1a1030); }
+.duel-end-n { color: var(--nb-faint); font: 8px var(--font-display); }
+.duel-end-name { overflow: hidden; color: var(--nb-ink); font: 8px/1.3 var(--font-display); letter-spacing: var(--ls-pixel); text-overflow: ellipsis; white-space: nowrap; }
+.duel-end-row b { color: var(--nb-faint); font: 700 15px var(--font-mono); text-align: right; white-space: nowrap; }
+.duel-end-row b.is-win { color: color-mix(in srgb, var(--me) 52%, #1a1030); }
+.duel-end-row b.is-win::before { content: "●"; margin-right: 4px; font-size: 9px; vertical-align: 2px; }
+.duel-end-row b.is-negative { color: #b3262f; }
+.duel-end-more { display: grid; gap: 2px; grid-column: 2 / -1; padding-bottom: 2px; color: var(--nb-ink-soft); font: 500 12px/1.35 var(--font-body); }
+.duel-end-more small { color: var(--nb-faint); font: 600 11px var(--font-body); }
+.duel-end-more b { color: var(--nb-ink); font: 700 12px/1.35 var(--font-body); text-align: left; }
+.duel-poster-foot:has(.duel-chat) { flex-wrap: wrap; justify-content: flex-end; }
+.duel-poster-foot .duel-chat { flex: 1 1 100%; }
+.duel-view[data-phase="done"] #duelClose { z-index: 6; background: rgba(7, 9, 20, 0.85); }
+@media (min-width: 761px) {
+  .duel-end-wrap { grid-template-columns: minmax(0, 480px) minmax(0, 400px); justify-content: center; align-content: center; align-items: start; gap: 24px; padding: 64px 32px 32px; }
+  .duel-poster-title { font-size: 26px; }
+  .duel-fighter-ava canvas { width: 76px; height: 76px; }
+}
+@media (max-width: 380px) {
+  .duel-poster-title { font-size: 18px; }
+  .duel-fighter-ava canvas { width: 52px; height: 52px; }
+  .duel-plinth-score { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .duel-poster-ready i { animation: none; } }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10668,6 +10900,12 @@ const EN = {
   "duel.youLeadBy": "YOU LEAD BY {n}",
   "duel.theyLeadBy": "{name} LEADS BY {n}",
   "duel.level": "LEVEL",
+  "duel.named": "NAMED",
+  "duel.yourPoints": "YOUR POINTS",
+  "duel.board.youLead": "You lead by {n}",
+  "duel.board.theyLead": "{name} leads by {n}",
+  "duel.board.level": "Level",
+  "duel.board.behind": "{place} · {n} behind {name}",
   "duel.roundByRound": "ROUND BY ROUND",
   "duel.youWinBy": "You win by {n}",
   "duel.theyWinBy": "{name} wins by {n}",
@@ -10804,6 +11042,23 @@ const EN = {
   "duel.rematch.lost": "Couldn't open the rematch. Try again from the menu.",
   "duel.newMatch": "▶ NEW MATCH",
   "duel.menu": "Back to the menu",
+  "duel.end.series": "SERIES {a}–{b}",
+  "duel.end.youTake": "YOU TAKE IT",
+  "duel.end.theyTake": "{name} TAKES IT",
+  "duel.end.draw": "ALL SQUARE",
+  "duel.end.wonLine": "You won by {n}. {name} will want this back.",
+  "duel.end.lostLine": "{name} won by {n}.",
+  "duel.end.drawLine": "Level on points and rounds. Settle it?",
+  "duel.end.best": "Your best round: {round}, +{n}.",
+  "duel.end.partyWon": "Nobody caught you: first by {n}.",
+  "duel.end.partyPlace": "You finish {place} of {size}, {n} behind {name}.",
+  "duel.end.readyLive": "{name} is ready for another round",
+  "duel.end.revenge": "↻ GET REVENGE",
+  "duel.end.defend": "↻ DEFEND YOUR WIN",
+  "duel.end.settle": "↻ SETTLE IT",
+  "duel.end.share": "Share",
+  "duel.end.say": "✎ Say something…",
+  "duel.end.tapRow": "TAP A ROW",
   "duel.continue": "CONTINUE",
   "duel.youPicked": "YOU PICKED",
   "duel.theyPicked": "{name} PICKED",
@@ -12912,6 +13167,12 @@ const NL = {
   "duel.youLeadBy": "JIJ STAAT {n} VOOR",
   "duel.theyLeadBy": "{name} STAAT {n} VOOR",
   "duel.level": "GELIJK",
+  "duel.named": "GENOEMD",
+  "duel.yourPoints": "JOUW PUNTEN",
+  "duel.board.youLead": "Jij staat {n} voor",
+  "duel.board.theyLead": "{name} staat {n} voor",
+  "duel.board.level": "Gelijk",
+  "duel.board.behind": "{place} · {n} achter {name}",
   "duel.roundByRound": "PER RONDE",
   "duel.youWinBy": "Je wint met {n} verschil",
   "duel.theyWinBy": "{name} wint met {n} verschil",
@@ -13048,6 +13309,23 @@ const NL = {
   "duel.rematch.lost": "De revanche kon niet openen. Probeer het opnieuw vanuit het menu.",
   "duel.newMatch": "▶ NIEUWE WEDSTRIJD",
   "duel.menu": "Terug naar het menu",
+  "duel.end.series": "STAND {a}–{b}",
+  "duel.end.youTake": "JIJ WINT",
+  "duel.end.theyTake": "{name} WINT",
+  "duel.end.draw": "GELIJKSPEL",
+  "duel.end.wonLine": "Je won met {n} verschil. {name} wil dit terug.",
+  "duel.end.lostLine": "{name} won met {n} verschil.",
+  "duel.end.drawLine": "Gelijk in punten en rondes. Beslis het?",
+  "duel.end.best": "Je beste ronde: {round}, +{n}.",
+  "duel.end.partyWon": "Niemand haalde je in: eerste met {n} verschil.",
+  "duel.end.partyPlace": "Je eindigt {place} van {size}, {n} achter {name}.",
+  "duel.end.readyLive": "{name} is klaar voor nog een ronde",
+  "duel.end.revenge": "↻ NEEM REVANCHE",
+  "duel.end.defend": "↻ VERDEDIG JE WINST",
+  "duel.end.settle": "↻ BESLIS HET",
+  "duel.end.share": "Delen",
+  "duel.end.say": "✎ Zeg iets…",
+  "duel.end.tapRow": "TIK OP EEN RIJ",
   "duel.continue": "VERDER",
   "duel.youPicked": "JIJ KOOS",
   "duel.theyPicked": "{name} KOOS",
@@ -48398,7 +48676,7 @@ const { getTentLook } = __modules["base.js"];
 const { stickerCanvas } = __modules["stickers.js"];
 const { callDuel, findOpenDuel, getUser, isConfigured, watchDuel } = __modules["auth.js"];
 const { createCountryInput, createFlagImage, normalizeCountryName, onTap, drawCountryOutline } = __modules["ui.js"];
-const { countryName, localNames, num, onLangChange, t, tr } = __modules["i18n.js"];
+const { countryName, localNames, num, onLangChange, t, tr, unitText } = __modules["i18n.js"];
 const { distance } = __modules["units.js"];
 const { sounds } = __modules["audio.js"];
 
@@ -48756,7 +49034,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     clockText.textContent = `${Math.ceil(left / 1000)} s`;
     // The last seconds: make sure the referee has what you selected, now.
     if (s.phase === "play" && left < 2000 && !draftBusy && Date.now() - draftTried > 400 && draftPending()) { clearTimeout(draftTimer); flushDraft(); }
-    top.dataset.clock = left < 5000 ? "low" : "run";
+    // The last 10 s pulse (8 December 2026, team request), faster in the last 5.
+    top.dataset.clock = left < 5000 ? "low" : left < 10000 ? "warn" : "run";
     const grace = ["pick", "reveal", "intro"].includes(s.phase) ? 0 : GRACE_MS;
     if (now > s.deadline + grace + 300 && syncedFor !== s.deadline) {
       syncedFor = s.deadline;
@@ -49004,46 +49283,40 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     canvas.getContext("2d").drawImage(source, 0, 0);
     return canvas;
   }
-  const MATCH_MAX = DUEL_ROUNDS.length * DUEL_MAX_ROUND * (1 + DUEL_MAX_SPEED_BONUS);
-  const ZERO_AT = 8; // % of the track before the zero line
-  function createLanes(totals, { locks = {}, who: list = [me(), them(totals)] } = {}) {
-    const lanes = list.map(who => {
-      const lane = el("div", `duel-lane ${who === me() ? "is-you" : "is-them"}`);
-      lane.style.setProperty("--me", colorOf(who));
-      const ava = el("span", "duel-ava");
-      ava.append(tentOf(who));
-      const name = el("span", "duel-player-name", label(who));
-      if (isParty() && who !== me()) name.append(el("span", "duel-lane-place", placeText(placeIn(totals, who))));
-      if (locks[who]) name.append(el("span", "duel-lock", t("duel.locked")));
-      if (state()?.gone?.[who]) name.append(el("span", "duel-lock is-gone", t("duel.party.left")));
-      const total = totals[who] || 0;
-      const track = el("div", "duel-track");
-      const at = total >= 0 ? ZERO_AT + (100 - ZERO_AT) * Math.min(1, total / MATCH_MAX) : ZERO_AT * Math.max(0, 1 + total / 1000);
-      const fill = el("i", total >= 0 ? "duel-fill" : "duel-fill is-negative");
-      fill.style.left = `${Math.min(at, ZERO_AT)}%`;
-      fill.style.width = `${Math.abs(at - ZERO_AT)}%`;
-      const dot = el("i", "duel-pos");
-      dot.style.left = `${at}%`;
-      track.append(el("i", "duel-zero"), fill, dot);
-      const body = el("div", "duel-lane-body");
-      body.append(name, track);
-      lane.append(ava, body, el("strong", `duel-player-score${total < 0 ? " is-negative" : ""}`, num(total)));
-      return lane;
-    });
-    return lanes;
-  }
   // A Party's place of a player on these totals.
   const placeIn = (totals, who) => standings({ ...state(), totals }).find(entry => entry.seat === who)?.place || 1;
-  // Under the two lanes in a Party: everyone's place, in order (1 ANA · 2 YOU · 3 BEN).
-  function createPlaces(totals) {
-    const row = el("div", "duel-places");
-    standings({ ...state(), totals }).forEach(({ seat, place }) => {
-      const item = el("span", `duel-place${seat === me() ? " is-you" : ""}${state().gone?.[seat] ? " is-gone" : ""}`);
-      item.style.setProperty("--me", colorOf(seat));
-      item.append(el("b", "", String(place)), el("span", "", label(seat)));
-      row.append(item);
+  // The tally board (8 December 2026, team choice C / C2 from mockups/versus-readable): a paper
+  // strip on a leather strap. 1v1: your score big on the left, theirs on the right, the round
+  // and the clock in the middle, a tug bar (your share of the points) and one sentence for the
+  // lead. A Party: the round and clock on a row, then one column per player in the order of
+  // the standings (yours a printed chip), a share bar and the same sentence. The clock is the
+  // pencil line along the bottom (.duel-clock).
+  const roundNode = document.getElementById("duelRoundLabel");
+  const timeNode = top.querySelector(".duel-clock-time");
+  const inkOf = who => `color-mix(in srgb, ${colorOf(who)} 52%, #1a1030)`;
+  function sideOf(who, totals, locks, className = "") {
+    const side = el("div", `duel-tally-side ${className}`);
+    side.style.setProperty("--me", colorOf(who));
+    side.style.setProperty("--ink-me", inkOf(who));
+    const text = el("div", "duel-tally-text");
+    const total = totals[who] || 0;
+    text.append(el("b", `duel-tally-score${total < 0 ? " is-negative" : ""}`, num(total)), el("small", "duel-tally-name", label(who)));
+    const tag = state()?.gone?.[who] ? t("duel.party.left") : locks[who] ? t("duel.locked") : "";
+    if (tag) text.append(el("span", `duel-tally-tag${state()?.gone?.[who] ? " is-gone" : ""}`, tag));
+    side.append(tentOf(who), text);
+    return side;
+  }
+  // One segment per player, in standings order, as wide as their share of the points (below 0 counts as 0).
+  function shareBar(order, totals) {
+    const bar = el("div", "duel-tally-share");
+    const sum = order.reduce((all, who) => all + Math.max(0, totals[who] || 0), 0);
+    order.forEach(who => {
+      const part = el("span", who === me() ? "is-you" : "");
+      part.style.setProperty("--me", colorOf(who));
+      part.style.width = `${sum ? Math.max(0, totals[who] || 0) / sum * 100 : 100 / order.length}%`;
+      bar.append(part);
     });
-    return row;
+    return bar;
   }
   function renderTop() {
     const s = state();
@@ -49055,16 +49328,34 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const totals = Object.fromEntries(seats().map(who => [who, s.totals[who] - (held?.[who]?.points || 0)]));
     const locks = Object.fromEntries(seats().map(who => [who, (s.phase === "play" && s.locked?.[who]) || (s.phase === "intro" && s.ready?.[who])]));
     const rival = them(totals);
-    lanesNode.replaceChildren(...createLanes(totals, { locks }), ...(isParty() ? [createPlaces(totals)] : []));
-    document.getElementById("duelRoundLabel").textContent = t("duel.roundShort", { n: s.round + 1, total: DUEL_ROUNDS.length });
+    roundNode.textContent = t("duel.roundShort", { n: s.round + 1, total: DUEL_ROUNDS.length });
+    const mid = el("div", "duel-tally-mid");
+    mid.append(roundNode, timeNode);
+    const board = el("div", `duel-tally ${isParty() ? "is-party" : "is-duo"}`);
+    if (isParty()) {
+      const order = standings({ ...s, totals }).map(entry => entry.seat);
+      const cols = el("div", "duel-tally-cols");
+      cols.style.setProperty("--n", order.length);
+      order.forEach(who => {
+        const col = sideOf(who, totals, locks, `is-col${who === me() ? " is-you" : ""}${s.gone?.[who] ? " is-gone" : ""}`);
+        col.prepend(el("span", "duel-tally-place", placeText(placeIn(totals, who))));
+        cols.append(col);
+      });
+      board.append(mid, cols, shareBar(order, totals));
+    } else {
+      const row = el("div", "duel-tally-row");
+      row.append(sideOf(me(), totals, locks, "is-you"), mid, sideOf(rival, totals, locks, "is-them"));
+      board.append(row, shareBar([me(), rival], totals));
+    }
     const gap = totals[me()] - totals[rival];
-    const lead = leadNode;
     const place = placeIn(totals, me());
-    lead.textContent = gap > 0 ? t("duel.youLeadBy", { n: num(gap) })
-      : gap < 0 ? (isParty() ? t("duel.party.behind", { place: placeText(place), n: num(-gap), name: nameOf(rival) }) : t("duel.theyLeadBy", { name: nameOf(rival), n: num(-gap) }))
-      : t("duel.level");
-    lead.title = lead.textContent;
-    lead.dataset.who = gap > 0 ? "you" : gap < 0 ? "them" : "";
+    leadNode.textContent = gap > 0 ? t("duel.board.youLead", { n: num(gap) })
+      : gap < 0 ? (isParty() ? t("duel.board.behind", { place: placeText(place), n: num(-gap), name: nameOf(rival) }) : t("duel.board.theyLead", { name: nameOf(rival), n: num(-gap) }))
+      : t("duel.board.level");
+    leadNode.title = leadNode.textContent;
+    leadNode.dataset.who = gap > 0 ? "you" : gap < 0 ? "them" : "";
+    board.append(leadNode);
+    lanesNode.replaceChildren(board);
   }
 
   function renderPanel() {
@@ -49113,26 +49404,9 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     else if (s.phase === "reveal") renderReveal();
     placeScores();
   }
-  // On a phone the scores sit in the sheet, under the question (29 November 2026, team
-  // request, mockups/versus-phone): the top keeps only the round and the clock, so the globe
-  // gets the room. The lanes and the lead are the same nodes as in the top bar (renderTop
-  // keeps filling them), moved; on a computer they stay in the top bar.
-  const scoresBox = el("div", "duel-scores");
-  function placeScores() {
-    const lanes = lanesNode;
-    const lead = leadNode;
-    const phone = matchMedia("(max-width: 760px)").matches;
-    const inSheet = phone && ["pick", "intro", "play", "bid", "name", "reveal"].includes(state()?.phase) && panel.childElementCount;
-    if (!inSheet) {
-      if (lanes.parentNode !== top) { top.querySelector(".duel-top-row").append(lead); top.querySelector(".duel-clock").before(lanes); }
-      scoresBox.remove();
-      return;
-    }
-    if (lanes.parentNode !== scoresBox) scoresBox.append(lead, lanes);
-    const after = panel.querySelector(":scope > .duel-question") || panel.querySelector(":scope > .duel-head");
-    if (after) after.after(scoresBox);
-    else panel.prepend(scoresBox);
-  }
+  // The scores stay in the top bar, on a phone too (8 December 2026: the tally board is low
+  // enough; from 29 November they sat in the sheet).
+  function placeScores() {}
 
   // Where the globe looks when a round starts.
   function focusRound(round) {
@@ -49153,7 +49427,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
 
   const head = (kicker, title, note) => {
     const box = el("div", "duel-head");
-    box.append(el("span", "duel-kicker", kicker), el("h2", "duel-title", title));
+    box.append(typeof kicker === "string" ? el("span", "duel-kicker", kicker) : kicker, el("h2", "duel-title", title));
     if (note) box.append(el("p", "duel-note", note));
     return box;
   };
@@ -49161,7 +49435,12 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const s = state();
     const round = s.rounds[s.round];
     const style = round?.style || DUEL_ROUNDS[s.round];
-    return `${t("duel.roundOf", { n: s.round + 1, total: DUEL_ROUNDS.length })} · ${styleName(style)}${round?.category ? ` · ${categoryName(round.category)}` : ""}`;
+    // One row (8 December 2026, the type rule): ROUND 1/5 · HIGHS & LOWS in the pixel font,
+    // the category as a small tag in the reading font beside it.
+    const row = el("div", "duel-kick");
+    row.append(el("span", "duel-kicker", `${t("duel.roundShort", { n: s.round + 1, total: DUEL_ROUNDS.length })} · ${styleName(style)}`));
+    if (round?.category) row.append(el("span", "duel-cat-tag", categoryName(round.category)));
+    return row;
   };
   const leaveLink = () => button(t("duel.leave"), "duel-link", leaveMatch);
 
@@ -49510,8 +49789,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const { high, leader, turn } = s.bid;
     const mine = turn === me();
     const parts = [head(roundKicker(), t("duel.task.bid")), questionBlock(round)];
-    const standing = el("div", "duel-auction");
-    standing.append(el("span", "duel-kicker", t("duel.highest")), el("strong", "duel-count", high ? String(high) : "–"),
+    const standing = el("div", "duel-auction duel-hero");
+    standing.append(el("span", "duel-kicker", t("duel.highest")), el("strong", "duel-hero-number", high ? String(high) : "–"),
       el("small", "duel-detail", leader ? (leader === me() ? t("duel.youLead") : t("duel.theyLead", { name: nameOf(leader) })) : t("duel.noBidYet")));
     // A Party: who's out of the auction (they passed after a bid).
     const out = (s.bid.out || []).filter(who => !s.gone?.[who]);
@@ -49784,11 +50063,15 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       el("p", "duel-bidline", isParty()
         ? t("duel.party.bids", { list: seats().map(who => `${label(who)} ${bids[who] ?? "–"}`).join(" · ") })
         : t("duel.bidsWere", { you: bids[me()] ?? "–", them: bids[them()] ?? "–", name: nameOf(them()) })),
-      el("div", "duel-count", `${named.length} / ${bid}`)
     ];
+    const hero = el("div", "duel-hero");
+    const count = el("strong", "duel-hero-number");
+    count.append(String(named.length), el("small", "", ` / ${bid}`));
+    hero.append(el("span", "duel-kicker", t("duel.named")), count, strikesRow(s.bid.wrongs || []));
     const chips = el("div", "duel-chips");
     named.forEach(iso => chips.append(chip(COUNTRY.get(iso), "is-right")));
-    parts.push(strikesRow(s.bid.wrongs || []), chips);
+    if (named.length) hero.append(chips);
+    parts.push(hero);
     if (mine) {
       parts.push(el("p", "duel-hint", t("duel.nameHint", { n: BID_STRIKES })));
       parts.push(countryEntry(nameCountry, t("duel.typeName"), !ready));
@@ -49837,11 +50120,15 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     box.append(el("span", "duel-kicker", t("duel.answer")));
     if (round.style === "pin") box.append(el("p", "", t("duel.pinAnswer")));
     if (round.style === "highs") {
+      // The unit once under the heading, then rank, country and the bare number per row:
+      // "4.43 World Cups per million people" three times did not fit a phone.
       const stat = getStat(round.question.stat);
+      const bare = !stat.unit || stat.unit === "%" || stat.prefix;
+      if (!bare) box.append(el("p", "duel-answer-unit", unitText(stat.unit)));
       const list = el("ol", "duel-answer-top");
-      (r.answer.top || [{ iso: r.answer.iso, value: r.answer.value }]).forEach(({ iso, value }) => {
-        const item = el("li", "");
-        item.append(chip(COUNTRY.get(iso), iso === r.answer.iso ? "is-right" : ""), el("span", "duel-answer-top-value", formatValue(stat, value)));
+      (r.answer.top || [{ iso: r.answer.iso, value: r.answer.value }]).forEach(({ iso, value }, i) => {
+        const item = el("li", iso === r.answer.iso ? "is-right" : "");
+        item.append(el("span", "duel-answer-rank", `#${i + 1}`), chip(COUNTRY.get(iso), iso === r.answer.iso ? "is-right" : ""), el("span", "duel-answer-top-value", bare ? formatValue(stat, value) : formatValue(stat, value, { unit: false }) + (stat.unit.startsWith("%") ? "%" : "")));
         list.append(item);
       });
       box.append(list);
@@ -50035,14 +50322,6 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     });
     chatSeen.at = Math.max(chatSeen.at, newest);
   }
-  // The end screen is rebuilt when anything changes (a sticker, a rematch vote): stay on the
-  // page you swiped to.
-  function keepPage(pages) {
-    const old = panel.querySelector(":scope > .duel-pages");
-    if (!old?.scrollLeft) return;
-    const left = old.scrollLeft;
-    requestAnimationFrame(() => { pages.style.scrollBehavior = "auto"; pages.scrollLeft = left; pages.style.scrollBehavior = ""; });
-  }
   // Pop-ups for stickers as they arrive, everyone's (yours too), with who sent it. Stickers
   // already in the match when you open it don't play again.
   let emotesSeen = { match: null, at: 0 };
@@ -50142,14 +50421,22 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       return;
     }
     const verdict = r.winner === me() ? t("duel.youWin") : r.winner ? t("duel.theyWin", { name: nameOf(r.winner) }) : t("duel.draw");
+    // Your points, big (8 December 2026, Big signal); everyone else in columns under it.
+    const mine = r[me()] || { points: 0 };
+    const hero = el("div", `duel-hero is-points${mine.points > 0 ? "" : " is-zero"}`);
+    hero.append(el("span", "duel-kicker", t("duel.yourPoints")), el("strong", "duel-hero-number", `${mine.points > 0 ? "+" : ""}${num(mine.points)}`));
+    if (mine.base > 0 && mine.points !== mine.base) hero.append(el("small", "duel-detail", t("duel.speed", { base: num(mine.base), x: (mine.points / mine.base).toFixed(2) })));
+    hero.append(el("small", "duel-detail is-what", mine.gone ? t("duel.party.left") : detail(round, mine, me())));
+    if (round.style === "paint") hero.append(el("small", "duel-detail", t("duel.paintCount", { n: (mine.countries || []).length })));
     const columns = cols();
-    for (const who of order) {
+    columns.dataset.n = String(order.length - 1);
+    for (const who of order.filter(who => who !== me())) {
       const side = column(who, `duel-side${r.winner === who ? " is-winner" : ""}`);
       side.append(el("span", "duel-kicker", label(who)), pointsLine(r[who]), el("small", "duel-detail", r[who]?.gone ? t("duel.party.left") : detail(round, r[who], who)));
       if (round.style === "paint") side.append(el("small", "duel-detail", t("duel.paintCount", { n: (r[who]?.countries || []).length })));
       columns.append(side);
     }
-    const parts = [head(roundKicker(), verdict), columns];
+    const parts = [head(roundKicker(), verdict), hero, columns];
     if (round.style === "paint" && paintView) {
       const toggle = el("div", "duel-toggle");
       [me(), ...others()].forEach(who => toggle.append(button(label(who), paintView === who ? "is-on" : "", () => {
@@ -50167,173 +50454,157 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     fillPanel(...parts);
   }
 
-  // After the match, a screen of its own in two pages (18 November 2026, the standard of the
-  // end of the day): first the finale, both tents with the winner raised, the margin, the
-  // lanes, a bar per round in the colour of whoever won it (only now), and SHARE; then every
-  // round with one line on what happened. HOME and NEW MATCH under both.
+  // After the match: a fight poster that makes you want another go (8 December 2026, team
+  // choice A from mockups/versus-end). On a leather-framed sheet: who took it as a headline,
+  // the explorers face to face with the winner raised and crowned on a printed plinth, one
+  // line on the margin, a blinking light when someone else wants a rematch, and one big
+  // rematch button whose words follow the result. Stickers are a small tray, the chat one
+  // dashed line that opens on a tap, SHARE and the lobby quiet links. The rounds sit beside
+  // (computer) or under (phone) the poster as a tally: tap a row for what happened.
+  let doneOpenRow = { match: null, index: -1 };
+  let doneChatOpen = null;
   function renderDone() {
     const s = state();
     globe.setClickable(false);
     if (localKey !== `${match.id}:done`) { localKey = `${match.id}:done`; clearGlobe(); }
-    if (isParty()) { renderPartyDone(s); return; }
+    const list = isParty() ? standings(s) : null;
     let winner = null;
-    if (s.left) winner = OTHER[s.left];
+    if (list) winner = list.filter(entry => entry.place === 1).length === 1 ? list[0].seat : null;
+    else if (s.left) winner = OTHER[s.left];
     else if (s.totals.a !== s.totals.b) winner = s.totals.a > s.totals.b ? "a" : "b";
     else if (s.wins.a !== s.wins.b) winner = s.wins.a > s.wins.b ? "a" : "b";
-    const gap = Math.abs(s.totals[me()] - s.totals[them()]);
-    const title = s.left ? (s.left === me() ? t("duel.youLeft") : t("duel.theyLeft", { name: nameOf(s.left) }))
-      : winner === me() ? t("duel.youWinBy", { n: num(gap) }) : winner ? t("duel.theyWinBy", { name: nameOf(winner), n: num(gap) }) : t("duel.drawMatch");
+    const order = list ? list.map(entry => entry.seat) : [me(), them()];
     const played = s.rounds.filter(round => round?.result);
-    const won = played.filter(round => round.result.winner === me()).length;
 
-    // Page 1: the finale.
-    const podium = el("div", "duel-podium");
-    const side = who => {
-      const box = el("div", `duel-podium-side ${who === me() ? "is-you" : "is-them"}${winner === who ? " is-winner" : ""}`);
-      const ava = el("span", "duel-ava is-big");
+    // The poster.
+    const sheet = el("div", "duel-poster-sheet");
+    const top = el("div", "duel-poster-top");
+    top.append(el("span", "duel-kicker", isParty() ? t("duel.party.matchOver", { n: seats().length }) : t("duel.matchOver")));
+    const h2h = !isParty() && s.versus?.h2h;
+    if (h2h) {
+      const mine = (h2h[me()] || 0) + (winner === me() ? 1 : 0);
+      const theirs = (h2h[them()] || 0) + (winner === them() ? 1 : 0);
+      top.append(el("span", "duel-kicker", t("duel.end.series", { a: mine, b: theirs })));
+    }
+    const headline = s.left && !isParty() ? (s.left === me() ? t("duel.youLeft") : t("duel.theyLeft", { name: nameOf(s.left) }))
+      : winner === me() ? t("duel.end.youTake") : winner ? t("duel.end.theyTake", { name: nameOf(winner).toUpperCase() }) : t("duel.end.draw");
+    const title = el("h2", "duel-poster-title", headline);
+    title.style.setProperty("--me", colorOf(winner || me()));
+    const face = el("div", `duel-poster-face${isParty() ? " is-party" : ""}`);
+    face.dataset.n = String(order.length);
+    const fighter = who => {
+      const place = list?.find(entry => entry.seat === who)?.place;
+      const box = el("div", `duel-fighter${who === me() ? " is-you" : ""}${winner === who ? " is-winner" : ""}`);
+      box.style.setProperty("--me", colorOf(who));
+      if (place) box.dataset.place = String(place);
+      const ava = el("span", "duel-fighter-ava");
       ava.append(tentOf(who));
-      box.append(el("span", "duel-crown", winner === who ? "♛" : ""), ava, el("span", "duel-player-name", who === me() ? t("duel.you") : nameOf(who)), el("strong", "duel-podium-score", num(s.totals[who])));
+      const plinth = el("div", "duel-plinth");
+      plinth.append(el("strong", "duel-plinth-score", num(s.totals[who])), el("span", "duel-plinth-name", label(who)));
+      if (s.gone?.[who]) plinth.append(el("small", "duel-tally-tag", t("duel.party.left")));
+      box.append(el("span", "duel-crown", winner === who ? "♛" : list ? placeText(place) : ""), ava, plinth);
       return box;
     };
-    podium.append(side(me()), el("span", "duel-vs", "VS"), side(them()));
-    const lanes = el("div", "duel-lanes is-final");
-    lanes.append(...createLanes(s.totals));
-    const bars = el("div", "duel-round-bars");
-    played.forEach(round => bars.append(el("i", round.result.winner === me() ? "is-you" : round.result.winner ? "is-them" : "is-draw")));
-    const pages = el("div", "duel-pages");
-    const first = el("section", "duel-page");
-    const toRounds = button(t("duel.roundsNext"), "duel-link", () => pages.scrollTo({ left: pages.clientWidth, behavior: "smooth" }));
-    const note = el("p", "duel-fine");
-    note.append(t("duel.wonRounds", { n: won, total: played.length }), " · ", toRounds);
-    first.append(el("span", "duel-done-chip", t("duel.matchOver")), podium, el("h2", "duel-title duel-done-title", title), lanes, bars, note,
-      button(t("duel.shareResult"), "duel-go", shareResult));
+    if (isParty()) order.forEach(who => face.append(fighter(who)));
+    else face.append(fighter(me()), el("span", "duel-poster-vs", "VS"), fighter(them()));
+    sheet.append(top, title, face, el("p", "duel-poster-line", posterLine(s, list, winner, played)));
 
-    // Page 2: every round.
-    const second = el("section", "duel-page");
-    const table = el("div", "duel-table");
-    const legend = el("div", "duel-row is-head");
-    legend.append(el("span", "duel-kicker", t("duel.roundByRound")), el("span", "duel-kicker is-you", t("duel.you")), el("span", "duel-kicker is-them", nameOf(them())));
-    table.append(legend);
+    // The rematch: who is ready, the big button, the quiet links.
+    const rematch = inRematch();
+    const ready = rematch ? rematchReady(s).filter(who => who !== me()) : [];
+    if (ready.length) {
+      const live = el("p", "duel-poster-ready");
+      live.append(el("i"), isParty() ? t("duel.rematch.readyCount", { have: rematchReady(s).length, n: rematchIn(s).length }) : t("duel.end.readyLive", { name: nameOf(ready[0]) }));
+      sheet.append(live);
+    }
+    const mineReady = Boolean(s.rematch?.ready?.[me()]);
+    const ctaText = mineReady ? t("duel.rematch.readyBack") : winner === me() ? t("duel.end.defend") : winner ? t("duel.end.revenge") : t("duel.end.settle");
+    const cta = rematch ? button(ctaText, "duel-go duel-poster-go", () => toLobby(true))
+      : button(t("duel.newMatch"), "duel-go duel-poster-go", () => { forget(); hide(); create(seats().length); });
+    sheet.append(cta);
+    const tray = stickerBar();
+    tray.classList.add("is-tray");
+    const foot = el("div", "duel-poster-foot");
+    foot.append(tray, button(t("duel.end.share"), "duel-quiet", shareResult));
+    const foot2 = el("div", "duel-poster-foot");
+    const chatKey = `${match.id}:end`;
+    if (doneChatOpen === chatKey) foot2.append(chatEntry());
+    else foot2.append(button(t("duel.end.say"), "duel-chat-pill", () => {
+      doneChatOpen = chatKey;
+      renderPanel();
+      panel.querySelector(".duel-chat input")?.focus();
+    }));
+    foot2.append(rematch ? button(t("duel.rematch.toLobby"), "duel-quiet", () => toLobby(false))
+      : button(t("duel.menu"), "duel-quiet", () => { forget(); hide(); }));
+    sheet.append(foot, foot2);
+    const poster = el("section", "duel-poster");
+    poster.append(sheet);
+
+    // The rounds as a tally.
+    if (doneOpenRow.match !== match.id) doneOpenRow = { match: match.id, index: -1 };
+    const card = el("section", "duel-end-rounds");
+    const cardHead = el("div", "duel-end-rounds-head");
+    cardHead.append(el("span", "duel-kicker", t("duel.roundByRound")), el("span", "duel-kicker", t("duel.end.tapRow")));
+    const table = el("div", "duel-end-tally");
+    table.style.setProperty("--cols", String(order.length));
+    const th = el("div", "duel-end-row is-head");
+    th.append(el("span"), el("span"));
+    order.forEach(who => { const cell = el("span", "duel-kicker", who === me() ? t("duel.you").toUpperCase() : nameOf(who).toUpperCase()); cell.style.setProperty("--me", colorOf(who)); th.append(cell); });
+    table.append(th);
     s.rounds.forEach((round, index) => {
       if (!round?.result) return;
       const r = round.result;
-      const row = el("div", "duel-row");
-      const what = el("span", "duel-row-what");
-      what.append(el("b", "", `${index + 1}`), el("span", "", styleName(round.style)),
-        el("small", "", `${categoryName(round.category)} · ${t("duel.you")}: ${detail(round, r[me()], me())} · ${nameOf(them())}: ${detail(round, r[them()], them())}`));
-      row.append(what,
-        el("strong", `is-you${r.winner === me() ? " is-win" : ""}${r[me()].points < 0 ? " is-negative" : ""}`, num(r[me()].points)),
-        el("strong", `is-them${r.winner === them() ? " is-win" : ""}${r[them()].points < 0 ? " is-negative" : ""}`, num(r[them()].points)));
-      table.append(row);
-    });
-    second.append(table);
-    pages.append(first, second);
-
-    const dots = el("div", "duel-dots-pages");
-    dots.append(el("i", "is-on"), el("i"));
-    pages.addEventListener("scroll", () => {
-      const onSecond = pages.scrollLeft > pages.clientWidth / 2;
-      dots.children[0].classList.toggle("is-on", !onSecond);
-      dots.children[1].classList.toggle("is-on", onSecond);
-    }, { passive: true });
-    const actions = el("div", "duel-actions");
-    actions.append(...doneActions(2));
-    keepPage(pages);
-    fillPanel(pages, dots, stickerBar(), chatEntry(), actions);
-  }
-
-  // Under both end screens: REMATCH and BACK TO THE LOBBY (the lobby on the VERSUS card),
-  // with who's ready; without a rematch (someone left) the menu and a new lobby, as before.
-  function doneActions(size) {
-    if (!inRematch()) return [button(t("duel.menu"), "duel-go is-small is-ghost", () => { forget(); hide(); }), button(t("duel.newMatch"), "duel-go is-small is-ghost", () => { forget(); hide(); create(size); })];
-    const s = state();
-    const ready = rematchReady(s);
-    const others = ready.filter(seat => seat !== me());
-    const mine = Boolean(s.rematch?.ready?.[me()]);
-    const go = button(mine ? t("duel.rematch.readyBack") : t("duel.rematch.go"), "duel-go is-small", () => toLobby(true));
-    if (others.length) go.dataset.note = isParty() ? t("duel.rematch.readyCount", { have: ready.length, n: rematchIn(s).length }) : t("duel.rematch.wants", { name: nameOf(others[0]) });
-    const list = [go, button(t("duel.rematch.toLobby"), "duel-go is-small is-ghost", () => toLobby(false))];
-    if (go.dataset.note) list.unshift(el("p", "duel-fine duel-rematch-note", go.dataset.note));
-    return list;
-  }
-
-  // A Party's end, in the same two pages: the podium (everyone by place, the winner raised
-  // highest), your place in words, everyone's lanes, a bar per round in the colour of who
-  // won it, SHARE; then every round with everyone's points.
-  function renderPartyDone(s) {
-    const list = standings(s);
-    const mine = list.find(entry => entry.seat === me());
-    const winner = list.filter(entry => entry.place === 1).length === 1 ? list[0].seat : null;
-    const second = list.find(entry => entry.seat !== me());
-    const title = winner === me() ? t("duel.youWinBy", { n: num(mine.total - (second?.total || 0)) })
-      : t("duel.party.youFinish", { place: placeText(mine.place).toLowerCase(), n: seats().length });
-    const played = s.rounds.filter(round => round?.result);
-    const won = played.filter(round => round.result.winner === me()).length;
-
-    const podium = el("div", "duel-podium is-party");
-    podium.dataset.n = String(list.length);
-    list.forEach(({ seat, place, total }) => {
-      const box = el("div", `duel-podium-side${seat === me() ? " is-you" : " is-them"}${winner === seat ? " is-winner" : ""}`);
-      box.style.setProperty("--me", colorOf(seat));
-      box.dataset.place = String(place);
-      const ava = el("span", "duel-ava is-big");
-      ava.append(tentOf(seat));
-      box.append(el("span", "duel-crown", winner === seat ? "♛" : placeText(place)), ava, el("span", "duel-player-name", label(seat)), el("strong", "duel-podium-score", num(total)));
-      if (s.gone?.[seat]) box.append(el("small", "duel-detail", t("duel.party.left")));
-      podium.append(box);
-    });
-    const lanes = el("div", "duel-lanes is-final");
-    lanes.append(...createLanes(s.totals, { who: list.map(entry => entry.seat) }));
-    const bars = el("div", "duel-round-bars");
-    played.forEach(round => {
-      const bar = el("i", round.result.winner === me() ? "is-you" : round.result.winner ? "is-them" : "is-draw");
-      if (round.result.winner) bar.style.background = colorOf(round.result.winner);
-      bars.append(bar);
-    });
-    const pages = el("div", "duel-pages");
-    const first = el("section", "duel-page");
-    const toRounds = button(t("duel.roundsNext"), "duel-link", () => pages.scrollTo({ left: pages.clientWidth, behavior: "smooth" }));
-    const note = el("p", "duel-fine");
-    note.append(t("duel.wonRounds", { n: won, total: played.length }), " · ", toRounds);
-    first.append(el("span", "duel-done-chip", t("duel.party.matchOver", { n: seats().length })), podium, el("h2", "duel-title duel-done-title", title), lanes, bars, note,
-      button(t("duel.shareResult"), "duel-go", shareResult));
-
-    const secondPage = el("section", "duel-page");
-    const table = el("div", "duel-table is-party");
-    table.style.setProperty("--cols", String(list.length));
-    const legend = el("div", "duel-row is-head");
-    legend.append(el("span", "duel-kicker", t("duel.roundByRound")));
-    list.forEach(({ seat }) => { const cell = el("span", "duel-kicker", label(seat)); cell.style.color = colorOf(seat); legend.append(cell); });
-    table.append(legend);
-    s.rounds.forEach((round, index) => {
-      if (!round?.result) return;
-      const r = round.result;
-      const row = el("div", "duel-row");
-      const what = el("span", "duel-row-what");
-      what.append(el("b", "", `${index + 1}`), el("span", "", styleName(round.style)), el("small", "", `${categoryName(round.category)} · ${t("duel.you")}: ${detail(round, r[me()], me())}`));
-      row.append(what);
-      list.forEach(({ seat }) => {
-        const points = r[seat]?.points || 0;
-        const cell = el("strong", `${r.winner === seat ? "is-win" : ""}${points < 0 ? " is-negative" : ""}`, num(points));
-        if (r.winner === seat) cell.style.color = colorOf(seat);
+      const row = el("button", `duel-end-row${doneOpenRow.index === index ? " is-open" : ""}`);
+      row.type = "button";
+      row.setAttribute("aria-expanded", String(doneOpenRow.index === index));
+      row.append(el("span", "duel-end-n", String(index + 1)), el("span", "duel-end-name", styleName(round.style)));
+      order.forEach(who => {
+        const points = r[who]?.points || 0;
+        const cell = el("b", `${r.winner === who ? "is-win" : ""}${points < 0 ? " is-negative" : ""}`, num(points));
+        cell.style.setProperty("--me", colorOf(who));
         row.append(cell);
+      });
+      if (doneOpenRow.index === index) {
+        const more = el("span", "duel-end-more");
+        more.append(el("small", "", categoryName(round.category)));
+        order.forEach(who => {
+          const line = el("span", "");
+          line.append(el("b", "", `${who === me() ? t("duel.you") : nameOf(who)}: `), r[who]?.gone ? t("duel.party.left") : detail(round, r[who], who));
+          more.append(line);
+        });
+        row.append(more);
+      }
+      row.addEventListener("click", () => {
+        sounds.playClick();
+        doneOpenRow.index = doneOpenRow.index === index ? -1 : index;
+        renderPanel();
       });
       table.append(row);
     });
-    secondPage.append(table);
-    pages.append(first, secondPage);
-    const dots = el("div", "duel-dots-pages");
-    dots.append(el("i", "is-on"), el("i"));
-    pages.addEventListener("scroll", () => {
-      const onSecond = pages.scrollLeft > pages.clientWidth / 2;
-      dots.children[0].classList.toggle("is-on", !onSecond);
-      dots.children[1].classList.toggle("is-on", onSecond);
-    }, { passive: true });
-    const size = seats().length;
-    const actions = el("div", "duel-actions");
-    actions.append(...doneActions(size));
-    keepPage(pages);
-    fillPanel(pages, dots, stickerBar(), chatEntry(), actions);
+    card.append(cardHead, table);
+    const wrap = el("div", "duel-end-wrap");
+    wrap.append(poster, card);
+    const old = panel.querySelector(":scope > .duel-end-wrap");
+    const keep = old?.scrollTop || 0;
+    fillPanel(wrap);
+    if (keep) wrap.scrollTop = keep;
+  }
+  // One line under the fighters: the margin, and your best round or what comes next.
+  function posterLine(s, list, winner, played) {
+    const best = played.reduce((top, round) => ((round.result[me()]?.points || 0) > (top?.result[me()]?.points || 0) ? round : top), null);
+    const bestText = best && best.result[me()].points > 0 ? t("duel.end.best", { round: styleName(best.style), n: num(best.result[me()].points) }) : "";
+    if (list) {
+      const mine = list.find(entry => entry.seat === me());
+      if (winner === me()) return t("duel.end.partyWon", { n: num(mine.total - (list[1]?.total || 0)) });
+      const ahead = list.filter(entry => entry.total > mine.total).pop();
+      const line = t("duel.end.partyPlace", { place: placeText(mine.place).toLowerCase(), size: list.length, n: num((ahead?.total || mine.total) - mine.total), name: ahead ? nameOf(ahead.seat) : "" });
+      return bestText ? `${line} ${bestText}` : line;
+    }
+    if (s.left) return "";
+    const gap = num(Math.abs(s.totals[me()] - s.totals[them()]));
+    if (winner === me()) return t("duel.end.wonLine", { n: gap, name: nameOf(them()) });
+    if (winner) return `${t("duel.end.lostLine", { n: gap, name: nameOf(winner) })}${bestText ? ` ${bestText}` : ""}`;
+    return t("duel.end.drawLine");
   }
 
   // The match in a few lines to send a friend: the score, and a square per round in the
