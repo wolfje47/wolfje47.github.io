@@ -4867,7 +4867,7 @@ h1, h2, h3 { font-weight: normal; }
 .main-menu .menu-hero { display: grid; gap: 10px; }
 .lobby-kicker { color: var(--muted); font: 7px var(--font-display); letter-spacing: var(--ls-pixel); }
 .hero-join { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.hero-join-field { min-width: 0; padding: 10px 12px; border: 2px solid color-mix(in srgb, var(--tile) 40%, transparent); border-radius: 10px; background: rgba(10, 15, 30, 0.6); color: var(--text); font: 12px var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.hero-join-field { min-width: 0; padding: 10px 12px; border: 2px solid color-mix(in srgb, var(--tile) 40%, transparent); border-radius: 10px; background: rgba(10, 15, 30, 0.6); color: var(--text); font: 12px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: uppercase; }
 .hero-join-field::placeholder { color: var(--faint); font: 12px var(--font-body); letter-spacing: 0; text-transform: none; }
 .hero-join-field:focus { border-color: var(--tile); outline: none; }
 .hero-lobby { grid-column: 1 / -1; display: grid; gap: 8px; }
@@ -4893,7 +4893,7 @@ h1, h2, h3 { font-weight: normal; }
 .lobby-invite [hidden] { display: none; }
 .lobby-code { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 8px 12px; border: 2px dashed color-mix(in srgb, var(--tile) 60%, transparent); border-radius: 10px; background: rgba(10, 15, 30, 0.5); }
 .lobby-code small { color: var(--muted); font: 7px var(--font-display); letter-spacing: var(--ls-pixel); }
-.lobby-code b { color: var(--tile); font: 16px var(--font-display); letter-spacing: 0.18em; }
+.lobby-code b { color: var(--tile); font: 16px var(--font-display); letter-spacing: var(--ls-pixel); }
 
 .lobby-stats { --panel-c: #c58cff; position: fixed; left: 20px; top: 50%; z-index: 2; width: 270px; padding: 14px; border: 1px solid color-mix(in srgb, var(--panel-c) 40%, transparent); border-radius: 18px; background: rgba(10, 15, 30, 0.86); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); transform: translateY(-50%); pointer-events: auto; }
 .lobby-stats[hidden] { display: none; }
@@ -5275,7 +5275,7 @@ h1, h2, h3 { font-weight: normal; }
 .supply-card { position: relative; width: min(360px, calc(100% - 32px)); box-sizing: border-box; display: grid; justify-items: center; gap: 8px; padding: 22px 18px 18px; border: 2px solid var(--rar); border-radius: 20px; background: rgba(8, 12, 26, 0.94); box-shadow: 0 0 80px color-mix(in srgb, var(--rar) 40%, transparent); text-align: center; animation: supply-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); }
 .supply-card[hidden] { display: none; }
 @keyframes supply-pop { from { transform: translateY(20px) scale(0.6); opacity: 0; } }
-.supply-rarity { color: var(--rar); font: 10px var(--font-display); letter-spacing: 0.2em; }
+.supply-rarity { color: var(--rar); font: 10px var(--font-display); letter-spacing: var(--ls-pixel); }
 .supply-item { width: 160px; height: 160px; image-rendering: pixelated; }
 .supply-card h2 { margin: 0; font: 14px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: uppercase; }
 .supply-card p { margin: 0; color: var(--muted); font: 14px var(--font-body); }
@@ -8068,6 +8068,11 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
     max-height: calc(100dvh - var(--duel-board-bottom, 108px) - 28px);
   }
 }
+
+/* The pixel font has one spacing everywhere (8 December 2026, team: the Versus lobby code ran
+   at 0.18em and looked off next to the rest). The stamp in the corner of the menu card
+   (PARTY · 4, 1V1) no longer sits on a long title: the title wraps before it. */
+.main-menu .menu-bottom .hero-card:not(.is-overview) #heroTitle { padding-right: 112px; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
