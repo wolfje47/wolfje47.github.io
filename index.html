@@ -8053,6 +8053,22 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 }
 body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeArchiveButton):hover { background: var(--pr-paper-hover); }
 
+/* ---------- Versus on a computer: cards below the tally board (8 December 2026, team bug
+   report: in a Party of 4 the question card covered the board). The board's height varies
+   (a Party's is twice a 1v1's), so duel-view.js publishes where it ends (--duel-board-bottom)
+   and every card during a match starts 12 px under it; the centred question card is centred
+   in the space that is left. ---------- */
+@media (min-width: 761px) {
+  .duel-view:is([data-phase="pick"], [data-phase="play"], [data-phase="bid"], [data-phase="name"], [data-phase="reveal"]) #duelPanel {
+    top: max(120px, var(--duel-side-top, 120px));
+    max-height: calc(100dvh - max(120px, var(--duel-side-top, 120px)) - 16px);
+  }
+  .duel-view[data-phase="intro"] #duelPanel {
+    top: calc((100dvh + var(--duel-board-bottom, 108px)) / 2);
+    max-height: calc(100dvh - var(--duel-board-bottom, 108px) - 28px);
+  }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -49410,10 +49426,17 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   // sheet on a phone. Before and after a match (the panel in the middle) it stays centred.
   function frameGlobe() {
     if (!open) return;
+    // Where the tally board ends, for the CSS: every card sits below it (a Party's board is
+    // twice as tall as a 1v1's, and the question card used to cover it, 8 December 2026).
+    const boardBottom = top.hidden ? 0 : top.getBoundingClientRect().bottom;
+    view.style.setProperty("--duel-board-bottom", `${Math.round(boardBottom)}px`);
+    // The side panel only moves down when it is under the board (not on a wide screen).
+    const under = !top.hidden && panel.getBoundingClientRect().left < top.getBoundingClientRect().right + 8;
+    view.style.setProperty("--duel-side-top", `${under ? Math.round(boardBottom) + 12 : 120}px`);
     const centred = ["start", "lobby", "done", "intro", "versus"].includes(view.dataset.phase) || !panel.childElementCount;
     if (centred) { globe.setViewShift(0); globe.setViewShiftY(0); return; }
     if (matchMedia("(max-width: 760px)").matches) {
-      const topBottom = top.hidden ? 0 : top.getBoundingClientRect().bottom;
+      const topBottom = boardBottom;
       view.style.setProperty("--duel-top-bottom", `${Math.round(topBottom + 8)}px`);
       const sheetTop = panel.getBoundingClientRect().top;
       globe.setViewShift(0);
