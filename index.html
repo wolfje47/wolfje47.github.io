@@ -15275,6 +15275,47 @@ const NL_TEXT = {
   "Sour": "Zuur",
   "Bitter": "Bitter",
   "Umami": "Umami",
+  // Versus, 8 December 2026 (more Highs & Lows and Iceberg)
+  "Name one of the five 'mother sauces' of French cooking.": "Noem een van de vijf 'moedersauzen' van de Franse keuken.",
+  "Name one of the five boroughs of New York City.": "Noem een van de vijf stadsdelen (boroughs) van New York.",
+  "Name one of the thirteen British colonies that became the first US states.": "Noem een van de dertien Britse koloniën die de eerste staten van de VS werden.",
+  "Name a country whose currency is called the dinar.": "Noem een land waarvan de munt dinar heet.",
+  "Name a country whose currency is called the rupee.": "Noem een land waarvan de munt roepie heet.",
+  "Name a country whose currency is called the peso.": "Noem een land waarvan de munt peso heet.",
+  "Name one of the ten biggest lakes in the world.": "Noem een van de tien grootste meren ter wereld.",
+  "Name one of the ten highest mountains in the world.": "Noem een van de tien hoogste bergen ter wereld.",
+  "Name one of the 'Big Five' animals of an African safari.": "Noem een van de 'Big Five', de vijf grote dieren van een Afrikaanse safari.",
+  "Name one of the five oceans.": "Noem een van de vijf oceanen.",
+  "Name a country that has won the men's European Championship in football (the Euros).": "Noem een land dat het EK voetbal voor mannen heeft gewonnen.",
+  "Name a country with one of Europe's 'Big Five' football leagues.": "Noem een land met een van de vijf grote voetbalcompetities van Europa.",
+  "Name one of the eleven Formula 1 teams of 2026.": "Noem een van de elf Formule 1-teams van 2026.",
+  "Name one of the New Seven Wonders of the World (chosen in 2007).": "Noem een van de nieuwe zeven wereldwonderen (gekozen in 2007).",
+  "Name an app owned by Meta, the company behind Facebook (other than Facebook).": "Noem een app van Meta, het bedrijf achter Facebook (behalve Facebook zelf).",
+  "Which country had the coolest summer in 2025 (the coldest 'warmest month')?": "Welk land had in 2025 de koelste zomer (de koudste 'warmste maand')?",
+  "Caspian Sea": "Kaspische Zee",
+  "Lake Superior": "Bovenmeer",
+  "Lake Victoria": "Victoriameer",
+  "Lake Michigan": "Michiganmeer",
+  "Lake Huron": "Huronmeer",
+  "Lake Baikal": "Baikalmeer",
+  "Lake Tanganyika": "Tanganyikameer",
+  "Lake Malawi": "Malawimeer",
+  "Great Bear Lake": "Grote Berenmeer",
+  "Great Slave Lake": "Grote Slavenmeer",
+  "Pacific Ocean": "Grote Oceaan",
+  "Atlantic Ocean": "Atlantische Oceaan",
+  "Indian Ocean": "Indische Oceaan",
+  "Arctic Ocean": "Noordelijke IJszee",
+  "Southern Ocean": "Zuidelijke Oceaan",
+  "Lion": "Leeuw",
+  "Elephant": "Olifant",
+  "Leopard": "Luipaard",
+  "Rhino": "Neushoorn",
+  "Buffalo": "Buffel",
+  "Great Wall of China": "Chinese Muur",
+  "Christ the Redeemer": "Christus de Verlosser",
+  "Colosseum": "Colosseum",
+  "Tomato": "Tomaat",
 };
 
 // Highs & Lows stats (extremes.js STAT_WORDS): a name and the two standard questions.
@@ -15424,6 +15465,7 @@ const NL_STATS = {
   farmland: {"name":"Land voor landbouw","highest":"Waar wordt het grootste deel van het land gebruikt voor landbouw?","lowest":"Waar wordt het kleinste deel van het land gebruikt voor landbouw?"},
   arable: {"name":"Land voor gewassen","highest":"Waar wordt het grootste deel van het land gebruikt voor gewassen?","lowest":"Waar wordt het kleinste deel van het land gebruikt voor gewassen?"},
   protected: {"name":"Beschermd land en zee","highest":"Welk land beschermt het grootste deel van zijn land en zee?","lowest":"Welk land beschermt het kleinste deel van zijn land en zee?"},
+  arablepp: {"name":"Akkerland per persoon","highest":"Waar is er het meeste land om gewassen te telen per persoon?","lowest":"Waar is er het minste land om gewassen te telen per persoon?"},
   farmlandpp: {"name":"Landbouwgrond per persoon","highest":"Waar is er de meeste landbouwgrond per persoon?","lowest":"Waar is er de minste landbouwgrond per persoon?"},
   fertilizer: {"name":"Kunstmest op akkers","highest":"Waar gebruiken boeren de meeste kunstmest?","lowest":"Waar gebruiken boeren de minste kunstmest?"},
   neighbours: {"name":"Buurlanden","highest":"Welk land heeft de meeste buurlanden?","lowest":"Welk land heeft de minste buurlanden?"},
@@ -28866,7 +28908,8 @@ const STATS = {
   onions: {"name":"Onions","unit":"kg per person a year","decimals":1,"source":"UN FAO food balance sheets","url":"https://ourworldindata.org/grapher/1202279","year":2023,"values":{"AR":11.14,"AU":7.5,"AT":7.73,"BD":18.63,"BE":1.02,"BO":11.2,"BR":7.12,"CA":10.51,"CL":19.21,"CN":14.74,"CO":10.98,"DK":8.35001,"EC":0.5,"EG":25.82,"ET":2.26,"FI":7.19001,"FR":9.66,"DE":9.93,"GH":4.58,"GR":11.65,"IN":17.48,"ID":7.53,"IR":20.72,"IQ":3.01917,"IE":8.22,"IL":12.41,"IT":7.09,"JP":11.027,"JO":11.19,"KE":2.64,"MY":15.35,"MX":9.12,"MA":15.08,"NP":4.52,"NL":4.04,"NG":6.76,"NO":1.29,"PK":7.49,"PE":6.5,"PH":2.56,"PL":15.27,"PT":11.61,"RU":12.58,"SA":14.16,"ZA":8.03,"KR":23.09,"ES":18.69,"SE":8.51,"CH":5.44,"TZ":3.99,"TH":1.66,"TR":21,"UA":24.96,"AE":12.91,"GB":8.76,"US":9.62,"UY":7.95999,"VE":6.31,"VN":6.28,"AF":6.92,"AO":0.27,"AL":39.28,"AM":10.06,"AG":6.72921,"AZ":25.95,"BI":0.0580564,"BJ":6.17204,"BG":7.27999,"BH":18.8,"BS":7.93976,"BA":13.37,"BY":24.93,"BZ":3.23998,"BB":9.50976,"BT":5.25996,"BW":2.58,"CF":1.28041,"CM":11.6,"CD":0.59,"CG":1.89,"KM":3.03,"CV":9.90991,"CR":8.42001,"CY":2.99,"CZ":10.67,"DJ":19.8098,"DM":3.68885,"DO":10.27,"DZ":35.98,"EE":7.22003,"FJ":8.45,"FM":0,"GA":2,"GE":9.95999,"GN":4.77,"GM":0,"GW":1.77,"GD":5.32936,"GT":9.02,"GY":24.0198,"HN":1.16,"HR":10.26,"HT":1.55,"HU":7,"IS":5.35001,"JM":4.73001,"KZ":43.02,"KG":29.91,"KH":0.01,"KI":0.489963,"KN":4.39784,"KW":20.71,"LA":0.0999999,"LB":9.87999,"LR":0,"LY":24.23,"LC":5.45967,"LK":15.22,"LS":0,"LT":6.40999,"LU":6.69999,"LV":7.98,"MD":15.9946,"MG":0.18,"MV":26.539,"MH":0.519746,"MK":30.79,"ML":4.15197,"MT":15.4099,"MM":15.86,"ME":8.32996,"MN":11.97,"MZ":9.16,"MR":11.94,"MU":16.17,"MW":13.13,"NA":6.35997,"NE":49.55,"NI":6.85999,"NR":7.15795,"OM":21.19,"PA":6.69,"PG":0.17,"PY":4.19,"QA":19.44,"RO":10.97,"RW":2.34,"SD":29.3964,"SN":31.15,"SB":0.559997,"SL":2.04,"SV":6.27999,"SO":0.345982,"RS":1.58,"SS":0.0792159,"ST":3.47982,"SR":7.02998,"SK":5.04999,"SI":8.45002,"SZ":4.46001,"SC":12.4789,"SY":2.22,"TD":1.08518,"TG":0.778644,"TJ":56.83,"TM":12.14,"TL":0,"TO":0.999876,"TN":14.16,"TV":1.95661,"UG":6.74,"UZ":25.87,"VC":3.55961,"VU":0.409985,"WS":6.6596,"YE":3.18,"ZM":1.8,"ZW":21.82},"years":{"JP":2022,"BI":2022,"BJ":2022,"CF":2022,"DM":2022,"LR":2021,"ML":2022,"SD":2022,"SO":2022,"SS":2022,"TD":2022,"TG":2022},"missing":{"CU":2019,"NZ":0,"SG":0,"AD":0,"BF":0,"BN":2009,"CI":2009,"ER":0,"GQ":0,"LI":0,"MC":0,"PW":0,"KP":2018,"PS":0,"SM":0,"TT":0,"VA":0}},
   beans: {"name":"Beans","unit":"kg per person a year","decimals":1,"source":"UN FAO food balance sheets","url":"https://ourworldindata.org/grapher/1200124","year":2023,"values":{"AR":5.57,"AU":3.57,"AT":0.15,"BD":0.28,"BE":0.56,"BO":3.94,"BR":12.33,"CA":0.32,"CL":1.06,"CN":0.32,"CO":3.12,"DK":0.11,"EC":0.35,"EG":0.13,"ET":3.19,"FI":0.03,"FR":0.49,"DE":0.07,"GH":4.77,"GR":1.1,"IN":3.98,"ID":0.85,"IR":1.53,"IQ":1.74117,"IE":0.17,"IL":0.48,"IT":1.85,"JP":0.932135,"JO":0.28,"KE":13.45,"MY":1.1,"MX":7.24,"MA":0.22,"NP":0.7,"NL":0.43,"NZ":0.950001,"NG":0,"NO":0.1,"PK":1.07,"PE":1.82,"PH":0.72,"PL":0,"PT":1.84,"RU":0.09,"SA":0.37,"ZA":0.76,"KR":1.19,"ES":0.89,"SE":0.17,"CH":0.27,"TZ":15.8,"TH":1.1,"TR":2.78,"UA":1.51,"AE":2.97,"GB":0.16,"US":2.09,"UY":0.899999,"VE":5.98,"VN":2.56,"AO":6.93,"AL":6.15,"AM":0.949997,"AG":0.969886,"AZ":0.41,"BI":28.2831,"BJ":6.69608,"BF":0,"BG":0.969999,"BH":0.319999,"BS":0.309991,"BA":5.56,"BZ":0.269999,"BB":0.729982,"BT":0.669995,"BW":0,"CF":0.0766059,"CI":0.84,"CM":11.62,"CD":2.21,"CG":0.65,"KM":0.34,"CV":4.42996,"CR":11.02,"CY":0.74,"CZ":0.08,"DJ":1.12999,"DM":1.95868,"DO":6.74,"DZ":1.14,"EE":0.1,"FJ":0.21,"FM":0,"GA":0.01,"GN":0.02,"GM":0.0700001,"GW":0.0799999,"GD":1.31984,"GT":7.56,"GY":0.969992,"HN":14.85,"HR":0.66,"HT":2.61,"HU":0.7,"IS":0.400001,"JM":2.15,"KZ":14.76,"KG":5.55,"KH":4.08,"KI":0,"KN":0.979518,"KW":0.23,"LA":0.679999,"LB":0.879999,"LR":0.0799999,"LY":1.42,"LC":0.679958,"LK":0.28,"LS":1.99999,"LT":0,"LU":0.379999,"MD":3.71618,"MG":0.36,"MV":0.159994,"MH":0.339834,"MK":3.59,"ML":1.01841,"MT":0.359997,"MM":2.87,"ME":1.79999,"MN":0,"MZ":6.04,"MR":2.52,"MU":0.809999,"MW":5.28,"NA":0.0799997,"NE":0.06,"NI":12.62,"NR":0,"OM":0.29,"PA":2.24,"PG":0,"PY":3.53,"QA":1.48,"RO":1.31,"RW":30.81,"SD":0.24679,"SN":0,"SB":0,"SL":0,"SV":19.76,"SO":1.11703,"RS":2.78,"SS":1.79226,"ST":3.19983,"SR":0.829997,"SK":0.14,"SI":0.480001,"SZ":1.2,"SC":0.709939,"SY":0.17,"TD":7.28895,"TG":9.48629,"TJ":2.76,"TM":0,"TL":6.56999,"TO":0,"TT":0.489997,"TN":0.45,"TV":0,"UG":15.68,"UZ":0,"VC":0.0199978,"VU":0,"WS":0.0099994,"YE":0.53,"ZM":1.84,"ZW":1.54},"years":{"JP":2022,"BI":2022,"BJ":2022,"CF":2022,"DM":2022,"ML":2022,"SD":2022,"SO":2022,"SS":2022,"TD":2022,"TG":2022},"missing":{"CU":2019,"SG":0,"AF":2017,"AD":0,"BY":0,"BN":2009,"ER":0,"GE":0,"GQ":0,"LI":0,"LV":0,"MC":0,"PW":0,"KP":2018,"PS":0,"SM":0,"VA":0}},
   molluscs: {"name":"Mussels, oysters and clams","unit":"kg per person a year","decimals":2,"source":"UN FAO food balance sheets","url":"https://ourworldindata.org/grapher/1201905","year":2023,"values":{"AR":1.15,"AU":2.61,"AT":0.52,"BD":0.01,"BE":2.84,"BO":0.01,"BR":0.11,"CA":3.06,"CL":0.87,"CN":10.66,"CO":0.06,"DK":1.41,"EC":0.02,"EG":0.04,"ET":0,"FI":0.2,"FR":5.33,"DE":0.31,"GH":0,"GR":0.41,"IN":0.08,"ID":0.48,"IR":0,"IQ":0,"IE":0.89,"IL":0.36,"IT":5.04,"JP":5.51348,"JO":0.02,"KE":0,"MY":2.27,"MX":0.73,"MA":0.02,"NP":0,"NL":1.33,"NZ":1.93,"NG":0.02,"NO":0.72,"PK":0.01,"PE":1.83,"PH":0.78,"PL":0.28,"PT":7.65,"RU":1.11,"SA":0.06,"ZA":0.02,"KR":8.33,"ES":4.44,"SE":0.76,"CH":1.16,"TZ":0.01,"TH":1.27,"TR":0.23,"UA":1.07,"AE":0.649999,"GB":0.71,"US":2.81,"UY":0.41,"VE":0.77,"VN":2.21,"AF":0,"AO":0.01,"AL":0.41,"AM":0.0699998,"AG":6.64922,"AZ":0.01,"BI":0,"BJ":0,"BF":0,"BG":0.53,"BH":0.259999,"BS":0.589982,"BA":0.04,"BY":0.61,"BZ":7.77996,"BB":0.999975,"BT":0,"BW":0.06,"CF":0,"CI":0,"CM":0,"CD":0,"CG":0,"KM":0.05,"CV":0.669994,"CR":0.48,"CY":1.74,"CZ":0.33,"DJ":0,"DO":0.23,"DZ":0,"EE":0.510002,"FJ":3.18,"FM":0.0199972,"GA":0.01,"GE":0.05,"GN":0,"GM":0.12,"GW":0.00999999,"GD":0.429949,"GT":0.04,"GY":0.00999991,"HN":0.03,"HR":0.759999,"HT":0,"HU":0.16,"IS":2.15001,"JM":1.23,"KZ":0.06,"KG":0,"KH":1.23,"KI":0.189986,"KN":3.98804,"KW":0.16,"LA":0.0599999,"LB":0.03,"LR":0,"LY":0.01,"LC":0.48997,"LK":0.11,"LS":0.00999997,"LT":0.379999,"LU":4.09999,"LV":0.27,"MD":0.242723,"MG":0.06,"MV":1.83993,"MH":0.299853,"MK":0.1,"ML":0.00979237,"MT":3.55997,"MM":0,"ME":0.879996,"MN":0.00999998,"MZ":0.01,"MR":1.38,"MU":0.54,"MW":0,"NA":0.309999,"NE":0,"NI":2.11,"OM":0.01,"PA":0.8,"PG":0.01,"PY":0.05,"QA":0.489999,"RO":0.52,"RW":0,"SD":0,"SN":0.12,"SB":0.0599997,"SL":0.0599999,"SV":0.0399999,"SO":0,"RS":0.06,"SS":0,"ST":0.119994,"SK":0.0499999,"SI":0.890003,"SZ":0.02,"SC":0.299974,"SY":0,"TD":0,"TG":0,"TJ":0,"TM":0,"TL":0.0699999,"TO":0.209974,"TT":0.169999,"TN":0.2,"TV":0.10981,"UG":0,"UZ":0,"VC":1.40985,"VU":0.309988,"WS":1.39992,"YE":0.01,"ZM":0.01,"ZW":0},"years":{"IR":2020,"JP":2022,"BI":2022,"BJ":2022,"CF":2021,"ML":2022,"SD":2022,"SO":2022,"SS":2022,"TD":2022,"TG":2022},"missing":{"CU":2019,"SG":0,"AD":0,"BN":2009,"DM":2018,"ER":0,"GQ":0,"LI":0,"MC":0,"NR":0,"PW":0,"KP":2018,"PS":0,"SM":0,"SR":2017,"VA":0}},
-  seaweed: {"name":"Seaweed and other water plants","unit":"kg per person a year","decimals":2,"source":"UN FAO food balance sheets","url":"https://ourworldindata.org/grapher/1199986","year":2023,"values":{"AR":0,"AU":0,"AT":0,"BD":0,"BE":0,"BO":0,"BR":0,"CA":0,"CL":0,"CN":15.53,"CO":0,"DK":0,"EC":0,"EG":0,"ET":0,"FI":0,"FR":0,"DE":0,"GH":0,"GR":0,"IN":0,"ID":0,"IR":0,"IQ":0,"IE":0,"IL":0,"IT":0,"JP":0.852804,"JO":0,"KE":0,"MY":0,"MX":0,"MA":0,"NP":0,"NL":0,"NZ":0,"NG":0,"NO":0,"PK":0,"PE":0,"PH":0,"PL":0,"PT":0,"RU":0,"SA":0,"ZA":0,"KR":34.35,"ES":0,"SE":0,"CH":0,"TZ":0,"TH":0,"TR":0,"UA":0,"AE":0,"GB":0,"US":0,"UY":0,"VE":0,"VN":0,"AF":0,"AO":0,"AL":0,"AM":0,"AG":0,"AZ":0,"BF":0,"BG":0,"BH":0,"BS":0,"BA":0,"BY":0,"BZ":0,"BB":0,"BT":0,"BW":0,"CI":0,"CM":0,"CD":0,"CG":0,"CV":0,"CR":0,"CY":0,"CZ":0,"DJ":0,"DO":0,"DZ":0,"EE":0,"FJ":0,"FM":0,"GA":0,"GE":0,"GN":0,"GM":0,"GW":0,"GD":0,"GT":0,"GY":0,"HN":0,"HR":0,"HT":0,"HU":0,"IS":0,"JM":0,"KZ":0,"KG":0,"KH":0,"KI":0,"KN":0,"KW":0,"LA":0,"LB":0,"LR":0,"LY":0,"LC":0,"LK":0,"LS":0,"LT":0,"LU":0,"LV":0,"MD":0,"MG":0,"MV":0,"MH":0,"MK":0,"MT":0,"MM":0,"ME":0,"MN":0,"MZ":0,"MU":0,"MW":0,"NA":0,"NE":0,"NI":0,"OM":0,"PA":0,"PG":0,"PY":0,"QA":0,"RO":0,"RW":0,"SN":0,"SB":0,"SL":0,"SV":0,"RS":0,"ST":0,"SK":0,"SI":0,"SZ":0,"SC":0,"SY":0,"TJ":0,"TM":0,"TL":0,"TO":0,"TT":0,"TN":0,"TV":0,"UG":0,"UZ":0,"VC":0,"VU":0,"WS":0,"YE":0,"ZM":0,"ZW":0},"years":{"JP":2022,"AF":2020,"SL":2020,"ST":2020},"missing":{"CU":2019,"SG":0,"AD":0,"BI":0,"BJ":2009,"BN":2009,"CF":2009,"KM":2017,"DM":2009,"ER":0,"GQ":0,"LI":0,"MC":0,"ML":2009,"MR":2018,"NR":0,"PW":0,"KP":2018,"PS":0,"SD":0,"SM":0,"SO":0,"SS":0,"SR":2018,"TD":0,"TG":0,"VA":0}}
+  seaweed: {"name":"Seaweed and other water plants","unit":"kg per person a year","decimals":2,"source":"UN FAO food balance sheets","url":"https://ourworldindata.org/grapher/1199986","year":2023,"values":{"AR":0,"AU":0,"AT":0,"BD":0,"BE":0,"BO":0,"BR":0,"CA":0,"CL":0,"CN":15.53,"CO":0,"DK":0,"EC":0,"EG":0,"ET":0,"FI":0,"FR":0,"DE":0,"GH":0,"GR":0,"IN":0,"ID":0,"IR":0,"IQ":0,"IE":0,"IL":0,"IT":0,"JP":0.852804,"JO":0,"KE":0,"MY":0,"MX":0,"MA":0,"NP":0,"NL":0,"NZ":0,"NG":0,"NO":0,"PK":0,"PE":0,"PH":0,"PL":0,"PT":0,"RU":0,"SA":0,"ZA":0,"KR":34.35,"ES":0,"SE":0,"CH":0,"TZ":0,"TH":0,"TR":0,"UA":0,"AE":0,"GB":0,"US":0,"UY":0,"VE":0,"VN":0,"AF":0,"AO":0,"AL":0,"AM":0,"AG":0,"AZ":0,"BF":0,"BG":0,"BH":0,"BS":0,"BA":0,"BY":0,"BZ":0,"BB":0,"BT":0,"BW":0,"CI":0,"CM":0,"CD":0,"CG":0,"CV":0,"CR":0,"CY":0,"CZ":0,"DJ":0,"DO":0,"DZ":0,"EE":0,"FJ":0,"FM":0,"GA":0,"GE":0,"GN":0,"GM":0,"GW":0,"GD":0,"GT":0,"GY":0,"HN":0,"HR":0,"HT":0,"HU":0,"IS":0,"JM":0,"KZ":0,"KG":0,"KH":0,"KI":0,"KN":0,"KW":0,"LA":0,"LB":0,"LR":0,"LY":0,"LC":0,"LK":0,"LS":0,"LT":0,"LU":0,"LV":0,"MD":0,"MG":0,"MV":0,"MH":0,"MK":0,"MT":0,"MM":0,"ME":0,"MN":0,"MZ":0,"MU":0,"MW":0,"NA":0,"NE":0,"NI":0,"OM":0,"PA":0,"PG":0,"PY":0,"QA":0,"RO":0,"RW":0,"SN":0,"SB":0,"SL":0,"SV":0,"RS":0,"ST":0,"SK":0,"SI":0,"SZ":0,"SC":0,"SY":0,"TJ":0,"TM":0,"TL":0,"TO":0,"TT":0,"TN":0,"TV":0,"UG":0,"UZ":0,"VC":0,"VU":0,"WS":0,"YE":0,"ZM":0,"ZW":0},"years":{"JP":2022,"AF":2020,"SL":2020,"ST":2020},"missing":{"CU":2019,"SG":0,"AD":0,"BI":0,"BJ":2009,"BN":2009,"CF":2009,"KM":2017,"DM":2009,"ER":0,"GQ":0,"LI":0,"MC":0,"ML":2009,"MR":2018,"NR":0,"PW":0,"KP":2018,"PS":0,"SD":0,"SM":0,"SO":0,"SS":0,"SR":2018,"TD":0,"TG":0,"VA":0}},
+  arablepp: {"name":"Cropland per person","unit":"m² per person","decimals":0,"source":"World Bank","url":"https://data.worldbank.org/indicator/AG.LND.ARBL.HA.PC","year":2024,"values":{"AR":10250.7,"AU":11496.9,"AT":1439.14,"BD":453.843,"BE":727.987,"BO":4876.74,"BR":2624.64,"CA":9224.88,"CL":713.34,"CN":769.819,"CO":556.711,"CU":2649.05,"DK":3938.44,"EC":512.478,"EG":280.938,"ET":1241.86,"FI":3985.83,"FR":2462.67,"DE":1395.65,"GH":1368.07,"GR":1763.09,"IN":1060.07,"ID":624.142,"IR":1714.47,"IQ":1065.07,"IE":802.477,"IL":257.343,"IT":1178.78,"JP":324.5,"JO":173.983,"KE":1185.1,"MY":239.161,"MX":1528.4,"MA":1855.94,"NP":608.343,"NL":557.424,"NZ":986.767,"NG":1598.08,"NO":1444.65,"PK":1221.4,"PE":1144.68,"PH":482.547,"PL":3059.97,"PT":799.013,"RU":8467.27,"SA":1218.12,"SG":0.927635,"ZA":1874.79,"KR":251.589,"ES":2330.5,"SE":2382.28,"CH":442.364,"TZ":1998.51,"TH":2194.68,"TR":2364.86,"UA":8696.2,"AE":51.1943,"GB":883.996,"US":4457.4,"UY":6404.95,"VE":915.314,"VN":666.267,"AF":1831.53,"AO":1205.54,"AL":2480.56,"AD":17.6109,"AM":1455.74,"AG":426.567,"AZ":2051.59,"BI":798.083,"BJ":2521.14,"BF":3357.88,"BG":5421.16,"BH":13.2186,"BS":199.361,"BA":1299.23,"BY":6044.59,"BZ":2493.57,"BB":247.817,"BN":86.4452,"BT":1263.39,"BW":1031.28,"CF":3376.67,"CI":1559.48,"CM":2128.85,"CD":1511.37,"CG":868.472,"KM":638.682,"CV":1379.94,"CR":325.802,"CY":709.018,"CZ":2315.77,"DJ":30.9483,"DM":830.753,"DO":913.38,"DZ":1608.7,"ER":1951.58,"EE":5137.21,"FJ":826.888,"FM":212.089,"GA":1280.06,"GE":719.944,"GN":4114.26,"GM":2130.44,"GW":2059.42,"GQ":280.05,"GD":255.957,"GT":1019.17,"GY":1141.04,"HN":940.355,"HR":2203.71,"HT":853.68,"HU":4317.47,"IS":3130.61,"JM":440.269,"KZ":14832.3,"KG":1782.78,"KH":2335.84,"KI":148.679,"KN":1067.4,"KW":16.3357,"LA":1575.33,"LB":190.046,"LR":890.818,"LY":2330.3,"LC":147.988,"LI":427.689,"LK":626.027,"LS":2468.53,"LT":7949.37,"LU":905.213,"LV":7266.4,"MD":7730.07,"MG":938.528,"MV":73.8918,"MH":133.163,"MK":2236.4,"ML":2740.17,"MT":122.722,"MM":2023.14,"ME":155.432,"MN":3186.48,"MZ":2390.72,"MR":870.508,"MU":566.874,"MW":1847.12,"NA":2635.17,"NE":6556.28,"NI":2233.07,"OM":176.691,"PA":1102.96,"PW":169.539,"PG":312.012,"KP":866.076,"PY":6582.33,"PS":79.2187,"QA":73.2376,"RO":4398.88,"RW":815.356,"SD":4161.63,"SN":2070.05,"SB":284.425,"SL":1832.9,"SV":1137.55,"SM":369.927,"SO":578.669,"RS":3857.55,"SS":2005.04,"ST":169.825,"SR":866.919,"SK":2404.99,"SI":833.741,"SZ":1424.18,"SC":12.3605,"SY":1783.34,"TD":2610.95,"TG":3152.3,"TJ":798.136,"TM":2188.29,"TL":796.066,"TO":2091.67,"TT":219.172,"TN":2258.02,"UG":1749.74,"UZ":1112.9,"VC":198.776,"VU":610.171,"WS":517.845,"YE":281.099,"ZM":1782.79,"ZW":2416.93},"years":{"NI":2022},"missing":{"MC":0,"NR":0,"TV":0,"VA":0},"factorNote":"The World Bank's hectares per person × 10,000 = m² per person"}
 };
 
 return { STATS };
@@ -28874,7 +28917,7 @@ return { STATS };
 
 // ---- stat-citations.js
 __modules["stat-citations.js"] = (() => {
-// Generated by tools/build-citations.mjs on 2026-12-02. Do not edit by hand.
+// Generated by tools/build-citations.mjs on 2026-12-08. Do not edit by hand.
 // Where every stat in stats-data.js comes from: the original producer, what exactly is
 // measured, how the game works it out where it does, and links to check it.
 const CITATIONS = {
@@ -32808,6 +32851,22 @@ const CITATIONS = {
       }
     ],
     "note": "FAO works this figure out as what's left of the food supply after production, trade, stock changes, feed, seed and losses. It isn't measured eating, and for countries that export a lot of it the result can be implausibly low."
+  },
+  "arablepp": {
+    "short": "World Bank",
+    "producer": "World Bank, World Development Indicators; original data: FAO electronic files and web site, Food and Agriculture Organization of the United Nations (FAO), publisher: Food and Agriculture Organization of the United Nations (FAO)",
+    "what": "Arable land (hectares per person) (indicator AG.LND.ARBL.HA.PC).",
+    "links": [
+      {
+        "label": "World Bank: Arable land (hectares per person)",
+        "url": "https://data.worldbank.org/indicator/AG.LND.ARBL.HA.PC"
+      },
+      {
+        "label": "The exact data the game uses (World Bank data service)",
+        "url": "https://api.worldbank.org/v2/country/all/indicator/AG.LND.ARBL.HA.PC?format=json&per_page=20000&date=2010:2026"
+      }
+    ],
+    "note": "The game converts the unit: The World Bank's hectares per person × 10,000 = m² per person."
   }
 };
 
@@ -33039,6 +33098,7 @@ const STAT_WORDS = {
   farmland: ask("Land used for farming", "Where is the largest share of land used for farming?", "Where is the smallest share of land used for farming?"),
   arable: ask("Land used for crops", "Where is the largest share of land used for crops?", "Where is the smallest share of land used for crops?"),
   protected: ask("Protected land and sea", "Which country protects the largest share of its land and sea?", "Which country protects the smallest share of its land and sea?"),
+  arablepp: ask("Cropland per person", "Where is there the most land for growing crops per person?", "Where is there the least land for growing crops per person?"),
   farmlandpp: ask("Farmland per person", "Where is there the most farmland per person?", "Where is there the least farmland per person?"),
   fertilizer: ask("Fertiliser on cropland", "Where do farmers use the most fertiliser?", "Where do farmers use the least fertiliser?"),
   // Added 2026-11-15 for the seven pre-season days (in review).
