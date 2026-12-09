@@ -8248,6 +8248,18 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 .end-streak-fix { display: grid; justify-items: center; gap: 8px; margin-top: 10px; text-align: center; }
 .end-streak-fix p { margin: 0; font: 600 14px/1.4 var(--font-body); }
 
+/* The end screen's "Your stats · STATS ›" (9 December 2026, team: lowkey but less out of
+   place): an entry in the logbook like the Settings rows, an inked icon, the label, a dotted
+   leader and the link in the game's ink; hover marks it with a highlighter. */
+#victoryModal .end-link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 3px; background: none; color: var(--nb-ink); box-shadow: none; text-align: left; }
+#victoryModal .end-link svg { flex: none; width: 28px; height: 28px; padding: 5px; box-sizing: border-box; border: 2px solid var(--nb-ink); border-radius: 3px; background: var(--nb-paper); color: var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink); transform: rotate(-2deg); }
+#victoryModal .end-link span { flex: none; color: var(--nb-ink); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: uppercase; }
+#victoryModal .end-link::after { content: ""; order: 2; flex: 1; min-width: 12px; align-self: flex-end; margin-bottom: 13px; border-bottom: 2px dotted rgba(42, 34, 56, 0.35); }
+#victoryModal .end-link b { order: 3; color: var(--ink-acc, #b8233a); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); text-decoration: underline dotted; text-underline-offset: 5px; }
+#victoryModal .end-link:is(:hover, :focus-visible) { background: linear-gradient(transparent 18%, rgba(255, 214, 72, 0.55) 18% 86%, transparent 86%); outline: none; }
+#victoryModal .end-link:focus-visible { outline: 2px dashed var(--nb-ink); outline-offset: 2px; }
+#victoryModal .end-link:active { transform: translate(1px, 1px); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -8965,7 +8977,7 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
           <span class="field-label end-log-label" data-i18n="end.log">EXPEDITION LOG</span>
           <ol class="end-trail" id="endTrail"></ol>
           <div class="crew-invite" id="endCrew" hidden></div>
-          <button class="end-link stats-open-button" id="endStatsButton" type="button"><span data-i18n="end.yourStats">Your stats</span><b data-i18n="end.statsLink">STATS ›</b></button>
+          <button class="end-link stats-open-button" id="endStatsButton" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 27h26v3H1V5h3zm4-3h5V15H7zm8 0h5V9h-5zm8 0h5V3h-5z" fill="currentColor"/></svg><span data-i18n="end.yourStats">Your stats</span><b data-i18n="end.statsLink">STATS ›</b></button>
         </section>
       </div>
       <div class="end-dots" id="endDots" aria-hidden="true"><i class="is-on"></i><i></i></div>
