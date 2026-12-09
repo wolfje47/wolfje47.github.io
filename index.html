@@ -6848,7 +6848,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
 .main-menu .menu-cabinet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 96px; background: linear-gradient(rgba(4, 6, 13, 0.6), transparent); pointer-events: none; }
 .main-menu .menu-bottom { --paper: #d6c8a6; --paper-line: #c6b892; --paper-edge: rgba(70, 45, 15, 0.28); --ink: #2a2238; --ink-soft: #4f4558; --ink-faint: #6a5f70; --ink-brown: #6a3b2a; --leather: #5a3220; --leather-d: #3b2a1e; --stitch: rgba(201, 160, 106, 0.55); }
 /* The page: lined aged paper; the card's own words in ink. */
-.main-menu .menu-bottom #heroCard { --text: var(--ink); --muted: var(--ink-soft); --faint: var(--ink-faint); color: var(--ink); border: 0; border-radius: 2px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.main-menu .menu-bottom #heroCard { --text: var(--ink); --muted: var(--ink-soft); --faint: var(--ink-faint); color: var(--ink); border: 0; border-radius: 2px; background: radial-gradient(ellipse at 50% 40%, transparent 55%, var(--paper-edge)), repeating-linear-gradient(var(--paper) 0 21px, var(--paper-line) 21px 22px); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; animation: none; }
 .main-menu .menu-bottom #heroCard::before, .main-menu .menu-bottom #heroCard::after { display: none; }
 .main-menu .menu-bottom #heroTitle { color: color-mix(in srgb, var(--tile) 62%, #1a0d12); text-shadow: none; }
 .main-menu .menu-bottom #heroText { color: var(--ink-brown); font-style: italic; }
@@ -6880,7 +6880,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   .main-menu .menu-bottom .menu-dock { position: absolute; left: 30px; right: 12px; bottom: 100%; order: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; padding: 0 10px; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .main-menu .menu-dock .dock-item { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; align-content: center; column-gap: 9px; row-gap: 2px; min-height: 0; padding: 12px 12px 16px; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--tile) 74%, #120a10); color: #12060a; text-align: left; box-shadow: inset 0 -6px 8px -6px rgba(0, 0, 0, 0.45); transition: transform 0.15s, padding 0.15s, background 0.15s; }
   .main-menu .menu-dock .dock-item:hover, .main-menu .menu-dock .dock-item:focus-visible { background: color-mix(in srgb, var(--tile) 88%, #120a10); transform: translateY(-3px); }
-  .main-menu .menu-dock .dock-item.is-active { padding-bottom: 22px; background: var(--tile); box-shadow: 0 -6px 18px color-mix(in srgb, var(--tile) 45%, transparent); transform: none; }
+  .main-menu .menu-dock .dock-item.is-active { padding-bottom: 22px; background: var(--tile); box-shadow: none; transform: none; }
   .main-menu .menu-dock .dock-item::after { display: none; }
   .main-menu .menu-dock .dock-art { grid-row: span 2; width: 32px; height: 32px; color: #12060a; }
   .main-menu .menu-dock .dock-label, .main-menu .menu-dock .dock-item.is-active .dock-label, .main-menu .menu-dock .dock-item:hover .dock-label { color: #12060a; font-size: 10px; text-align: left; }
@@ -52018,7 +52018,7 @@ function spriteCanvas(sprite, dark = false) {
 // menu is up. onItem(id): a click on an item.
 function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = () => innerWidth, getScene = () => ({ kind: "daily" }), isShowing, onItem, frameMs = FRAME_MS }) {
   const makeArt = () => Object.assign(document.createElement("canvas"), { width: AW, height: H });
-  const art = makeArt(), art2 = makeArt();
+  const art = makeArt(), art2 = makeArt(), edge = makeArt();
   const actx = art.getContext("2d");
   const ctx = canvas.getContext("2d");
   let boxes = [], hover = null, layout = null, lastDraw = 0, lookKey = "", spots = null;
@@ -52043,7 +52043,9 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
   }
 
   // Sky above and ground below an art canvas, so it fills the screen (a night sky keeps its
-  // stars), and its last column repeated to the right on a screen wider than the drawing.
+  // stars). On a screen wider than the drawing, the background (without the camp) carries on
+  // to the right, mirrored at each seam so the hills meet; repeating the last column looked
+  // stretched (9 December 2026, the team).
   function blit(source, look, oy, now) {
     const { cw, ch, k, ox } = layout;
     const biome = BIOMES[look.biome] || BIOMES.alpine;
@@ -52058,7 +52060,15 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     ctx.drawImage(source, x0, oy, AW * k, H * k);
     if (x0 > 0) ctx.drawImage(source, 0, 0, 1, H, 0, oy, x0, H * k);
     const right = x0 + AW * k;
-    if (right < cw) ctx.drawImage(source, AW - 1, 0, 1, H, right, oy, cw - right, H * k);
+    if (right < cw) {
+      background(edge, look, now);
+      for (let x = right, flip = true; x < cw; x += AW * k, flip = !flip) {
+        ctx.save();
+        if (flip) { ctx.translate(x + AW * k, 0); ctx.scale(-1, 1); ctx.drawImage(edge, 0, oy, AW * k, H * k); }
+        else ctx.drawImage(edge, x, oy, AW * k, H * k);
+        ctx.restore();
+      }
+    }
   }
   // An art canvas with only a background (the biome and its effect).
   function background(target, look, now) {
@@ -52338,7 +52348,8 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     const feet = ch - Math.round(ch / 15);
     const oy = Math.round(feet - 147 * k);
     layout.oy = oy;
-    const view = [Math.ceil(36 * (ch / 900) / k), Math.floor(right / k)];
+    // Items stay on the drawing itself (past it they were cut off on a wide screen).
+    const view = [Math.ceil(36 * (ch / 900) / k), Math.min(AW - LEFT - 4, Math.floor(right / k))];
     const scene = getScene();
     if (scene.kind === "crew" && scene.members?.length) drawCrew(look, scene, now, oy, view);
     else if (scene.kind === "versus") drawVersus(look, scene, now, oy, view, right, feet);
