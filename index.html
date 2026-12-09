@@ -8294,6 +8294,11 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
   .main-menu .hero-card.is-overview .play-tile-text { padding-top: 30px; }
 }
 
+/* Crewmates' streaks after their names (9 December 2026): flame and count, in ink on paper. */
+.crew-flame.streak { flex: none; margin-left: 6px; --streak: #c2560c; color: #c2560c; font-size: 12px; vertical-align: middle; }
+.crew-flame.streak.is-due { color: #6a5f70; }
+.crew-tent-name .crew-flame.streak { color: #ffb347; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -47478,6 +47483,7 @@ const { keyButton, pixelIcon } = __modules["pixel-icons.js"];
 const { openPlayerCard } = __modules["player-card.js"];
 const { getStreak, loadStreakStore, streakInput } = __modules["streak.js"];
 const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak-badges.js"];
+const { createStreakChip } = __modules["streak-view.js"];
 const { openStreakRoad } = __modules["streak-road.js"];
 const { scoreColor } = __modules["journeys.js"];
 const { countryName, locale, onLangChange, t } = __modules["i18n.js"];
@@ -47736,7 +47742,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     pair.setAttribute("aria-label", person.name);
     pair.addEventListener("click", () => openCard(person));
     const name = button("crew-tent-name", "", () => openCard(person));
-    name.append(shieldOf(person, small ? 12 : 16), element("span", "crew-tent-label", isMe ? t("crew.you").toUpperCase() : person.name.toUpperCase()));
+    name.append(shieldOf(person, small ? 12 : 16), element("span", "crew-tent-label", isMe ? t("crew.you").toUpperCase() : person.name.toUpperCase()), ...flameOf(person));
     if (room) name.style.maxWidth = `${room}px`;
     tent.append(pair, name);
     tent.title = played ? t("community.playedToday", { name: person.name }) : t("community.notToday", { name: person.name });
@@ -47902,6 +47908,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return getStreak({ games, played: new Set(person.days.keys()) }, today, {});
   }
   const tierOf = person => tierFor(streakOf(person).longest);
+  // Their streak as a flame with the count after their name (9 December 2026, the team: the
+  // badge only shows from 30 days, so nobody saw anyone's streak). Nothing under 2 days.
+  const flameOf = person => { const chip = createStreakChip(streakOf(person)); chip?.classList.add("crew-flame"); return chip ? [chip] : []; };
   // `size`: the badge's height in pixels.
   function shieldOf(person, size) {
     const tier = tierOf(person);
@@ -48157,7 +48166,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       node.appendChild(createHeadshot(person.id === me ? getTentLook() : person.look || {}, 30, "crew-row-head"));
       const name = element("span", "crew-row-name");
       const top = element("b");
-      top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16));
+      top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16), ...flameOf(person));
       const sub = entry ? [tierOf(person)?.name || t("crew.noShield"), t("common.days", { n: entry.played })] : [t("community.notPlayed")];
       if (entry?.paidLate) sub.push(t("community.lateStart", { n: Math.round((1 - entry.factor) * 100) }));
       name.append(top, element("small", "", sub.join(" · ")));
@@ -48216,7 +48225,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const open = button("crew-row-open", "", () => openCard(person));
       const name = element("span", "crew-row-name");
       const top = element("b");
-      top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16));
+      top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16), ...flameOf(person));
       name.append(top);
       open.append(createHeadshot(person.id === me ? getTentLook() : person.look || {}, 30, "crew-row-head"), name);
       node.appendChild(open);
@@ -49162,7 +49171,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           // For the menu's crew scene (menu-camp.js): everyone in season order (then who
           // hasn't scored this season), with their look and today's score.
           members: [...season.map(row => row.person), ...people.filter(person => !season.some(row => row.person.id === person.id))]
-            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
+            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, streak: streakOf(person), lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
         };
       }));
       panelData = { kind: "crews", crews, reaction: got ? { sticker: got.sticker ? STICKERS[got.sticker] : "", name: got.from_name || got.display_name || "" } : null };
@@ -58904,6 +58913,9 @@ function renderOverview(card, { key, state, date }) {
       const who = make("button", "hero-person-who");
       who.type = "button";
       who.append(createHeadshot(person.you ? getTentLook() : person.look || cleanLook({}), 26, "hero-person-head"), make("span", "", person.you ? t("menu.ov.you") : person.name));
+      // Their streak after the name (2 days or more).
+      const flame = person.streak ? createStreakChip(person.streak) : null;
+      if (flame) { flame.classList.add("crew-flame"); who.lastChild.append(flame); }
       if (person.today === null) who.lastChild.append(make("small", "", t("menu.ov.notYet")));
       who.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, person.id); });
       row.append(who);
