@@ -7701,7 +7701,9 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(#archiveListContainer, .scree
 @media (min-width: 761px) {
   /* On a computer: the day so far (big stamps) in the journey's row, your crew under it;
      the header's small chips would only repeat it. */
-  #scoreBurst .is-paged .burst-so-far { grid-row: 2 / 4; height: auto; min-height: 0; overflow-y: auto; align-self: stretch; align-content: center; }
+  /* The tilted stamps poke out a few px: no sideways scrollbar (9 December 2026, a white bar
+     on Windows), and room so their corners aren't clipped. */
+  #scoreBurst .is-paged .burst-so-far { grid-row: 2 / 4; height: auto; min-height: 0; overflow-x: hidden; overflow-y: auto; margin: -6px -8px; padding: 6px 8px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nb-ink, #2a2238) 35%, transparent) transparent; align-self: stretch; align-content: center; }
   /* Daily has no streak line, so the row above is free for it. */
   #scoreBurst .is-paged .burst-j-sub:not(:has(.score-burst-streak:not(.hidden))) { display: none; }
   #scoreBurst .is-paged .burst-so-far:has(.crew-card:not([hidden])) { align-content: start; gap: 10px; }
@@ -8234,6 +8236,17 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
   #settingsModal .settings-row em { font-size: 12px; white-space: nowrap; }
   #settingsModal .settings-row span { font-size: 9px; }
 }
+
+/* A broken streak that can still be restored: on the DAILY card and on today's end screen
+   (9 December 2026). */
+.main-menu #heroCard.is-overview #heroStreak.is-broken { flex-wrap: wrap; border-color: rgba(184, 35, 58, 0.45); }
+.main-menu #heroCard.is-overview #heroStreak.is-broken > span:not(.streak) { flex: 1 1 200px; }
+.main-menu #heroCard.is-overview #heroStreak.is-broken .streak { color: #6a5f70; cursor: pointer; }
+.hero-streak-fix { flex: none; padding: 5px 10px 4px; border: 2px solid var(--pr-ink, #2a2238); border-radius: 4px; background: #ffd34d; color: var(--pr-ink, #2a2238); box-shadow: 2px 2px 0 var(--pr-ink, #2a2238); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+.hero-streak-fix:hover, .hero-streak-fix:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pr-ink, #2a2238); }
+.hero-streak-fix:active { transform: translate(2px, 2px); box-shadow: none; }
+.end-streak-fix { display: grid; justify-items: center; gap: 8px; margin-top: 10px; text-align: center; }
+.end-streak-fix p { margin: 0; font: 600 14px/1.4 var(--font-body); }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -11636,8 +11649,13 @@ const EN = {
   "menu.ov.dailyKicker": "TODAY'S EXPEDITION",
   "menu.ov.played": "✓ PLAYED · {day}",
   "menu.ov.start": "▶ START {day}",
-  "menu.ov.streakDue": "{n} days in a row. Play today to make it {m}.",
-  "menu.ov.streakDone": "{n} days in a row. See you tomorrow.",
+  "menu.ov.streakDue": p => `${p.n} ${plural(p.n, "day", "days")} in a row. Play today to make it ${p.m}.`,
+  "menu.ov.streakDone": p => `${p.n} ${plural(p.n, "day", "days")} in a row. See you tomorrow.`,
+  "menu.ov.streakBroken": p => `Your ${p.n}-day streak broke, but you can still restore it (${p.h}h ${p.m}m left).`,
+  "menu.ov.streakBrokenNone": p => `Your ${p.n}-day streak broke. No free restore left in ${p.month}.`,
+  "menu.ov.restore": "RESTORE ›",
+  "end.streakBroken": p => `Your ${p.n}-day streak broke. Restore the day you missed and it carries on.`,
+  "end.restore": p => `RESTORE MY ${p.n}-DAY STREAK`,
   "menu.ov.streakDueChip": "days in a row. Play today to make it {m}.",
   "menu.ov.streakDoneChip": "days in a row. See you tomorrow.",
   "menu.ov.prevCrew": "Previous crew",
@@ -13932,8 +13950,13 @@ const NL = {
   "menu.ov.dailyKicker": "EXPEDITIE VAN VANDAAG",
   "menu.ov.played": "✓ GESPEELD · {day}",
   "menu.ov.start": "▶ START {day}",
-  "menu.ov.streakDue": "{n} dagen op rij. Speel vandaag voor {m}.",
-  "menu.ov.streakDone": "{n} dagen op rij. Tot morgen.",
+  "menu.ov.streakDue": p => `${p.n} ${plural(p.n, "dag", "dagen")} op rij. Speel vandaag voor ${p.m}.`,
+  "menu.ov.streakDone": p => `${p.n} ${plural(p.n, "dag", "dagen")} op rij. Tot morgen.`,
+  "menu.ov.streakBroken": p => `Je reeks van ${p.n} dagen brak, maar je kunt hem nog herstellen (nog ${p.h}u ${p.m}m).`,
+  "menu.ov.streakBrokenNone": p => `Je reeks van ${p.n} dagen brak. Geen gratis herstel meer in ${p.month}.`,
+  "menu.ov.restore": "HERSTEL ›",
+  "end.streakBroken": p => `Je reeks van ${p.n} dagen brak. Herstel de gemiste dag en hij loopt door.`,
+  "end.restore": p => `HERSTEL MIJN REEKS VAN ${p.n}`,
   "menu.ov.streakDueChip": "dagen op rij. Speel vandaag voor {m}.",
   "menu.ov.streakDoneChip": "dagen op rij. Tot morgen.",
   "menu.ov.prevCrew": "Vorige crew",
@@ -45737,6 +45760,15 @@ function markDropped(key) {
   try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ }
 }
 
+// Count every crate still waiting as opened, without showing it: for items that came with
+// days from your account (played on another device or before this browser), not with a day
+// you just finished here.
+function absorbDrops() {
+  const dropped = readDropped();
+  (readUnlocked() || new Set()).forEach(key => dropped.add(key));
+  try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ }
+}
+
 // The words for how to earn an item (`fmt` formats numbers in the player's language), and a
 // note when it can't be earned yet.
 const ruleParams = (it, fmt = String) => Object.fromEntries(Object.entries(it.earn.params).map(([key, value]) => [key, fmt(value)]));
@@ -45753,7 +45785,7 @@ function streakRewards() {
   return out.sort((a, b) => a.day - b.day);
 }
 
-return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, ruleParams, titleText, streakRewards };
+return { RARITY, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, absorbDrops, ruleParams, titleText, streakRewards };
 })();
 
 // ---- capital-data.js
@@ -54514,12 +54546,12 @@ const { createHeadshot, createLoadout } = __modules["camp-art.js"];
 const { createMenuCamp } = __modules["menu-camp.js"];
 const { cleanLook } = __modules["look-parts.js"];
 const { pixelIcon } = __modules["pixel-icons.js"];
-const { collectStats, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
+const { absorbDrops, collectStats, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
 const { showSupplyDrops } = __modules["supply-drop.js"];
 const { createLocker } = __modules["camp-locker.js"];
 const { shouldOfferFirstPitch, showFirstPitch } = __modules["first-pitch.js"];
 const { createWorldMap } = __modules["world-map.js"];
-const { createStreakBurst, createStreakChip, openRestore } = __modules["streak-view.js"];
+const { createStreakBurst, createStreakChip, openRestore, restoreDeadline } = __modules["streak-view.js"];
 const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak-badges.js"];
 const { openStreakRoad } = __modules["streak-road.js"];
 const { getStreak, loadStreakStore, mergeStreakStores, restoresLeft, saveStreakStore, streakInput } = __modules["streak.js"];
@@ -57733,6 +57765,14 @@ function renderEndStreak(completed) {
   const restored = new Set(streakStore.restored.map(entry => entry.date));
   const week = input.games.slice(-7).map(dateKey => ({ dateKey, state: input.played.has(dateKey) ? "on" : restored.has(dateKey) ? "fix" : "off" }));
   box.append(createStreakBurst({ before: streak.count - 1, after: streak.count, longest: streak.longest, days: week }));
+  // Played today after missing a day: the old streak can still be restored (it joins this one).
+  if (streak.broken && restoresLeft(streakStore, today)) {
+    const note = Object.assign(document.createElement("div"), { className: "end-streak-fix" });
+    const fix = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-primary", textContent: t("end.restore", { n: num(streak.broken.lost) }) });
+    fix.addEventListener("click", () => openStreakRestore(currentStreak().broken));
+    note.append(Object.assign(document.createElement("p"), { textContent: t("end.streakBroken", { n: num(streak.broken.lost) }) }), fix);
+    box.append(note);
+  }
   box.hidden = false;
 }
 
@@ -58698,11 +58738,29 @@ function renderOverview(card, { key, state, date }) {
     const streak = currentStreak();
     // With the flame chip (2 days or more) the chip says the number, so the sentence doesn't.
     const chip = streak.count >= 2 ? "Chip" : "";
-    const words = streak.status === "played" && state === "done" ? t(`menu.ov.streakDone${chip}`, { n: num(streak.count) })
-      : streak.count ? t(`menu.ov.streakDue${chip}`, { n: num(streak.count), m: num(streak.count + 1) })
-      : t("menu.ov.streakNone");
     streakLine.hidden = false;
-    streakLine.replaceChildren(...(streak.count >= 2 ? [createStreakChip(streak)] : []), Object.assign(document.createElement("span"), { textContent: words }));
+    streakLine.classList.toggle("is-broken", Boolean(streak.broken));
+    if (streak.broken) {
+      // A broken streak that can still be restored says so, also after today is played
+      // (9 December 2026: after playing, nothing offered the restore any more).
+      const left = restoresLeft(streakStore, today);
+      const minutes = Math.max(0, Math.round((restoreDeadline(streak.broken.missed) - Date.now()) / 60000));
+      const text = left ? t("menu.ov.streakBroken", { n: num(streak.broken.lost), h: Math.floor(minutes / 60), m: minutes % 60 })
+        : t("menu.ov.streakBrokenNone", { n: num(streak.broken.lost), month: monthName(today) });
+      const open = () => openStreakRestore(currentStreak().broken);
+      const parts = [createStreakChip(streak, { onRestore: open }), Object.assign(document.createElement("span"), { textContent: text })];
+      if (left) {
+        const fix = Object.assign(document.createElement("button"), { type: "button", className: "hero-streak-fix", textContent: t("menu.ov.restore") });
+        fix.addEventListener("click", event => { event.stopPropagation(); open(); });
+        parts.push(fix);
+      }
+      streakLine.replaceChildren(...parts);
+    } else {
+      const words = streak.status === "played" && state === "done" ? t(`menu.ov.streakDone${chip}`, { n: num(streak.count) })
+        : streak.count ? t(`menu.ov.streakDue${chip}`, { n: num(streak.count), m: num(streak.count + 1) })
+        : t("menu.ov.streakNone");
+      streakLine.replaceChildren(...(streak.count >= 2 ? [createStreakChip(streak)] : []), Object.assign(document.createElement("span"), { textContent: words }));
+    }
     // Played: your score and your top % today (the top % is still sample data, and says so).
     if (state === "done") {
       const score = getDayRecord(today, "daily").score ?? 0;
@@ -60128,6 +60186,7 @@ function reloadActiveDay() {
 // After signing in: days only in the account come to this browser, days only here go to
 // the account, and where both have one, the further one wins. Days this browser holds for
 // another account are dropped first (they're safe in that account).
+const DROPS_SETTLED_KEY = "daily-geography:camp-drops-settled:v1";
 async function mergeAccountDays() {
   try {
     const me = getUser().id;
@@ -60135,15 +60194,26 @@ async function mergeAccountDays() {
     if (owner && owner !== me) clearLocalDays();
     localStorage.setItem(DAY_OWNER_KEY, me);
     const remote = new Map((await pullDays()).map(row => [row.date, row.state]));
+    let pulled = false;
     remote.forEach((state, dateKey) => {
       const account = splitAccountDay(state);
       MODES.forEach(mode => {
         const key = `${storagePrefix(mode)}${dateKey}`;
-        if (getSaveProgress(account[mode], dateKey, mode) > getSaveProgress(readJson(key), dateKey, mode)) localStorage.setItem(key, JSON.stringify(account[mode]));
+        if (getSaveProgress(account[mode], dateKey, mode) > getSaveProgress(readJson(key), dateKey, mode)) { localStorage.setItem(key, JSON.stringify(account[mode])); pulled = true; }
       });
     });
     await pushDaysAhead(remote);
     reloadActiveDay();
+    // Camp items those days earn were earned elsewhere (another device, or before this
+    // browser): they are yours without a crate. Supply drops are for a day finished here
+    // (9 December 2026, the team got 20 crates for things they already had). The first
+    // time with this version, waiting crates are cleared the same way.
+    if (pulled || !localStorage.getItem(DROPS_SETTLED_KEY)) {
+      await loadVersusHistory().catch(() => {});
+      refreshUnlocks(campStats());
+      absorbDrops();
+      localStorage.setItem(DROPS_SETTLED_KEY, "1");
+    }
   } catch (error) {
     console.warn("Couldn't load your days from your account.", error);
   }
@@ -60287,6 +60357,9 @@ function storeStreak(next) {
   if (getUser()) saveStreak(next);
   renderProfileChip();
   try { renderSidePanel(); } catch {}
+  try { renderHero(); } catch {}
+  // On the end screen of today's day, the streak burst counts again (a restore joins the runs).
+  if (!document.getElementById("victoryModal").classList.contains("hidden")) try { renderEndStreak(true); } catch {}
 }
 // Signed in: the account's restores and the browser's together.
 function syncStreak(account) {
