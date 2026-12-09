@@ -8115,8 +8115,8 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
    tabs in ink, the four big numbers as tilted stamps in the mode's ink (Daily red, Versus
    purple), every line an ink row with a dotted leader to its value, the badges in a pencilled
    box, SHARE the printed chip. */
-#statsModal { background: rgba(3, 5, 14, 0.66); -webkit-backdrop-filter: none; backdrop-filter: none; }
-#statsModal .stats-modal {
+:is(#statsModal, #settingsModal, #langModal) { background: rgba(3, 5, 14, 0.66); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(#statsModal .stats-modal, #settingsModal .settings-modal, #langModal .lang-modal) {
   --text: var(--nb-ink); --muted: var(--nb-ink-soft); --faint: var(--nb-faint);
   --glass-line: rgba(42, 34, 56, 0.22); --glass-line-soft: rgba(42, 34, 56, 0.14); --line-strong: rgba(42, 34, 56, 0.38);
   --ink-acc: color-mix(in srgb, var(--accent, #ff4d5e) 72%, #2a0a12);
@@ -8128,12 +8128,12 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 }
 #statsModal[data-mode="versus"] .stats-modal { --ink-acc: #6a34b8; }
 /* The red margin line of a notebook page. */
-#statsModal .stats-modal::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: rgba(184, 35, 58, 0.35); pointer-events: none; }
-#statsModal .modal-head { margin: 0; }
-#statsModal .modal-head h2 { color: var(--nb-ink); font-size: 14px; text-shadow: none; }
-#statsModal .modal-close { width: 36px; height: 36px; border: 2px solid var(--pr-ink); border-radius: 4px; background: var(--pr-paper); color: var(--pr-ink); box-shadow: 3px 3px 0 var(--pr-ink); }
-#statsModal .modal-close:hover, #statsModal .modal-close:focus-visible { background: var(--pr-paper-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pr-ink); }
-#statsModal .modal-close:active { transform: translate(3px, 3px); box-shadow: none; }
+:is(#statsModal .stats-modal, #settingsModal .settings-modal, #langModal .lang-modal)::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: rgba(184, 35, 58, 0.35); pointer-events: none; }
+:is(#statsModal, #settingsModal, #langModal) .modal-head { margin: 0; }
+:is(#statsModal, #settingsModal, #langModal) .modal-head h2 { color: var(--nb-ink); font-size: 14px; text-shadow: none; }
+:is(#statsModal, #settingsModal, #langModal) .modal-close { width: 36px; height: 36px; border: 2px solid var(--pr-ink); border-radius: 4px; background: var(--pr-paper); color: var(--pr-ink); box-shadow: 3px 3px 0 var(--pr-ink); }
+:is(#statsModal, #settingsModal, #langModal) .modal-close:is(:hover, :focus-visible) { background: var(--pr-paper-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pr-ink); }
+:is(#statsModal, #settingsModal, #langModal) .modal-close:active { transform: translate(3px, 3px); box-shadow: none; }
 
 /* Tabs: ink, the open one underlined. */
 #statsModal .archive-mode-tabs { gap: 6px; padding: 0; border: 0; border-bottom: 2px solid rgba(42, 34, 56, 0.2); border-radius: 0; background: none; }
@@ -8171,8 +8171,8 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 #statsModal .player-stats-share { color: var(--pr-ink); }
 
 @media (max-width: 760px) {
-  #statsModal .stats-modal { width: 100%; min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 32px; border-width: 8px; border-radius: 0; outline-offset: -5px; align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  #statsModal .stats-modal::before { left: 18px; }
+  :is(#statsModal .stats-modal, #settingsModal .settings-modal, #langModal .lang-modal) { width: 100%; min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 32px; border-width: 8px; border-radius: 0; outline-offset: -5px; align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  :is(#statsModal .stats-modal, #settingsModal .settings-modal, #langModal .lang-modal)::before { left: 18px; }
   #statsModal .player-stats { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
   #statsModal .player-stats-scroll { max-height: none; }
   /* The four stamps in one row, smaller. */
@@ -8188,6 +8188,51 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
   #statsModal .player-stats-badge-row { flex-direction: column; align-items: stretch; gap: 6px; }
   #statsModal .player-stats-badges { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
   #statsModal .player-stats-badge .streak-badge { width: 30px; }
+}
+
+/* ---------- Settings and Language & Units as notebook pages (9 December 2026, team) ----------
+   Same page as Your stats (the leather band and paper above). Settings reads like the index
+   of the logbook: an inked icon, the entry, a dotted leader, its value and ›, one entry per
+   two rules; hover marks it with a highlighter. Sound ON/OFF is a stamp. In Language & Units
+   each language is an index card, the chosen one stamped ✓, and the units two cards, the
+   chosen one with a double ink border. */
+:is(#settingsModal .settings-modal, #langModal .lang-modal) { --ink-acc: #6a3b2a; width: min(480px, 94vw); }
+#settingsModal .settings-list { gap: 0; margin-top: 4px; }
+#settingsModal .settings-row { grid-template-columns: 32px auto minmax(12px, 1fr) auto auto; gap: 10px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 3px; background: none; color: var(--nb-ink); box-shadow: none; transform: none; }
+#settingsModal .settings-row::before { content: ""; grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 11px; border-bottom: 2px dotted rgba(42, 34, 56, 0.35); }
+#settingsModal .settings-row svg { grid-column: 1; grid-row: 1; width: 32px; height: 32px; padding: 6px; border: 2px solid var(--nb-ink); border-radius: 3px; background: var(--nb-paper); color: var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink); transform: rotate(-2deg); }
+#settingsModal .settings-row span { grid-column: 2; grid-row: 1; color: var(--nb-ink); font-size: 10px; }
+#settingsModal .settings-row em { grid-column: 4; grid-row: 1; color: var(--nb-ink-soft); font: 600 14px var(--font-body); }
+#settingsModal .settings-row b { grid-column: 5; grid-row: 1; color: var(--ink-acc); font-size: 12px; }
+#settingsModal .settings-row:not(:has(em)) b { grid-column: 4 / 6; justify-self: end; }
+#settingsModal .settings-row:is(:hover, :focus-visible) { background: linear-gradient(transparent 18%, rgba(255, 214, 72, 0.55) 18% 86%, transparent 86%); transform: none; box-shadow: none; outline: none; }
+#settingsModal .settings-row:focus-visible { outline: 2px dashed var(--nb-ink); outline-offset: 2px; }
+#settingsModal .settings-row:active { transform: translate(1px, 1px); }
+#settingsSoundButton { grid-template-columns: 32px auto minmax(12px, 1fr) auto; }
+#settingsModal #settingsSoundValue { min-width: 0; padding: 5px 9px 4px; border: 3px double #1f7a44; border-radius: 4px; background: none; color: #1f7a44; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); transform: rotate(-4deg); }
+#settingsModal #settingsSoundButton[aria-pressed="false"] #settingsSoundValue { border-color: #b8233a; color: #b8233a; transform: rotate(3deg); }
+
+#langModal .lang-section { margin: 6px 0 -6px; color: var(--nb-ink-soft); }
+#langModal .lang-option { height: 66px; border: 2px solid var(--nb-ink); border-radius: 4px; background: #e6dbbd; box-shadow: 3px 3px 0 var(--nb-ink); }
+#langModal .lang-option::after { background: linear-gradient(90deg, #e6dbbd 0 38%, rgba(230, 219, 189, 0.4) 70%, transparent); }
+#langModal .lang-option-text strong { color: var(--nb-ink); }
+#langModal .lang-option-text small, #langModal .lang-option:is(:hover, :focus-visible) .lang-option-text small { color: var(--nb-ink-soft); }
+#langModal .lang-option-check { border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 50%; background: #e6dbbd; color: transparent; }
+#langModal .lang-option[aria-checked="true"] { border-color: var(--nb-ink); box-shadow: 3px 3px 0 var(--nb-ink); }
+#langModal .lang-option[aria-checked="true"] .lang-option-check { border: 3px double #1f7a44; background: #e6dbbd; color: #1f7a44; transform: rotate(-8deg); }
+#langModal .lang-option:is(:hover, :focus-visible) { border-color: var(--nb-ink); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nb-ink); outline: none; }
+#langModal .units-switch { gap: 12px; }
+#langModal .units-switch button { padding: 10px 6px; border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 4px; background: var(--nb-paper); color: var(--nb-ink-soft); }
+#langModal .units-switch button:is(:hover, :focus-visible) { border-color: var(--nb-ink); background: #e6dbbd; }
+#langModal .units-switch button[aria-pressed="true"] { border: 4px double var(--nb-ink); background: #e6dbbd; color: var(--nb-ink); transform: rotate(-1deg); }
+#langModal .units-switch button[aria-pressed="true"] b { color: var(--nb-ink); }
+#langModal .units-switch small { color: inherit; font-family: var(--font-mono); }
+@media (max-width: 760px) {
+  /* A sheet from the bottom instead of a mostly empty full page. */
+  :is(#settingsModal, #langModal) { align-items: end; padding: 0; }
+  :is(#settingsModal .settings-modal, #langModal .lang-modal) { min-height: 0; grid-template-rows: none; align-content: start; border-bottom-width: 0; border-radius: 10px 10px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  #settingsModal .settings-row em { font-size: 12px; white-space: nowrap; }
+  #settingsModal .settings-row span { font-size: 9px; }
 }
 
 </style>
