@@ -8074,6 +8074,39 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
    (PARTY · 4, 1V1) no longer sits on a long title: the title wraps before it. */
 .main-menu .menu-bottom .hero-card:not(.is-overview) #heroTitle { padding-right: 112px; }
 
+/* ---------- Versus: OFFLINE and leaving (9 December 2026, team request) ----------
+   A player whose browser dropped out of the match for 4 s is OFFLINE on the tally board, in
+   red ink, with their side faded. The round ends with a quiet "Leave match" link that asks
+   first (LEAVE in red ink, Stay). */
+.duel-tally-tag.is-offline { border-color: #b8233a; color: #b8233a; animation: duel-offline-blink 1.2s steps(2) infinite; }
+.duel-tally-side.is-offline > canvas, .duel-tally-side.is-offline .duel-tally-score { opacity: 0.45; filter: grayscale(1); }
+@keyframes duel-offline-blink { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .duel-tally-tag.is-offline { animation: none; } }
+#duelPanel .duel-leave { display: grid; justify-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed rgba(42, 34, 56, 0.3); }
+#duelPanel .duel-leave-link { color: var(--nb-faint, #6a5f70); font: 600 13px var(--font-body); letter-spacing: normal; text-transform: none; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; box-shadow: none; padding: 4px 8px; cursor: pointer; }
+#duelPanel .duel-leave-ask { margin: 0; color: var(--nb-ink, #2a2238); font: 600 14px/1.4 var(--font-body); text-align: center; }
+#duelPanel .duel-leave-actions { display: flex; align-items: center; gap: 14px; }
+#duelPanel .duel-leave-yes { padding: 8px 14px 7px; border: 2px solid #b8233a; border-radius: 4px; background: #efe4c6; color: #b8233a; box-shadow: 2px 2px 0 #b8233a; font: 10px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+#duelPanel .duel-leave-yes:active { transform: translate(2px, 2px); box-shadow: none; }
+#duelPanel .duel-leave .duel-link { color: var(--nb-ink-soft, #4f4558); font: 600 13px var(--font-body); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { #duelPanel .duel-leave-yes:active { transform: none; } }
+
+/* ---------- Versus: the pause (9 December 2026, team request) ----------
+   Someone lost connection: the night dims over the round and a page from the notebook says
+   who the match waits for, for how long, and (for the host after 10 s) CONTINUE WITHOUT …
+   The scoreboard stays visible above it. */
+.duel-pause { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px; background: rgba(5, 7, 13, 0.62); }
+.duel-pause-card { width: min(420px, 100%); display: grid; justify-items: center; gap: 10px; padding: 22px 22px 20px; border-radius: 8px; background: repeating-linear-gradient(transparent 0 21px, rgba(42, 34, 56, 0.12) 21px 22px), #efe4c6; color: #2a2238; outline: 2px dashed rgba(239, 228, 198, 0.55); outline-offset: -8px; box-shadow: 0 0 0 6px #5a3b22, 0 18px 40px rgba(0, 0, 0, 0.5); text-align: center; }
+.duel-pause-kicker { padding: 3px 7px 2px; border: 2px solid #b8233a; border-radius: 3px; color: #b8233a; font: 9px/1.4 var(--font-display); letter-spacing: var(--ls-pixel); transform: rotate(-2deg); }
+.duel-pause-title { margin: 0; font: 700 20px/1.3 var(--font-body); color: #2a2238; }
+.duel-pause-wait, .duel-pause-host { margin: 0; font: 600 14px/1.4 var(--font-body); color: #4f4558; }
+.duel-pause-wait { font-family: var(--font-mono, "Space Mono", monospace); font-weight: 400; }
+.duel-pause-go { margin-top: 4px; padding: 10px 16px 9px; border: 2px solid #2a2238; border-radius: 4px; background: #c58cff; color: #2a2238; box-shadow: 3px 3px 0 #2a2238; font: 10px var(--font-display); letter-spacing: var(--ls-pixel); cursor: pointer; }
+.duel-pause-go:disabled { background: #d9ceb3; color: #6a5f70; border-color: #6a5f70; box-shadow: 3px 3px 0 #6a5f70; cursor: default; }
+.duel-pause-go:not(:disabled):active { transform: translate(3px, 3px); box-shadow: none; }
+.duel-top[data-clock="paused"] .duel-clock-text, #duelTop[data-clock="paused"] { --clock-ink: #b8233a; }
+@media (prefers-reduced-motion: reduce) { .duel-pause-go:not(:disabled):active { transform: none; } }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10869,6 +10902,28 @@ const EN = {
   "duel.shareText": "Play me in Expedition 1v1!",
   "duel.leave": "Leave the match",
   "duel.leaveConfirm": "Leave the match? Your friend wins it.",
+  "duel.leaveMatch": "Leave match",
+  "duel.leaveConfirmParty": "Leave the match? The others play on without you.",
+  "duel.leaveYes": "LEAVE",
+  "duel.leaveStay": "Stay",
+  "duel.leftToast": "You left the match.",
+  "duel.paused": "PAUSED",
+  "duel.pause.title": "MATCH PAUSED",
+  "duel.pause.lost": "{name} lost connection",
+  "duel.pause.you": "Reconnecting…",
+  "duel.pause.wait": "Waiting up to {n} s for them to come back.",
+  "duel.pause.goOn": "CONTINUE WITHOUT {name}",
+  "duel.pause.goOnAll": "CONTINUE WITHOUT THEM",
+  "duel.pause.goOnIn": "CONTINUE IN {n} S",
+  "duel.pause.hostIn": "{name} can go on without them in {n} s.",
+  "duel.pause.hostCan": "{name} can go on without them.",
+  "duel.offline": "OFFLINE",
+  "duel.offlineFor": "OFFLINE · {n} S",
+  "duel.dropped": "{name} didn't come back. The match goes on without them.",
+  "duel.youDropped": "You lost connection",
+  "duel.theyDropped": "{name} lost connection",
+  "duel.lostConnection": "{name} lost connection.",
+  "duel.backOnline": "{name} is back.",
   "duel.roundOf": "ROUND {n} OF {total}",
   "duel.final": "FINAL SCORE",
   "duel.getReady": "Get ready… {n}",
@@ -13142,6 +13197,28 @@ const NL = {
   "duel.shareText": "Speel tegen mij in Expedition 1v1!",
   "duel.leave": "Verlaat de wedstrijd",
   "duel.leaveConfirm": "De wedstrijd verlaten? Dan wint je vriend.",
+  "duel.leaveMatch": "Wedstrijd verlaten",
+  "duel.leaveConfirmParty": "De wedstrijd verlaten? De anderen spelen zonder jou verder.",
+  "duel.leaveYes": "VERLATEN",
+  "duel.leaveStay": "Blijven",
+  "duel.leftToast": "Je hebt de wedstrijd verlaten.",
+  "duel.paused": "GEPAUZEERD",
+  "duel.pause.title": "WEDSTRIJD GEPAUZEERD",
+  "duel.pause.lost": "{name} heeft geen verbinding meer",
+  "duel.pause.you": "Opnieuw verbinden…",
+  "duel.pause.wait": "We wachten nog hoogstens {n} s tot ze terug zijn.",
+  "duel.pause.goOn": "VERDER ZONDER {name}",
+  "duel.pause.goOnAll": "VERDER ZONDER HEN",
+  "duel.pause.goOnIn": "VERDER OVER {n} S",
+  "duel.pause.hostIn": "{name} kan over {n} s zonder hen verder.",
+  "duel.pause.hostCan": "{name} kan zonder hen verder.",
+  "duel.offline": "OFFLINE",
+  "duel.offlineFor": "OFFLINE · {n} S",
+  "duel.dropped": "{name} kwam niet terug. De wedstrijd gaat zonder hen verder.",
+  "duel.youDropped": "Je verloor de verbinding",
+  "duel.theyDropped": "{name} verloor de verbinding",
+  "duel.lostConnection": "{name} heeft geen verbinding meer.",
+  "duel.backOnline": "{name} is terug.",
   "duel.roundOf": "RONDE {n} VAN {total}",
   "duel.final": "EINDSTAND",
   "duel.getReady": "Klaar… {n}",
@@ -28279,6 +28356,13 @@ const BID_POINTS = 100; // per name bid, won or (as damage) per name missed
 const BID_STRIKES = 3; // wrong names that end the naming (28 November 2026; was 1)
 const ROUTE_STEP_PENALTY = 200;
 const GRACE_MS = 1500; // answers this late after the deadline still count (latency)
+// A player whose browser stopped talking to the referee for AWAY_MS is away and the match
+// pauses for them (9 December 2026, team request). After HOST_CONTINUE_MS of pause the host
+// may go on without them; away for REJOIN_MS and they're out, as if they left (a 1v1 ends, a
+// Party goes on without them).
+const AWAY_MS = 8000;
+const REJOIN_MS = 60000;
+const HOST_CONTINUE_MS = 10000;
 
 // Speed, as in Competitive but at most ×1.3: ×1.3 for an instant answer, falling evenly to
 // ×1.0 when the clock runs out. Nothing is accepted after the deadline (plus GRACE_MS).
@@ -28601,6 +28685,25 @@ const PARTY_MIN_START = 3; // a Party of 4 can start once 3 are in
 const seatsOf = state => state?.seats || SEATS.slice(0, state?.size || 2);
 // Seats still playing (a player who leaves a Party is out; their score stays as it was).
 const activeSeats = state => seatsOf(state).filter(seat => !state?.gone?.[seat]);
+// Who may go on during a pause: the first seat still in and connected (in a 1v1, the one who
+// stayed).
+const pauseHost = state => activeSeats(state).find(seat => !state?.away?.[seat]) || null;
+// The round a seat's match ended for them: the round they left in, or the round the match
+// ended in. Old matches have no leftRound: a 1v1 stopped at the round it was left in, and a
+// Party seat that left counts as early.
+const endRoundOf = (state, seat) => state?.leftRound?.[seat] ?? (state?.gone?.[seat] ? -1 : state?.round ?? -1);
+// Your score in a match counts for your average and best only if you got to the last round
+// (9 December 2026, team request): leaving (or dropping out) earlier counts as a loss, not as
+// a low score. The same goes for the one who stayed when a 1v1 was left early.
+const playedToTheEnd = (state, seat) => endRoundOf(state, seat) >= DUEL_ROUNDS.length - 1;
+// A match that counts in records at all: at least two players, and round 1 was reached
+// (a lobby or versus screen that was left is nobody's match).
+const countsAsMatch = row => {
+  const state = row.state || {};
+  if (state.phase !== "done" || !["done", "abandoned"].includes(row.status)) return false;
+  if (SEATS.filter(seat => row[`player_${seat}`]).length < 2) return false;
+  return (state.round ?? -1) >= 0;
+};
 
 // The standings: more points first, then more rounds won; whoever left goes below everyone
 // still playing. Equal on both shares a place. → [{ seat, place, total }]
@@ -28684,7 +28787,7 @@ const rematchHost = state => rematchIn(state)[0] || null; // seat a while it's i
 const rematchReady = state => rematchIn(state).filter(seat => state.rematch?.ready?.[seat]);
 
 
-return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, CHAT_MAX, CHAT_LIMIT, CHAT_GAP_MS, CHAT_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, typoDistance, typoLimit, looseKeys, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
+return { DUEL_ROUNDS, DUEL_STICKERS, EMOTE_LIMIT, EMOTE_GAP_MS, EMOTE_KEEP, CHAT_MAX, CHAT_LIMIT, CHAT_GAP_MS, CHAT_KEEP, DUEL_TIMES, roundTime, DUEL_MAX_ROUND, DUEL_CATEGORY_OFFER, BID_MIN, BID_MAX, BID_POINTS, BID_STRIKES, ROUTE_STEP_PENALTY, GRACE_MS, AWAY_MS, REJOIN_MS, HOST_CONTINUE_MS, DUEL_MAX_SPEED_BONUS, speedMultiplier, withSpeed, PIN_RADII, kmBetween, scorePin, RANK_BANDS, rankBand, scoreHighs, normalizeAnswer, typoDistance, typoLimit, looseKeys, matchIceberg, GUESS_COST_PER_COUNTRY, countriesBetween, scoreGuess, OVERSEAS_BORDERS, routeGraph, shortestRoute, canStep, scoreRoute, bidWinner, scoreBid, scorePaint, picker, roundWinner, roundWinnerOf, SEATS, PARTY_SIZES, PARTY_MIN_START, seatsOf, activeSeats, pauseHost, playedToTheEnd, countsAsMatch, standings, rivalOf, partyPicker, seededRandom, offerCategories, rematchSeats, rematchMinFor, rematchIn, rematchHost, rematchReady };
 })();
 
 // ---- stats-data.js
@@ -41282,21 +41385,30 @@ async function callDuel(action, body = {}) {
 }
 
 // Every change to the match (its row in `duels`), as it happens. Returns a function that stops.
-async function watchDuel(id, onRow) {
+// Also who is connected (9 December 2026, team request): every browser in the match joins the
+// channel's presence with its seat; onPresence gets the seats that are there now.
+async function watchDuel(id, onRow, { seat = null, onPresence = null } = {}) {
   const supabase = await getClient();
   if (!supabase) return () => {};
-  const channel = supabase.channel(`duel:${id}`)
-    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "duels", filter: `id=eq.${id}` }, payload => onRow(payload.new))
-    .subscribe();
+  const channel = supabase.channel(`duel:${id}`, { config: { presence: { key: user?.id || seat || "guest" } } })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "duels", filter: `id=eq.${id}` }, payload => onRow(payload.new));
+  if (onPresence) {
+    channel.on("presence", { event: "sync" }, () => {
+      const seats = Object.values(channel.presenceState()).flat().map(entry => entry.seat).filter(Boolean);
+      onPresence(new Set(seats));
+    });
+  }
+  channel.subscribe(status => { if (status === "SUBSCRIBED" && seat) channel.track({ seat }).catch(() => {}); });
   return () => supabase.removeChannel(channel);
 }
 
-// Your finished matches (for YOUR VERSUS in the lobby): every row you sat in, newest first.
+// Your finished matches (for YOUR VERSUS in the lobby): every row you sat in, newest first,
+// also a 1v1 someone left (it counts as a win and a loss, not in the average).
 async function getDuelHistory() {
   const supabase = await getClient();
   if (!supabase || !user) return [];
   const { data } = await supabase.from("duels").select("player_a, player_b, player_c, player_d, status, state")
-    .eq("status", "done").order("updated_at", { ascending: false }).limit(300);
+    .in("status", ["done", "abandoned"]).order("updated_at", { ascending: false }).limit(300);
   return data || [];
 }
 
@@ -48846,7 +48958,7 @@ const { BORDER_KM } = __modules["border-data.js"];
 const { formatValue, getStat } = __modules["extremes.js"];
 const { DUEL_CATEGORIES, GUESS_SHOWN } = __modules["duel-categories.js"];
 const { isClean } = __modules["profanity.js"];
-const { BID_MAX, BID_MIN, BID_POINTS, BID_STRIKES, DUEL_STICKERS, EMOTE_LIMIT, CHAT_MAX, CHAT_LIMIT, DUEL_MAX_ROUND, DUEL_MAX_SPEED_BONUS, DUEL_ROUNDS, DUEL_TIMES, GRACE_MS, GUESS_COST_PER_COUNTRY, PIN_RADII, ROUTE_STEP_PENALTY, PARTY_MIN_START, activeSeats, canStep, rematchHost, rematchIn, rematchReady, rematchSeats, rivalOf, roundTime, routeGraph, seatsOf, standings } = __modules["duel-rules.js"];
+const { BID_MAX, BID_MIN, BID_POINTS, BID_STRIKES, DUEL_STICKERS, EMOTE_LIMIT, CHAT_MAX, CHAT_LIMIT, DUEL_MAX_ROUND, DUEL_MAX_SPEED_BONUS, DUEL_ROUNDS, DUEL_TIMES, GRACE_MS, GUESS_COST_PER_COUNTRY, REJOIN_MS, HOST_CONTINUE_MS, pauseHost, PIN_RADII, ROUTE_STEP_PENALTY, PARTY_MIN_START, activeSeats, canStep, rematchHost, rematchIn, rematchReady, rematchSeats, rivalOf, roundTime, routeGraph, seatsOf, standings } = __modules["duel-rules.js"];
 const { getTentLook } = __modules["base.js"];
 const { stickerCanvas } = __modules["stickers.js"];
 const { callDuel, findOpenDuel, getUser, isConfigured, watchDuel } = __modules["auth.js"];
@@ -48993,6 +49105,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const changed = !match || match.id !== data.id;
     match = { id: data.id, code: data.code ?? match?.code, you: data.you ?? match?.you, status: data.status, state: data.state, version: data.version ?? match?.version };
     if (changed) watch();
+    updatePause(match.state);
     if (rematchSettled()) return;
     // The lobby filled while you waited on the menu: to the match.
     const live = match.state.phase !== "lobby" && match.status !== "done" && match.status !== "abandoned" && match.state.phase !== "done";
@@ -49092,13 +49205,141 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   async function watch() {
     stopWatching();
     const id = match.id;
+    present = null;
+    missingSince = {};
+    offlineShown = {};
     stopWatching = await watchDuel(id, row => {
       if (!match || row.id !== match.id) return;
       take({ id: row.id, code: row.code, status: row.status, state: row.state, version: row.version, you: match.you });
-    });
+    }, { seat: match.you, onPresence: seats => { if (match?.id === id) takePresence(seats); } });
     clearInterval(syncTimer);
     // Also while the lobby waits on the menu (Realtime first; this is the fallback).
     syncTimer = setInterval(() => { if (!document.hidden && (open || match?.state?.phase === "lobby" || inRematch())) sync(); }, SYNC_MS);
+  }
+
+  // Who is connected (9 December 2026, team request): the browsers in the match share a
+  // presence channel (watchDuel). Someone missing for OFFLINE_MS is OFFLINE on the board, and
+  // a note says so (and when they're back). A player who left (gone) is LEFT, not offline.
+  const OFFLINE_MS = 4000;
+  let present = null; // the seats connected now (null until the channel has told us)
+  let missingSince = {};
+  let offlineShown = {};
+  const inPlay = () => ["versus", "pick", "intro", "play", "bid", "name", "reveal"].includes(state()?.phase);
+  // Offline: missing from the channel for OFFLINE_MS, or away by the referee's count
+  // (state.away, checkAway in referee.js), which also starts the REJOIN_MS countdown.
+  function isOffline(who) {
+    const s = state();
+    if (who === me() || !s?.players?.[who] || s.gone?.[who] || s.left === who || !inPlay()) return false;
+    if (s.away?.[who]) return true;
+    return Boolean(present) && missingSince[who] != null && Date.now() - missingSince[who] >= OFFLINE_MS;
+  }
+  // Seconds left to come back, once the referee counts them away.
+  const rejoinLeft = who => state()?.away?.[who] ? Math.max(0, Math.ceil((state().away[who] + REJOIN_MS - Date.now()) / 1000)) : null;
+  function takePresence(here) {
+    present = here;
+    const now = Date.now();
+    for (const who of (state() ? seats() : [])) {
+      if (who === me()) continue;
+      if (here.has(who)) delete missingSince[who];
+      else missingSince[who] ??= now;
+    }
+    checkOffline();
+    setTimeout(checkOffline, OFFLINE_MS + 100);
+  }
+  function checkOffline() {
+    if (!match || !open) return;
+    let changed = false;
+    for (const who of (state() ? seats() : [])) {
+      const off = isOffline(who);
+      if (Boolean(offlineShown[who]) === off) continue;
+      changed = true;
+      offlineShown[who] = off;
+      const s = state();
+      const dropped = s?.dropped?.[who];
+      if (off) showToastNotice(t("duel.lostConnection", { name: nameOf(who), n: Math.round(REJOIN_MS / 1000) }), { problem: true });
+      else if (dropped && isParty()) showToastNotice(t("duel.dropped", { name: nameOf(who) }), { problem: true });
+      else if (!dropped && !s?.gone?.[who] && s?.left !== who) showToastNotice(t("duel.backOnline", { name: nameOf(who) }));
+    }
+    if (changed) renderTop();
+  }
+
+  // The pause (9 December 2026, team request): when the referee counts someone away
+  // (checkAway in referee.js) every clock stops and a card says who it waits for, for how much
+  // longer (REJOIN_MS), and when the host (pauseHost) may go on without them
+  // (HOST_CONTINUE_MS). The card covers the round, so nothing can be played meanwhile.
+  let pauseCard = null;
+  let pauseKey = "";
+  function updatePause(s) {
+    const on = open && s?.pause && inPlay();
+    if (!on) { pauseCard?.remove(); pauseCard = null; pauseKey = ""; return; }
+    const now = serverNow();
+    const waiting = seats().filter(who => s.away?.[who] && !s.waived?.[who] && !s.gone?.[who]);
+    const others = waiting.filter(who => who !== me());
+    const names = others.map(nameOf).join(" & ");
+    const rejoin = waiting.length ? Math.max(0, Math.ceil(Math.min(...waiting.map(who => s.away[who] + REJOIN_MS - now)) / 1000)) : 0;
+    const host = pauseHost(s);
+    const hostIn = Math.max(0, Math.ceil((s.pause.since + HOST_CONTINUE_MS - now) / 1000));
+    const key = JSON.stringify([names, waiting.includes(me()), host, hostIn, t("duel.pause.title")]);
+    if (key !== pauseKey) {
+      pauseKey = key;
+      pauseCard?.remove();
+      pauseCard = el("div", "duel-pause");
+      const card = el("div", "duel-pause-card");
+      card.setAttribute("role", "alertdialog");
+      card.append(el("span", "duel-pause-kicker", t("duel.pause.title")));
+      card.append(el("h2", "duel-pause-title", waiting.includes(me()) ? t("duel.pause.you") : t("duel.pause.lost", { name: names })));
+      card.append(el("p", "duel-pause-wait", ""));
+      if (!waiting.includes(me())) {
+        if (host === me()) {
+          const go = button(hostIn ? t("duel.pause.goOnIn", { n: hostIn }) : t(others.length > 1 ? "duel.pause.goOnAll" : "duel.pause.goOn", { name: names }), "duel-pause-go", async () => {
+            go.disabled = true;
+            await move({ type: "continue" });
+          });
+          go.disabled = hostIn > 0;
+          card.append(go);
+        } else card.append(el("p", "duel-pause-host", hostIn ? t("duel.pause.hostIn", { name: nameOf(host), n: hostIn }) : t("duel.pause.hostCan", { name: nameOf(host) })));
+      }
+      pauseCard.append(card);
+      view.append(pauseCard);
+    }
+    const wait = pauseCard.querySelector(".duel-pause-wait");
+    const text = t("duel.pause.wait", { n: rejoin });
+    if (wait.textContent !== text) wait.textContent = text;
+  }
+
+  // Leaving a match being played (9 December 2026, team request: you were stuck in it): a
+  // quiet link at the bottom of the round, which asks first. A 1v1 ends (they win); a Party
+  // goes on without you.
+  let leaveAsk = false;
+  let leaveAskTimer = 0;
+  function leaveRow() {
+    const row = el("div", `duel-leave${leaveAsk ? " is-asking" : ""}`);
+    if (!leaveAsk) {
+      row.append(button(t("duel.leaveMatch"), "duel-link duel-leave-link", () => {
+        leaveAsk = true;
+        clearTimeout(leaveAskTimer);
+        leaveAskTimer = setTimeout(() => { leaveAsk = false; renderPanel(); }, 8000);
+        renderPanel();
+      }));
+      return row;
+    }
+    row.append(el("p", "duel-leave-ask", isParty() ? t("duel.leaveConfirmParty") : t("duel.leaveConfirm")));
+    const actions = el("div", "duel-leave-actions");
+    actions.append(
+      button(t("duel.leaveYes"), "duel-leave-yes", leaveNow),
+      button(t("duel.leaveStay"), "duel-link", () => { leaveAsk = false; clearTimeout(leaveAskTimer); renderPanel(); })
+    );
+    row.append(actions);
+    return row;
+  }
+  async function leaveNow() {
+    leaveAsk = false;
+    clearTimeout(leaveAskTimer);
+    if (!match) return;
+    await move({ type: "leave" });
+    forget();
+    hide();
+    showToastNotice(t("duel.leftToast"));
   }
 
   // -------------------------------------------------------------------------
@@ -49187,13 +49428,30 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   // -------------------------------------------------------------------------
   // The clock: the bar at the top, and a sync as soon as a deadline passes.
   // -------------------------------------------------------------------------
+  let lastSecond = 0;
   function tick() {
     frame = requestAnimationFrame(tick);
     const s = state();
-    if (s?.phase === "versus") versusClock(s);
+    // Once a second: who is offline, and the rejoin countdown on the board.
+    const second = Math.floor(Date.now() / 1000);
+    if (second !== lastSecond) {
+      lastSecond = second;
+      checkOffline();
+      if (s?.away && Object.keys(s.away).length) renderTop();
+    }
+    updatePause(s);
+    if (s?.phase === "versus" && !s.pause) versusClock(s);
     const running = s && s.deadline && ["pick", "intro", "play", "bid", "name", "reveal"].includes(s.phase);
     top.classList.toggle("has-clock", Boolean(running));
     if (!running) return;
+    // Paused (someone lost connection): the clock stands where it stopped.
+    if (s.pause) {
+      const total = Math.max(1, s.deadline - s.opensAt);
+      clockFill.style.transform = `scaleX(${Math.min(1, Math.max(0, s.deadline - Math.max(s.pause.since, s.opensAt)) / total)})`;
+      clockText.textContent = t("duel.paused");
+      top.dataset.clock = "paused";
+      return;
+    }
     const now = serverNow();
     if (now < s.opensAt) {
       clockFill.style.transform = "scaleX(1)";
@@ -49413,6 +49671,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   // out of the page blurs it, and on a phone every live update (the other players' drafts,
   // the clock) then closed the keyboard and opened it again after each letter.
   function fillPanel(...parts) {
+    // During a match the round always ends with the way out.
+    if (match && ["pick", "intro", "play", "bid", "name", "reveal"].includes(state()?.phase) && parts.length) parts = [...parts, leaveRow()];
     const focused = document.activeElement;
     const keep = focused && focused !== document.body && parts.find(part => part.parentNode === panel && part.contains(focused));
     if (!keep) { panel.replaceChildren(...parts); return; }
@@ -49489,8 +49749,12 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const text = el("div", "duel-tally-text");
     const total = totals[who] || 0;
     text.append(el("b", `duel-tally-score${total < 0 ? " is-negative" : ""}`, num(total)), el("small", "duel-tally-name", label(who)));
-    const tag = state()?.gone?.[who] ? t("duel.party.left") : locks[who] ? t("duel.locked") : "";
-    if (tag) text.append(el("span", `duel-tally-tag${state()?.gone?.[who] ? " is-gone" : ""}`, tag));
+    const gone = state()?.gone?.[who];
+    const offline = !gone && isOffline(who);
+    const back = offline ? rejoinLeft(who) : null;
+    const tag = gone ? t("duel.party.left") : offline ? (back != null ? t("duel.offlineFor", { n: back }) : t("duel.offline")) : locks[who] ? t("duel.locked") : "";
+    if (tag) text.append(el("span", `duel-tally-tag${gone ? " is-gone" : offline ? " is-offline" : ""}`, tag));
+    if (offline) side.classList.add("is-offline");
     side.append(tentOf(who), text);
     return side;
   }
@@ -50687,7 +50951,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       const theirs = (h2h[them()] || 0) + (winner === them() ? 1 : 0);
       top.append(el("span", "duel-kicker", t("duel.end.series", { a: mine, b: theirs })));
     }
-    const headline = s.left && !isParty() ? (s.left === me() ? t("duel.youLeft") : t("duel.theyLeft", { name: nameOf(s.left) }))
+    const dropped = s.left && s.dropped?.[s.left];
+    const headline = s.left && !isParty() ? (s.left === me() ? t(dropped ? "duel.youDropped" : "duel.youLeft") : t(dropped ? "duel.theyDropped" : "duel.theyLeft", { name: nameOf(s.left) }))
       : winner === me() ? t("duel.end.youTake") : winner ? t("duel.end.theyTake", { name: nameOf(winner).toUpperCase() }) : t("duel.end.draw");
     const title = el("h2", "duel-poster-title", headline);
     title.style.setProperty("--me", colorOf(winner || me()));
@@ -53624,7 +53889,7 @@ const { LIGHT_DEVICE, PixelGlobe } = __modules["globe.js"];
 const { JOURNEYS, ROUND_COLORS, createJourney, scoreColor, scoreTier } = __modules["journeys.js"];
 const { setJourneyLook } = __modules["journey-explorer.js"];
 const { getAccountUnits, getDuelHistory, saveUnits } = __modules["auth.js"];
-const { DUEL_ROUNDS, PARTY_MIN_START, matchIceberg, normalizeAnswer, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings } = __modules["duel-rules.js"];
+const { DUEL_ROUNDS, PARTY_MIN_START, matchIceberg, normalizeAnswer, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings, countsAsMatch, playedToTheEnd } = __modules["duel-rules.js"];
 const { getAccountLanguage, getProfile, getUser, initAuth, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
 const { initPlaytest } = __modules["playtest.js"];
 const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
@@ -58122,7 +58387,7 @@ function versusRecord(rows, userId) {
   const results = [];
   for (const row of [...rows].reverse()) { // oldest first
     const state = row.state || {};
-    if (row.status !== "done" || state.phase !== "done") continue;
+    if (!countsAsMatch(row)) continue;
     const seat = ["a", "b", "c", "d"].find(id => row[`player_${id}`] === userId);
     if (!seat) continue;
     const size = seatsOf(state).length;
@@ -58131,7 +58396,7 @@ function versusRecord(rows, userId) {
     const firsts = list.filter(entry => entry.place === 1);
     const winner = leftDuel ? (state.left === "a" ? "b" : "a") : firsts.length === 1 ? firsts[0].seat : null;
     const place = leftDuel ? (winner === seat ? 1 : 2) : list.find(entry => entry.seat === seat)?.place || size;
-    results.push({ size, won: winner === seat, drew: !winner, place, total: state.totals?.[seat] || 0, rounds: (state.rounds || []).map(round => ({ style: round.style, points: round.result?.[seat]?.points })) });
+    results.push({ size, won: winner === seat, drew: !winner, place, full: playedToTheEnd(state, seat), total: state.totals?.[seat] || 0, rounds: (state.rounds || []).map(round => ({ style: round.style, points: round.result?.[seat]?.points })) });
   }
   if (!results.length) return null;
   let streak = null;
@@ -58141,8 +58406,11 @@ function versusRecord(rows, userId) {
     else if (streak.kind === kind) streak.n += 1;
     else break;
   }
+  // Average, best and best round only over matches you played to the end (9 December 2026,
+  // team request): leaving early is a loss, not a low score.
+  const full = results.filter(result => result.full);
   const byStyle = {};
-  results.forEach(result => result.rounds.forEach(({ style, points }) => { if (points != null) (byStyle[style] ||= []).push(points); }));
+  full.forEach(result => result.rounds.forEach(({ style, points }) => { if (points != null) (byStyle[style] ||= []).push(points); }));
   // Only rounds still played (26 November 2026: old matches had Border Run and Blind Paint).
   const bestStyle = Object.entries(byStyle).filter(([style, list]) => list.length >= 2 && DUEL_ROUNDS.includes(style)).map(([style, list]) => ({ style, avg: list.reduce((sum, n) => sum + n, 0) / list.length })).sort((x, y) => y.avg - x.avg)[0]?.style || null;
   const parties = results.filter(result => result.size > 2);
@@ -58151,8 +58419,8 @@ function versusRecord(rows, userId) {
     wins: results.filter(result => result.won).length,
     streak,
     last: results.slice(-5),
-    avg: Math.round(results.reduce((sum, result) => sum + result.total, 0) / results.length),
-    best: Math.max(...results.map(result => result.total)),
+    avg: full.length ? Math.round(full.reduce((sum, result) => sum + result.total, 0) / full.length) : 0,
+    best: full.length ? Math.max(...full.map(result => result.total)) : 0,
     bestStyle,
     parties: parties.length,
     partyWins: parties.filter(result => result.won).length
