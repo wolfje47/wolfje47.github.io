@@ -8265,6 +8265,35 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 #endArchiveButton { position: relative; overflow: visible; }
 .end-archive-count { position: absolute; top: -10px; right: -6px; padding: 4px 6px 3px; border: 2px solid #b8233a; border-radius: 3px; background: var(--nb-paper, #d6c8a6); color: #b8233a; font: 7px/1.3 var(--font-display); letter-spacing: var(--ls-pixel); white-space: nowrap; transform: rotate(4deg); pointer-events: none; box-shadow: 1px 1px 0 rgba(42, 34, 56, 0.25); }
 
+/* ---------- One template on DAILY, VERSUS and CREW (9 December 2026, mockups/menu-unified) ----------
+   Every tab: the stamp in the corner, one big title, one short line, one box, the buttons,
+   and YOUR LOG with three numbers under it. Bigger titles, less small print. */
+.main-menu .hero-card.is-overview #heroTitle { font-size: 24px; line-height: 1.25; }
+.main-menu .hero-card.is-overview #heroText { color: var(--ink-soft, #4f4558); font: 600 15px/22px var(--font-body); }
+.main-menu .hero-card.is-overview #heroText:empty { display: none; }
+.main-menu .hero-card.is-overview .hero-streak { padding: 0; border: 0; color: var(--ink-soft, #4f4558); font: 600 15px/22px var(--font-body); }
+.main-menu .hero-card.is-overview .hero-kicker:has(.hero-crew-nav) { font-size: 0; }
+.main-menu .hero-card.is-overview .hero-kicker .hero-crew-nav { font-size: 9px; }
+.hero-person.is-more { padding: 0; text-align: left; }
+#versusStats .panel-kicker { margin-bottom: 8px; color: var(--ink, #2a2238); font-size: 11px; }
+#versusStats .lobby-big b { font-size: 22px; }
+#versusStats .lobby-big small { font-size: 7px; }
+@media (max-width: 999px) {
+  .main-menu .hero-card.is-overview #heroTitle { font-size: 18px; }
+  .main-menu .hero-card.is-overview #heroText, .main-menu .hero-card.is-overview .hero-streak { font-size: 14px; }
+}
+@media (min-width: 1000px) {
+  /* CREW is the same size as DAILY and VERSUS now, with YOUR LOG under it. */
+  .main-menu .menu-bottom:has(#heroCard.is-overview[data-key="camp"]) .menu-hero { flex: 0 0 auto; }
+  .main-menu .menu-hero #heroCard.is-overview[data-key="camp"] { height: auto; }
+  .main-menu #heroCard.is-overview[data-key="camp"] .hero-actions { margin-top: 0; }
+  .main-menu #heroCard.is-overview[data-key="camp"] .hero-person { min-height: 44px; }
+}
+@media (max-width: 999px) {
+  /* The stamp has its own line above the big title on a phone (it ran into the title). */
+  .main-menu .hero-card.is-overview .play-tile-text { padding-top: 30px; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -11674,8 +11703,8 @@ const EN = {
   "menu.ov.restore": "RESTORE ›",
   "end.streakBroken": p => `Your ${p.n}-day streak broke. Restore the day you missed and it carries on.`,
   "end.restore": p => `RESTORE MY ${p.n}-DAY STREAK`,
-  "menu.ov.streakDueChip": "days in a row. Play today to make it {m}.",
-  "menu.ov.streakDoneChip": "days in a row. See you tomorrow.",
+  "menu.ov.streakDueChip": "days in a row · play today",
+  "menu.ov.streakDoneChip": "days in a row",
   "menu.ov.prevCrew": "Previous crew",
   "menu.ov.nextCrew": "Next crew",
   "menu.ov.streakNone": "Play today to start a streak.",
@@ -11685,7 +11714,7 @@ const EN = {
   "menu.ov.logbook": "YOUR LOGBOOK",
   "menu.ov.versusKicker": "LIVE · SAME QUESTIONS, SAME CLOCK",
   "menu.ov.versusTitle": "Play a friend",
-  "menu.ov.versusText": "Five rounds, about 6 minutes.",
+  "menu.ov.versusText": "Same questions, same clock.",
   "menu.ov.duelSub": "Make a match and send the link",
   "menu.ov.record": "YOUR RECORD",
   "menu.ov.crewKicker": "YOUR CREW",
@@ -11694,6 +11723,11 @@ const EN = {
   "menu.ov.today": "TODAY",
   "menu.ov.you": "You",
   "menu.ov.notYet": "not yet",
+  "menu.ov.yourLog": "YOUR LOG",
+  "menu.ov.crewPlayed": "{n} of {total} played today",
+  "menu.ov.toPlay": "{n} still to play",
+  "menu.ov.nobodyYet": "Nobody has played yet",
+  "menu.ov.versusRibbon": "LIVE · 5 ROUNDS",
   "menu.ov.more": "+{n} more"
 };
 
@@ -13976,8 +14010,8 @@ const NL = {
   "menu.ov.restore": "HERSTEL ›",
   "end.streakBroken": p => `Je reeks van ${p.n} dagen brak. Herstel de gemiste dag en hij loopt door.`,
   "end.restore": p => `HERSTEL MIJN REEKS VAN ${p.n}`,
-  "menu.ov.streakDueChip": "dagen op rij. Speel vandaag voor {m}.",
-  "menu.ov.streakDoneChip": "dagen op rij. Tot morgen.",
+  "menu.ov.streakDueChip": "dagen op rij · speel vandaag",
+  "menu.ov.streakDoneChip": "dagen op rij",
   "menu.ov.prevCrew": "Vorige crew",
   "menu.ov.nextCrew": "Volgende crew",
   "menu.ov.streakNone": "Speel vandaag om een reeks te beginnen.",
@@ -13987,7 +14021,7 @@ const NL = {
   "menu.ov.logbook": "JOUW LOGBOEK",
   "menu.ov.versusKicker": "LIVE · DEZELFDE VRAGEN, DEZELFDE KLOK",
   "menu.ov.versusTitle": "Speel tegen een vriend",
-  "menu.ov.versusText": "Vijf rondes, ongeveer 6 minuten.",
+  "menu.ov.versusText": "Dezelfde vragen, dezelfde klok.",
   "menu.ov.duelSub": "Maak een match en stuur de link",
   "menu.ov.record": "JOUW RECORD",
   "menu.ov.crewKicker": "JOUW CREW",
@@ -13996,6 +14030,11 @@ const NL = {
   "menu.ov.today": "VANDAAG",
   "menu.ov.you": "Jij",
   "menu.ov.notYet": "nog niet",
+  "menu.ov.yourLog": "JOUW LOGBOEK",
+  "menu.ov.crewPlayed": "{n} van {total} speelden vandaag",
+  "menu.ov.toPlay": "nog {n} te spelen",
+  "menu.ov.nobodyYet": "Nog niemand speelde",
+  "menu.ov.versusRibbon": "LIVE · 5 RONDES",
   "menu.ov.more": "+{n} meer"
 };
 
@@ -52528,8 +52567,9 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
       const ox = Math.round((cw - AW * k) / 2) + LEFT * k;
       layout = { dpr, cw, ch, k, ox, phone, view: [Math.max(-LEFT, Math.ceil(-ox / k)) + 2, Math.min(AW - LEFT, Math.floor((cw - ox) / k)) - 2] };
     } else {
-      // A computer: the scale follows the height (3 at 900, 4 at 1080), art x 0 at the left edge.
-      const k = Math.max(2, Math.round(ch / 270));
+      // A computer: the scale follows the height, art x 0 at the left edge. One step smaller since
+      // 9 December 2026 (team: "in your face"; mockups/menu-unified): 2 at 900, 3 at 1080 (was 3 and 4).
+      const k = Math.max(2, Math.floor(ch / 330));
       layout = { dpr, cw, ch, k, ox: 0, phone, view: null };
     }
     lookKey = "";
@@ -58753,9 +58793,10 @@ function renderOverview(card, { key, state, date }) {
     card.classList.add("is-overview");
     const info = getDayInfo(today, "daily");
     const day = t("common.day", { n: getPuzzleNumber(today) }).toUpperCase();
-    kicker.hidden = false;
-    setText("heroKicker", t("menu.ov.dailyKicker"));
-    if (info) { setText("heroTitle", info.name); setText("heroText", info.theme ? tr(info.theme) : ""); }
+    // One template on every tab (9 December 2026, mockups/menu-unified): the stamp, one big
+    // title, one short line (here the streak), so no kicker and no theme line.
+    if (info) setText("heroTitle", info.name);
+    setText("heroText", "");
     if (state === "done") setText("heroRibbon", t("menu.ov.played", { day }));
     if (!duel?.inLobby()) setText("heroStatus", "");
     // Your streak and what today does to it.
@@ -58806,9 +58847,9 @@ function renderOverview(card, { key, state, date }) {
   }
   if (key === "duel" && !duel?.inLobby()) {
     card.classList.add("is-overview");
-    kicker.hidden = false;
-    setText("heroKicker", t("menu.ov.versusKicker"));
     setText("heroTitle", t("menu.ov.versusTitle"));
+    setText("heroRibbon", t("menu.ov.versusRibbon"));
+    document.getElementById("heroRibbon").hidden = false;
     setText("heroText", t("menu.ov.versusText"));
     setText("heroStatus", "");
     const sub = go.querySelector("small");
@@ -58822,8 +58863,6 @@ function renderOverview(card, { key, state, date }) {
     const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
     setText("heroRibbon", t("menu.ov.crewRibbon", { month: month.toUpperCase(), n: crew.daysLeft }));
     document.getElementById("heroRibbon").hidden = false;
-    kicker.hidden = false;
-    setText("heroKicker", t("menu.ov.crewKicker"));
     // In more than one crew: ‹ 1 / 3 › to page through them (7 December 2026, team request).
     const crews = crewPanelData.crews;
     if (crews.length > 1) {
@@ -58837,32 +58876,29 @@ function renderOverview(card, { key, state, date }) {
         return button;
       };
       nav.append(arrow("‹", -1, t("menu.ov.prevCrew")), Object.assign(document.createElement("b"), { textContent: `${at + 1} / ${crews.length}` }), arrow("›", 1, t("menu.ov.nextCrew")));
-      kicker.append(nav);
+      kicker.replaceChildren(nav);
+      kicker.hidden = false;
     }
     setText("heroTitle", crew.name);
-    const place = crew.place ? t("community.ordinal", { n: crew.place }).toUpperCase() : "";
-    const gap = crew.gap ? t(crew.gap.ahead ? "community.ahead" : "community.behind", { n: num(crew.gap.n), name: crew.gap.name }) : "";
-    const text = document.getElementById("heroText");
-    text.replaceChildren(...(place ? [Object.assign(document.createElement("b"), { className: "hero-place", textContent: place }), ` ${t("menu.ov.place")}`] : []), ...(gap ? [`${place ? " · " : ""}${gap}`] : []));
+    // The one short line: how many played today (your place and gap are in YOUR LOG below).
+    setText("heroText", crew.today ? t("menu.ov.crewPlayed", { n: crew.today.played, total: crew.today.total }) : "");
     setText("heroStatus", "");
     document.getElementById("heroCrew").hidden = true;
     document.getElementById("heroBody").hidden = false;
     todayBox.hidden = false;
     const make = (tag, className, textContent = "") => Object.assign(document.createElement(tag), { className, textContent });
-    const head = make("div", "hero-today-head");
-    head.append(make("span", "hero-kicker", t("menu.ov.today")), make("b", "", crew.today ? t("crew.todayValue", { n: crew.today.played, total: crew.today.total }) : ""));
     const members = crew.members || [];
     const played = members.filter(person => person.today !== null).sort((x, y) => y.today - x.today);
     const waiting = crew.today ? members.filter(person => person.today === null) : [];
-    // A phone keeps it compact (a short phone shorter still, so the crew round the fire
-    // stays in view above the card); a computer uses the notebook's whole page.
-    const room = innerWidth < 1000 ? (innerHeight < 760 ? 3 : 4) : Math.max(6, Math.floor((innerHeight - 470) / 48));
-    const list = [...played, ...waiting];
-    const shown = list.length > room ? list.slice(0, room - 1) : list;
-    // You always have a row: when the list is cut, you take the last one shown.
-    const me = list.find(person => person.you);
+    // Who played today, best first, three at most and you always among them; the ones still to
+    // play are one line ("+6 still to play", it opens Crew, where NUDGE is). Same size on every
+    // screen (9 December 2026, one template on every tab).
+    const room = 3;
+    const shown = played.slice(0, room);
+    const me = played.find(person => person.you);
     if (me && !shown.includes(me)) shown[shown.length - 1] = me;
-    const rest = list.length - shown.length;
+    const rest = played.length - shown.length;
+    void waiting;
     const rows = shown.map(person => {
       const row = make("div", `hero-person${person.you ? " is-you" : ""}${person.today === null ? " is-waiting" : ""}`);
       const who = make("button", "hero-person-who");
@@ -58885,13 +58921,15 @@ function renderOverview(card, { key, state, date }) {
       } else row.append(make("span", ""));
       return row;
     });
-    if (rest > 0) {
-      const more = make("button", "hero-person is-more", t("menu.ov.more", { n: rest }));
+    const toPlay = crew.today ? crew.today.total - crew.today.played : 0;
+    if (rest > 0 || toPlay > 0 || !rows.length) {
+      const words = [rest > 0 ? t("menu.ov.more", { n: rest }) : "", toPlay > 0 ? t("menu.ov.toPlay", { n: toPlay }) : ""].filter(Boolean).join(" · ") || t("menu.ov.nobodyYet");
+      const more = make("button", "hero-person is-more", `${words} ›`);
       more.type = "button";
       more.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, null); });
       rows.push(more);
     }
-    todayBox.replaceChildren(head, ...rows);
+    todayBox.replaceChildren(...rows);
   }
 }
 
@@ -59305,8 +59343,6 @@ function renderSidePanel() {
   if (key === "daily") renderLogPanel();
   else if (key === "camp") {
     renderCrewPanel();
-    // With a crew, today in your crew is on the card itself (the overview); no panel under it.
-    panel.hidden = crewPanelData?.kind === "crews" && Boolean(getUser());
   }
   else renderVersusStats();
 }
@@ -59320,7 +59356,7 @@ function renderLogPanel() {
   const body = document.getElementById("versusStatsBody");
   if (!stats.played) {
     mini.textContent = "";
-    body.replaceChildren(panelEl("p", "lobby-note", t("log.empty")));
+    body.replaceChildren(panelEl("span", "panel-kicker", t("menu.ov.yourLog")), panelEl("p", "lobby-note", t("log.empty")));
     return;
   }
   mini.replaceChildren(...panelMini([[num(stats.played), t("log.days")], [num(stats.average)], [num(stats.current), t("log.streak")]]));
@@ -59343,10 +59379,10 @@ function renderLogPanel() {
   // the last five and the records are in Your stats.
   void pips; void bestLink; void roundText; void shield;
   body.replaceChildren(
-    panelEl("span", "panel-kicker", t("menu.ov.logbook")),
-    panelBig([[num(stats.played), t("log.days")], [num(stats.average), t("log.avg")], [num(currentStreak().count), t("log.streak"), currentStreak().count ? "is-win" : ""]]),
-    panelEl("p", "lobby-note", playedToday ? t("end.nextDay", nextDayIn()) + "." : t("log.open"))
+    panelEl("span", "panel-kicker", t("menu.ov.yourLog")),
+    panelBig([[num(stats.played), t("log.days")], [num(stats.average), t("log.avg")], [num(currentStreak().count), t("log.streak"), currentStreak().count ? "is-win" : ""]])
   );
+  void playedToday;
 }
 // CREW: your crews, one at a time (‹ › and a dot each; a swipe on a phone).
 let crewPanelAt = 0;
@@ -59383,8 +59419,7 @@ function renderCrewPanel() {
   const crews = data.crews;
   crewPanelAt = Math.min(crewPanelAt, crews.length - 1);
   const crew = crews[crewPanelAt];
-  setPanel("camp", crew.name.toUpperCase());
-  document.getElementById("versusStats").classList.add("is-crews");
+  setPanel("camp", "");
   const step = by => { crewPanelAt = (crewPanelAt + by + crews.length) % crews.length; renderCrewPanel(); };
   // The crews: ‹ a dot each › (on a phone in the strip's head, on a computer at the top).
   const switcher = () => {
@@ -59417,14 +59452,11 @@ function renderCrewPanel() {
     return value;
   };
   const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
+  // YOUR LOG, the same three numbers as on DAILY and VERSUS (9 December 2026, one template).
+  void head; void todayValue; void month;
   body.replaceChildren(
-    head,
-    panelBig([[crew.place ? t("community.ordinal", { n: crew.place }) : "–", t("crew.place")], [crew.score === null ? "–" : num(crew.score), t("crew.score")], [num(crew.days), t("crew.days")]]),
-    ...(crew.gap ? [panelLine(t("crew.season"), t(crew.gap.ahead ? "community.ahead" : "community.behind", { n: num(crew.gap.n), name: crew.gap.name }))] : []),
-    ...(crew.today ? [panelLine(t("crew.today"), todayValue())] : []),
-    ...(data.reaction ? [panelLine(t("crew.reaction"), t("crew.reactionValue", data.reaction))] : []),
-    panelEl("p", "lobby-note", t(crew.work ? "community.seasonLineWork" : "community.seasonLine", { month, n: crew.daysLeft })),
-    ...(many ? [panelEl("span", "panel-swipe", t("crew.swipe"))] : [])
+    panelEl("span", "panel-kicker", t("menu.ov.yourLog")),
+    panelBig([[crew.place ? t("community.ordinal", { n: crew.place }) : "–", t("crew.place")], [crew.score === null ? "–" : num(crew.score), t("crew.score")], [num(crew.days), t("crew.days")]])
   );
   // A swipe on a phone flips to the next crew.
   if (many && !panel_swipeBound) {
@@ -59442,7 +59474,7 @@ function renderCrewPanel() {
 }
 let panel_swipeBound = false;
 function renderVersusStats() {
-  setPanel("duel", t("lobby.yourVersus"));
+  setPanel("duel", "");
   if (!versusHistory) { loadVersusHistory(); }
   const record = versusHistory ? versusRecord(versusHistory.rows, getUser().id) : null;
   const mini = document.getElementById("versusStatsMini");
@@ -59451,7 +59483,8 @@ function renderVersusStats() {
   const note = el("p", "lobby-note", t("lobby.note"));
   if (!record) {
     mini.textContent = versusHistory ? t("lobby.noMatches") : "…";
-    body.replaceChildren(el("p", "lobby-note", versusHistory ? t("lobby.firstMatch") : "…"), note);
+    body.replaceChildren(el("span", "panel-kicker", t("menu.ov.yourLog")), el("p", "lobby-note", versusHistory ? t("lobby.firstMatch") : "…"));
+    void note;
     return;
   }
   const pct = Math.round(100 * record.wins / record.matches);
@@ -59468,10 +59501,10 @@ function renderVersusStats() {
   record.last.forEach(result => pips.append(el("i", result.size > 2 ? "is-p" : result.won ? "is-w" : result.drew ? "is-d" : "is-l", result.size > 2 ? String(result.place) : result.won ? t("duel.vs.w") : result.drew ? t("duel.vs.d") : t("duel.vs.l"))));
   // The overview (6 December 2026, team pick): your record in one line with the last five;
   // the rest is in Your stats › Versus.
-  void big; void line;
-  const recordLine = el("div", "panel-record");
-  recordLine.append(el("b", "", num(record.matches)), el("span", "", t("lobby.matches")), el("b", "", `${pct}%`), el("span", "", t("lobby.won")), el("b", record.streak?.kind === "W" ? "is-win" : "", streak), el("span", "", t("lobby.streak")), pips);
-  body.replaceChildren(el("span", "panel-kicker", t("menu.ov.record")), recordLine);
+  // YOUR LOG: the same three numbers as on DAILY and CREW (9 December 2026, one template).
+  void line; void pips;
+  body.replaceChildren(el("span", "panel-kicker", t("menu.ov.yourLog")), panelBig([[num(record.matches), t("lobby.matches").toUpperCase()], [`${pct}%`, t("lobby.won").toUpperCase()], [streak, t("lobby.streak").toUpperCase(), record.streak?.kind === "W" ? "is-win" : ""]]));
+  void big;
 }
 // The VERSUS tab of Your stats: the same record as YOUR VERSUS, in the stats' own layout.
 setVersusStatsFill((body, again) => {
