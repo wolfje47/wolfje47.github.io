@@ -8260,6 +8260,11 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 #victoryModal .end-link:focus-visible { outline: 2px dashed var(--nb-ink); outline-offset: 2px; }
 #victoryModal .end-link:active { transform: translate(1px, 1px); }
 
+/* ARCHIVE with how many earlier days are still to play: a small ink stamp stuck on the chip's
+   corner, so the word ARCHIVE keeps its place and it fits on a phone. */
+#endArchiveButton { position: relative; overflow: visible; }
+.end-archive-count { position: absolute; top: -10px; right: -6px; padding: 4px 6px 3px; border: 2px solid #b8233a; border-radius: 3px; background: var(--nb-paper, #d6c8a6); color: #b8233a; font: 7px/1.3 var(--font-display); letter-spacing: var(--ls-pixel); white-space: nowrap; transform: rotate(4deg); pointer-events: none; box-shadow: 1px 1px 0 rgba(42, 34, 56, 0.25); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10362,6 +10367,7 @@ const EN = {
   "end.vsWorldSample": "YOU VS THE WORLD · SAMPLE",
   "end.yourStats": "Your stats",
   "end.statsLink": "STATS ›",
+  "end.archiveLeft": "{n} TO PLAY",
   "end.archiveCount": "ARCHIVE · {n}",
   "end.nextDay": "Next expedition in {h}h {m}m",
   "end.yourResult": "Your result",
@@ -12636,6 +12642,7 @@ const NL = {
   "end.vsWorldSample": "JIJ TEGEN DE WERELD · VOORBEELD",
   "end.yourStats": "Jouw stats",
   "end.statsLink": "STATS ›",
+  "end.archiveLeft": "{n} TE SPELEN",
   "end.archiveCount": "ARCHIEF · {n}",
   "end.nextDay": "Volgende expeditie over {h} u {m} min",
   "end.yourResult": "Je uitslag",
@@ -57859,7 +57866,12 @@ function showFinalModal() {
 
   // More to play: the earlier days not finished yet, on the ARCHIVE button.
   const unplayed = getAllPuzzleDays().filter(date => date <= today && date !== activeDate && (record => !record.completed && !record.noGame)(getDayRecord(date, activeMode))).length;
-  setText("endArchiveButton", unplayed ? t("end.archiveCount", { n: unplayed }) : t("menu.archive"));
+  // The count says what it is: "ARCHIVE" with a small stamp "19 TO PLAY" (9 December 2026, team:
+  // "ARCHIVE · 19" was unclear).
+  const archiveButton = document.getElementById("endArchiveButton");
+  archiveButton.replaceChildren(t("menu.archive"));
+  if (unplayed) archiveButton.append(Object.assign(document.createElement("span"), { className: "end-archive-count", textContent: t("end.archiveLeft", { n: num(unplayed) }) }));
+  archiveButton.title = unplayed ? t("menu.archiveOpen", { n: unplayed }) : "";
   // When the next day opens (today's game only; days change at midnight UTC, like `today`).
   const nextDay = document.getElementById("endNextDay");
   nextDay.hidden = activeDate !== today;
