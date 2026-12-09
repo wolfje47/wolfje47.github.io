@@ -14299,7 +14299,7 @@ const NL_TEXT = {
   "Which country is seen as the most corrupt?": "Welk land geldt als het meest corrupt?",
   "Where are women the shortest?": "Waar zijn vrouwen het kleinst?",
   "Which country spends the smallest share of its economy on health?": "Welk land besteedt het kleinste deel van zijn economie aan zorg?",
-  "Where does air pollution kill the fewest people?": "Waar doodt luchtvervuiling de minste mensen?",
+  "Where do the fewest adults get too little exercise?": "Waar bewegen de minste volwassenen te weinig?",
   "Where are the most children of primary school age not in school?": "Waar gaan de meeste kinderen van basisschoolleeftijd niet naar school?",
   "Where are human rights least respected?": "Waar worden de mensenrechten het minst gerespecteerd?",
   "In 2025, whose currency took the most units to buy one US dollar?": "Van welk land kostte één Amerikaanse dollar in 2025 de meeste eenheden munt?",
@@ -24949,7 +24949,7 @@ const EXTREME_DAYS = {
       ["lifeexpwomen", "highest", "Where do women live the longest?"],
       ["lifeexpmen", "lowest", "Where is men's life expectancy the shortest?"],
       ["lifegap", "highest", "Where do women outlive men by the most years?"],
-      ["airpollutiondeaths", "lowest", "Where does air pollution kill the fewest people?"]
+      ["inactive", "lowest", "Where do the fewest adults get too little exercise?"]
     ]
   },
   // Day 9 of the October run, moved to 2026-11-22 when the game restarted on 2026-11-01.
@@ -27137,6 +27137,323 @@ const DAILY_DAYS = {
         text: "The League of Arab States was founded in Cairo in 1945 and has 22 members, from Mauritania on the Atlantic Ocean to Oman on the Arabian Sea.",
         facts: [["Members", "22"], ["Founded", "1945"], ["Headquarters", "Cairo"]],
         picture: "Arab League"
+      }
+    }
+  },
+  // Approved 9 December 2026: reviewed by Sky on 3 December (review page), his notes applied
+  // on 8 December, put live by Tycho on 9 December (batch 2026-12-02-mid-december).
+  "2026-12-09": {
+    name: "Under the Weather", theme: "Health in the cold season.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["diabetes", "highest", "Where do the most adults have diabetes?"],
+    pin: { text: "Drop a pin on Rotorua, the town of geysers, bubbling mud pools and hot spa baths.", wiki: "Rotorua", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Death_Valley · /Oymyakon · /Atacama_Desert · /Mawsynram
+    paint: {
+      question: "Click the country each of these weather record holders is in: Death Valley (hottest), Oymyakon (coldest town), the Atacama Desert (driest) and Mawsynram (wettest).",
+      answers: ["US", "RU", "CL", "IN"],
+      labels: { US: "Death Valley", RU: "Oymyakon", CL: "Atacama Desert", IN: "Mawsynram" },
+      picture: "Death Valley"
+    },
+    mystery: "AR",
+    // https://en.wikipedia.org/wiki/Canary_Islands (eight main islands; La Graciosa since 2018)
+    iceberg: {
+      question: "Name one of the eight main Canary Islands.",
+      answers: {
+        "200": ["Tenerife", "Gran Canaria"],
+        "400": ["Lanzarote", "Fuerteventura"],
+        "600": ["La Palma"],
+        "800": ["La Gomera"],
+        "1000": ["El Hierro", "La Graciosa"]
+      },
+      aliases: { "La Palma": ["Palma"], "La Gomera": ["Gomera"], "El Hierro": ["Hierro"], "La Graciosa": ["Graciosa"] },
+      info: {
+        title: "The Canary Islands",
+        text: "Where Europeans go to escape the winter: the Canary Islands are part of Spain but lie off the coast of Africa. Tenerife has Spain's highest mountain, the Teide volcano.",
+        facts: [["Main islands", "8"], ["Biggest", "Tenerife"], ["Highest peak", "Teide, 3,715 m"]],
+        picture: "Teide"
+      }
+    }
+  },
+  "2026-12-10": {
+    name: "Peace Prize", theme: "Human Rights Day, and the Nobel Peace Prize, handed out today.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["humanrights", "highest", "Where are human rights best respected?"],
+    pin: { text: "Drop a pin on Oslo City Hall, where the Nobel Peace Prize is handed out every 10 December.", wiki: "Oslo City Hall", kind: "spot" },
+    // Sky's idea (review, 3 December 2026); https://www.un.org/securitycouncil/content/current-members
+    paint: {
+      question: "Click the five permanent members of the UN Security Council.",
+      answers: ["US", "CN", "RU", "GB", "FR"],
+      picture: "United Nations Security Council"
+    },
+    mystery: "EC",
+    // UN M49 Western Africa (16 countries): https://unstats.un.org/unsd/methodology/m49/
+    iceberg: {
+      question: "Name a country in West Africa.",
+      answers: {
+        "200": ["Nigeria", "Ghana", "Senegal", "Ivory Coast"],
+        "400": ["Mali", "Niger", "Liberia", "Sierra Leone"],
+        "600": ["Burkina Faso", "Guinea", "Togo", "Benin", "Gambia"],
+        "800": ["Mauritania", "Guinea-Bissau"],
+        "1000": ["Cape Verde"]
+      },
+      aliases: { "Ivory Coast": ["Côte d'Ivoire", "Cote d'Ivoire", "Ivoorkust"], "Cape Verde": ["Cabo Verde", "Kaapverdië"], Gambia: ["The Gambia"] },
+      info: {
+        title: "West Africa",
+        text: "The UN counts sixteen countries in West Africa, from Cape Verde in the Atlantic to Niger in the Sahara. Nigeria has more people than any other country in Africa.",
+        facts: [["Countries", "16"], ["Most people", "Nigeria"], ["Island country", "Cape Verde"]],
+        picture: "Lagos"
+      }
+    }
+  },
+  "2026-12-11": {
+    name: "Peak Season", theme: "International Mountain Day: mountains and the wild things on them.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["rain","highest","Where does it rain the most?"],
+    pin: { text: "Drop a pin on Denali, the highest mountain in North America.", wiki: "Denali", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Aconcagua · /Table_Mountain · /Mount_Olympus · /Mount_Ararat
+    paint: {
+      question: "Click the country each of these famous mountains is in: Aconcagua, Table Mountain, Mount Olympus and Mount Ararat.",
+      answers: ["AR", "ZA", "GR", "TR"],
+      labels: { AR: "Aconcagua", ZA: "Table Mountain", GR: "Mount Olympus", TR: "Mount Ararat" },
+      picture: "Table Mountain"
+    },
+    mystery: "BO",
+    // https://www.alpconv.org/en/home/convention/framework-convention/ (the eight Alpine countries)
+    iceberg: {
+      question: "Name a country the Alps run through.",
+      answers: {
+        "200": ["Switzerland", "Austria", "Italy", "France"],
+        "400": ["Germany"],
+        "600": ["Slovenia"],
+        "800": ["Liechtenstein"],
+        "1000": ["Monaco"]
+      },
+      info: {
+        title: "The Alps",
+        text: "The Alps curve about 1,200 km through eight countries, from Monaco on the Mediterranean to Slovenia. Their highest peak, Mont Blanc, is 4,806 m high.",
+        facts: [["Countries", "8"], ["Highest peak", "Mont Blanc"], ["Length", "about 1,200 km"]],
+        picture: "Matterhorn"
+      }
+    }
+  },
+  "2026-12-12": {
+    name: "Mulled Over", theme: "Christmas markets, and what people drink.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["lemons","highest","Where do people eat the most lemons and limes?"],
+    pin: { text: "Drop a pin on Nuremberg, whose Christkindlesmarkt is one of the most famous Christmas markets in the world.", wiki: "Nuremberg", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Tequila · /Sake · /Ouzo · /Port_wine · /Guinness
+    paint: {
+      question: "Click the country each of these drinks comes from: tequila, sake, ouzo, port and Guinness.",
+      answers: ["MX", "JP", "GR", "PT", "IE"],
+      labels: { MX: "Tequila", JP: "Sake", GR: "Ouzo", PT: "Port", IE: "Guinness" },
+      picture: "Sake"
+    },
+    mystery: "MD",
+    // border-data.js (the globe's own map); https://en.wikipedia.org/wiki/Borders_of_Germany
+    iceberg: {
+      question: "Name a country that borders Germany.",
+      answers: {
+        "200": ["France", "Austria", "Poland", "Netherlands"],
+        "400": ["Switzerland", "Belgium"],
+        "600": ["Denmark"],
+        "800": ["Czech Republic"],
+        "1000": ["Luxembourg"]
+      },
+      aliases: { "Czech Republic": ["Czechia", "Tsjechië"], "Netherlands": ["Holland"] },
+      info: {
+        title: "Germany's neighbours",
+        text: "Germany has nine neighbours, the most of any country in the European Union. Its longest border is with Austria, its shortest with Denmark.",
+        facts: [["Neighbours", "9"], ["Longest border", "Austria"], ["Shortest border", "Denmark"]],
+        picture: "Brandenburg Gate"
+      }
+    }
+  },
+  "2026-12-13": {
+    name: "Last Day of Term", theme: "The last week of school before the holidays.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["womenteachers","lowest","Where are the fewest primary school teachers women?"],
+    pin: { text: "Drop a pin on Salamanca, home to one of the oldest universities in Europe.", wiki: "Salamanca", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Harvard_University · /University_of_Oxford · /Sorbonne · /University_of_Bologna · /Tsinghua_University
+    paint: {
+      question: "Click the country each of these universities is in: Harvard, Oxford, the Sorbonne, Bologna and Tsinghua.",
+      answers: ["US", "GB", "FR", "IT", "CN"],
+      labels: { US: "Harvard", GB: "Oxford", FR: "The Sorbonne", IT: "Bologna", CN: "Tsinghua" },
+      picture: "Radcliffe Camera"
+    },
+    mystery: "GH",
+    // https://en.wikipedia.org/wiki/Community_of_Portuguese_Language_Countries (nine members)
+    iceberg: {
+      question: "Name a country where Portuguese is an official language.",
+      answers: {
+        "200": ["Portugal", "Brazil"],
+        "400": ["Angola", "Mozambique"],
+        "600": ["Cape Verde"],
+        "800": ["Guinea-Bissau", "East Timor"],
+        "1000": ["São Tomé and Príncipe", "Equatorial Guinea"]
+      },
+      aliases: { "East Timor": ["Timor-Leste", "Oost-Timor"], "Cape Verde": ["Cabo Verde", "Kaapverdië"], "São Tomé and Príncipe": ["Sao Tome and Principe", "Sao Tome"] },
+      info: {
+        title: "The Portuguese-speaking world",
+        text: "Portuguese is an official language in nine countries on four continents, from Brazil, which has by far the most speakers, to Timor-Leste in Asia.",
+        facts: [["Countries", "9"], ["Most speakers", "Brazil"], ["In Asia", "Timor-Leste"]],
+        picture: "Lisbon"
+      }
+    }
+  },
+  "2026-12-14": {
+    name: "Race to the Pole", theme: "Roald Amundsen reached the South Pole on 14 December 1911: cold, ice and explorers.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["temprange", "lowest", "Where did the weather stay the same temperature all year round (the smallest gap between the warmest and coldest month of 2025)?"],
+    pin: { text: "Drop a pin on Ushuaia, the town most ships to Antarctica sail from.", wiki: "Ushuaia", kind: "spot" },
+    // stats-data.js `tempmean` (Copernicus ERA5, via Our World in Data, 2025): the five coldest
+    paint: {
+      question: "Click the five countries with the coldest average temperature in 2025.",
+      answers: ["CA", "RU", "MN", "NO", "KG"],
+      picture: "Siberia"
+    },
+    mystery: "KR",
+    // https://en.wikipedia.org/wiki/Territorial_claims_in_Antarctica (seven claimants)
+    iceberg: {
+      question: "Name a country that claims a part of Antarctica.",
+      answers: {
+        "200": ["Australia", "Norway", "United Kingdom"],
+        "400": ["Argentina", "Chile", "New Zealand"],
+        "1000": ["France"]
+      },
+      aliases: { "United Kingdom": ["UK", "Britain", "Great Britain"] },
+      info: {
+        title: "Claims on Antarctica",
+        text: "Seven countries claim slices of Antarctica, and three of the claims overlap. The Antarctic Treaty of 1959 puts every claim on hold and keeps the continent for peace and science.",
+        facts: [["Claimants", "7"], ["Biggest claim", "Australia"], ["Antarctic Treaty", "1959"]],
+        picture: "Amundsen–Scott South Pole Station"
+      }
+    }
+  },
+  "2026-12-15": {
+    name: "Shopping Spree", theme: "Gift shopping: money and what things cost.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["unemployment", "highest", "In 2025, where was unemployment the highest?"],
+    pin: { text: "Drop a pin on the Grand Bazaar, one of the oldest and biggest covered markets in the world.", wiki: "Grand Bazaar, Istanbul", kind: "spot" },
+    // https://en.wikipedia.org/wiki/IKEA · /Lego · /Samsung · /Nestlé · /Toyota
+    paint: {
+      question: "Click the country each of these brands comes from: IKEA, LEGO, Samsung, Nestlé and Toyota.",
+      answers: ["SE", "DK", "KR", "CH", "JP"],
+      labels: { SE: "IKEA", DK: "LEGO", KR: "Samsung", CH: "Nestlé", JP: "Toyota" },
+      picture: "Lego bricks"
+    },
+    mystery: "TH",
+    // https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html ;
+    // https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_en
+    iceberg: {
+      question: "Name an EU country that pays with the euro.",
+      answers: {
+        "200": ["Germany", "France", "Italy", "Spain", "Netherlands"],
+        "400": ["Belgium", "Austria", "Portugal", "Greece", "Ireland"],
+        "600": ["Finland", "Luxembourg", "Croatia", "Slovakia"],
+        "800": ["Slovenia", "Estonia", "Latvia", "Lithuania", "Malta", "Cyprus"],
+        "1000": ["Bulgaria"]
+      },
+      info: {
+        title: "The euro",
+        text: "Euro notes and coins arrived in 2002. Bulgaria joined on 1 January 2026, so 21 of the 27 EU countries now pay in euros.",
+        facts: [["Countries", "21"], ["Newest", "Bulgaria (2026)"], ["Notes and coins since", "2002"]],
+        picture: "Euro banknotes"
+      }
+    }
+  },
+  "2026-12-16": {
+    name: "Reindeer Games", theme: "Animals, wild and farmed.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["chickens", "highest", "Where are there the most chickens per person?"],
+    pin: { text: "Drop a pin on Kruger National Park, home of lions, leopards, elephants, rhinos and buffalo.", wiki: "Kruger National Park", kind: "area" },
+    // https://en.wikipedia.org/wiki/Reindeer_herding ; https://en.wikipedia.org/wiki/S%C3%A1pmi
+    paint: {
+      question: "Click every country where the Sámi people herd reindeer in their homeland, Sápmi.",
+      answers: ["NO", "SE", "FI", "RU"],
+      picture: "Reindeer herding"
+    },
+    mystery: "KE",
+    // countries.js (isLandlocked, the game's own data); https://en.wikipedia.org/wiki/Landlocked_country
+    iceberg: {
+      question: "Name a country in Africa without a coast.",
+      answers: {
+        "200": ["Ethiopia", "Uganda", "Zimbabwe", "Zambia"],
+        "400": ["Mali", "Niger", "Chad", "Rwanda", "Botswana"],
+        "600": ["Burkina Faso", "Malawi", "South Sudan", "Central African Republic"],
+        "800": ["Burundi", "Lesotho"],
+        "1000": ["Eswatini"]
+      },
+      aliases: { Eswatini: ["Swaziland"] },
+      info: {
+        title: "Africa without a coast",
+        text: "Sixteen African countries have no coast, more than on any other continent. Their goods reach the sea by road, rail or river through a neighbour; Lesotho lies entirely inside South Africa.",
+        facts: [["Countries", "16"], ["Most people", "Ethiopia"], ["Surrounded by one country", "Lesotho"]],
+        picture: "Victoria Falls"
+      }
+    }
+  },
+  "2026-12-17": {
+    name: "First Flight", theme: "The Wright brothers flew on 17 December 1903: inventions, tech and getting around.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["powerpp", "lowest", "Where is the least electricity generated per person?"],
+    pin: { text: "Drop a pin on Toulouse, where Airbus builds its planes.", wiki: "Toulouse", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Boeing · /Embraer · /Bombardier_Inc. · /Comac
+    paint: {
+      question: "Click the home country of each of these aircraft makers: Boeing, Embraer, Bombardier and Comac.",
+      answers: ["US", "BR", "CA", "CN"],
+      labels: { US: "Boeing", BR: "Embraer", CA: "Bombardier", CN: "Comac" },
+      picture: "Boeing 747"
+    },
+    mystery: "SA",
+    // https://asean.org/forging-a-new-era-timor-leste-admitted-into-asean/ (11th member, 26 October 2025)
+    iceberg: {
+      question: "Name a member of ASEAN, the Association of Southeast Asian Nations.",
+      answers: {
+        "200": ["Indonesia", "Thailand", "Vietnam", "Philippines"],
+        "400": ["Singapore", "Malaysia", "Cambodia"],
+        "600": ["Myanmar", "Laos"],
+        "800": ["Brunei"],
+        "1000": ["East Timor"]
+      },
+      aliases: { "East Timor": ["Timor-Leste", "Oost-Timor"], "Myanmar": ["Burma", "Birma"] },
+      info: {
+        title: "ASEAN",
+        text: "Five countries founded ASEAN in Bangkok in 1967. Timor-Leste joined on 26 October 2025 as its eleventh member, the first new one since Cambodia in 1999.",
+        facts: [["Members", "11"], ["Founded", "1967"], ["Newest", "Timor-Leste (2025)"]],
+        picture: "Bangkok"
+      }
+    }
+  },
+  "2026-12-18": {
+    name: "Far From Home", theme: "International Migrants Day: people on the move.",
+    // Highs & Lows picked by Sky on 3 December 2026 (review page)
+    highs: ["migrants", "highest", "Where do immigrants (people born in another country) make up the largest share of the population?"],
+    pin: { text: "Drop a pin on Plymouth, the port the Mayflower sailed from to America in 1620.", wiki: "Plymouth", kind: "spot" },
+    // https://en.wikipedia.org/wiki/Albert_Einstein (born Ulm) · /Elon_Musk (Pretoria) ·
+    // /Arnold_Schwarzenegger (Thal) · /Mo_Farah (Mogadishu)
+    paint: {
+      question: "Click the country each of these famous emigrants was born in: Albert Einstein, Elon Musk, Arnold Schwarzenegger and Mo Farah.",
+      answers: ["DE", "ZA", "AT", "SO"],
+      labels: { DE: "Albert Einstein", ZA: "Elon Musk", AT: "Arnold Schwarzenegger", SO: "Mo Farah" },
+      picture: "Albert Einstein"
+    },
+    mystery: "AM",
+    // stats-data.js `population` (World Bank SP.POP.TOTL, 2025): the ten biggest
+    iceberg: {
+      question: "Name one of the ten countries with the most people in 2025.",
+      answers: {
+        "200": ["India", "China", "United States"],
+        "400": ["Indonesia", "Brazil", "Russia"],
+        "600": ["Pakistan", "Nigeria"],
+        "800": ["Bangladesh"],
+        "1000": ["Ethiopia"]
+      },
+      aliases: { "United States": ["USA", "US", "America"] },
+      info: {
+        title: "The ten biggest",
+        text: "In 2025 these ten countries were home to more than half of the world's people. India passed China as the biggest in 2023; Mexico just missed the top ten.",
+        facts: [["Biggest", "India"], ["Number 10", "Ethiopia"], ["Just missing out", "Mexico"]],
+        picture: "Mumbai"
       }
     }
   }
