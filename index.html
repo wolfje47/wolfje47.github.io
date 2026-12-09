@@ -8107,6 +8107,9 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 .duel-top[data-clock="paused"] .duel-clock-text, #duelTop[data-clock="paused"] { --clock-ink: #b8233a; }
 @media (prefers-reduced-motion: reduce) { .duel-pause-go:not(:disabled):active { transform: none; } }
 
+/* Your explorer name, asked once after signing in (name-prompt.js). */
+.name-problem { margin: -6px 0 0; color: var(--red, #ff6b6b); font: 600 14px var(--font-body); }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10616,6 +10619,15 @@ const EN = {
   "base.askAgain": "Moving camp? Pick the country for your new base.",
   "base.askAfterGame": "Well climbed! An explorer like you deserves a camp of your own. Where shall we pitch your tent? Pick a country, and every trip starts from there.",
   "base.later": "SKIP FOR NOW",
+  "name.title": "YOUR EXPLORER NAME",
+  "name.ask": "Welcome to the expedition! What should the other explorers call you?",
+  "name.placeholder": "A name or nickname",
+  "name.save": "THAT'S ME",
+  "name.note": "Your crew and your Versus opponents see this name. Your sign-in name stays private. You can change it later on your player card.",
+  "name.later": "DO IT LATER",
+  "name.empty": "Type a name first.",
+  "name.unclean": "Pick a friendlier name.",
+  "name.failed": "Couldn't save your name. Try again, or do it later on your player card.",
   "base.nice": p => `${p.name}. Good ground for a tent.`,
   "base.placeholder": "Type a country…",
   "base.pick": "PICK",
@@ -12876,6 +12888,15 @@ const NL = {
   "base.askAgain": "Verhuizen? Kies het land voor je nieuwe basis.",
   "base.askAfterGame": "Mooi geklommen! Een ontdekker als jij verdient een eigen kamp. Waar zullen we je tent opzetten? Kies een land, en daar begint elke reis.",
   "base.later": "SLA NU OVER",
+  "name.title": "JE ONTDEKKERSNAAM",
+  "name.ask": "Welkom bij de expeditie! Hoe mogen de andere ontdekkers je noemen?",
+  "name.placeholder": "Een naam of bijnaam",
+  "name.save": "DAT BEN IK",
+  "name.note": "Je crew en je tegenstanders in Versus zien deze naam. De naam waarmee je inlogt, blijft privé. Je kunt hem later wijzigen op je spelerskaart.",
+  "name.later": "LATER DOEN",
+  "name.empty": "Typ eerst een naam.",
+  "name.unclean": "Kies een vriendelijkere naam.",
+  "name.failed": "Je naam kon niet bewaard worden. Probeer opnieuw, of doe het later op je spelerskaart.",
   "base.nice": p => `${p.name}. Goede grond voor een tent.`,
   "base.placeholder": "Typ een land…",
   "base.pick": "KIES",
@@ -41117,12 +41138,20 @@ function getProfile(account = user) {
   const providerId = account?.app_metadata?.provider;
   const provider = providerId === "email" ? { name: "email" } : PROVIDERS.find(item => item.id === providerId);
   return {
+    // The name you picked (askForName in engine.js). Until then only a first name: the
+    // provider's full name is a real name, never shown to anyone (team, 9 December 2026).
     // An email account has no name: the part before the @ will do.
-    name: meta.full_name || meta.name || meta.user_name || meta.preferred_username || account?.email?.split("@")[0] || t("account.player"),
+    name: meta.displayName || firstName(meta.full_name || meta.name) || meta.user_name || meta.preferred_username || account?.email?.split("@")[0] || t("account.player"),
     avatar: meta.avatar_url || meta.picture || "",
     provider: provider?.name || ""
   };
 }
+
+const firstName = full => String(full || "").trim().split(/\s+/)[0] || "";
+
+// Has this account picked the name others see? Accounts from before 9 December 2026 too
+// are asked once, since their profile was made with the provider's full name.
+const hasChosenName = (account = user) => Boolean(account?.user_metadata?.displayName);
 
 // Off to the provider's sign-in page; it sends the player back here afterwards.
 async function signIn(providerId) {
@@ -41323,7 +41352,18 @@ async function call(name, args = {}) {
 }
 
 const getMyProfile = async () => (await call("my_profile", { fallback_name: getProfile().name }))?.[0] || null;
-const setDisplayName = name => call("set_display_name", { new_name: name });
+// The name others see: in your profile (Crew, Versus) and in the account, so it is never
+// asked again, on any device. The profile is made first if it isn't there yet.
+async function setDisplayName(name) {
+  const clean = String(name || "").trim();
+  await call("my_profile", { fallback_name: clean });
+  await call("set_display_name", { new_name: clean });
+  const supabase = await getClient();
+  if (!supabase || !user) return;
+  const { data, error } = await supabase.auth.updateUser({ data: { displayName: clean } });
+  if (error) console.warn("Couldn't save your name to your account.", error);
+  else if (data?.user) user = data.user;
+}
 const addFriend = code => call("add_friend", { code });
 const removeFriend = friendId => call("remove_friend", { friend: friendId });
 const getFriends = () => call("my_friends");
@@ -41464,7 +41504,137 @@ async function getPlaytestFeedback() {
 }
 
 
-return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+})();
+
+// ---- profanity.js
+__modules["profanity.js"] = (() => {
+// Is a crew message friendly? The same check as is_clean in supabase/social.sql (the
+// server has the last word; this one only answers straight away). Keep the lists alike.
+const WORDS = /\b(ass|asshole|ashole|arse|dick|cock|pussy|pusy|slut|bastard|twat|piss|pis|rape|raped|retard|retarded|spast|spastic|fag|fagot|kut|lul|hoer|trut|tering|kanker|mongool|flikker|neuk|neuken|tyfus|wanker|whore|bitch|cunt|shit|fuck|fuk|fck|motherfucker|klootzak|godverdomme|godverdome|kutwijf|kankerlijer)(s|es|ed|ing|je|jes|en|e)?\b/;
+const JOINED = /(fuck|shit|cunt|bitch|whore|kanker|klotzak|godverdom|wanker|fagot|retard|tyfus|motherf)/;
+const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s", "!": "i" };
+
+function isClean(text) {
+  // A star or hash standing in for a letter ("f*ck", "sh#t"): try it as each vowel.
+  const raw = String(text || "").toLowerCase();
+  if (/[*#]/.test(raw)) return [..."aeiou"].every(vowel => isClean(raw.replace(/[*#]/g, vowel)));
+  const plain = String(text || "").toLowerCase().replace(/[013457@$!]/g, char => LEET[char]);
+  const squeezed = plain.replace(/([a-z])\1+/g, "$1");
+  if (WORDS.test(plain) || WORDS.test(squeezed)) return false;
+  if (JOINED.test(squeezed.replace(/[^a-z]/g, ""))) return false;
+  return !/nigg/.test(plain.replace(/[^a-z]/g, ""));
+}
+
+return { isClean };
+})();
+
+// ---- name-prompt.js
+__modules["name-prompt.js"] = (() => {
+// After signing in, Atlas asks what other explorers should call you (team, 9 December 2026:
+// the profile used to take the full name from Google, a real name everyone in Crew and
+// Versus could see). The box starts with your first name only; SAVE keeps whatever you
+// type, 1 to 24 characters, no swearing (profanity.js, the same list as the server).
+const { sounds } = __modules["audio.js"];
+const { getProfile, setDisplayName } = __modules["auth.js"];
+const { createAtlasSprite } = __modules["atlas.js"];
+const { onLangChange, t } = __modules["i18n.js"];
+const { isClean } = __modules["profanity.js"];
+
+function askForName() {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay base-overlay name-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "nameTitle");
+    const modal = document.createElement("form");
+    modal.className = "modal base-modal name-modal";
+    modal.noValidate = true;
+
+    const head = document.createElement("div");
+    head.className = "modal-head";
+    const title = Object.assign(document.createElement("h2"), { id: "nameTitle" });
+    head.appendChild(title);
+
+    const talk = document.createElement("div");
+    talk.className = "base-talk";
+    const sprite = createAtlasSprite(96, "wave");
+    const bubble = document.createElement("div");
+    bubble.className = "atlas-bubble base-bubble";
+    const text = document.createElement("p");
+    bubble.append(Object.assign(document.createElement("span"), { className: "atlas-bubble-name", textContent: "ATLAS" }), text);
+    talk.append(sprite, bubble);
+
+    const group = document.createElement("div");
+    group.className = "base-input";
+    const input = Object.assign(document.createElement("input"), { type: "text", maxLength: 24, autocomplete: "nickname", spellcheck: false, value: getProfile().name.slice(0, 24) });
+    group.appendChild(input);
+    const problem = Object.assign(document.createElement("p"), { className: "name-problem", hidden: true });
+    problem.setAttribute("role", "alert");
+    const save = Object.assign(document.createElement("button"), { type: "submit", className: "btn btn-primary btn-block" });
+    const note = Object.assign(document.createElement("p"), { className: "base-note" });
+    // Only after the server couldn't save it: you're never stuck behind this window.
+    const later = Object.assign(document.createElement("button"), { type: "button", className: "base-later", hidden: true });
+    later.addEventListener("click", () => { sounds.playClick(); finish(null); });
+    modal.append(head, talk, group, problem, save, note, later);
+
+    let problemKey = "";
+    const showProblem = key => {
+      problemKey = key;
+      problem.hidden = !key;
+      problem.textContent = key ? t(key) : "";
+    };
+    const relabel = () => {
+      title.textContent = t("name.title");
+      text.textContent = t("name.ask");
+      input.placeholder = t("name.placeholder");
+      input.setAttribute("aria-label", t("name.placeholder"));
+      save.textContent = t("name.save");
+      note.textContent = t("name.note");
+      later.textContent = t("name.later");
+      if (problemKey) problem.textContent = t(problemKey);
+    };
+    relabel();
+    const stopListening = onLangChange(relabel);
+    input.addEventListener("input", () => showProblem(""));
+
+    let busy = false;
+    modal.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy) return;
+      const name = input.value.trim().replace(/\s+/g, " ");
+      if (!name) return showProblem("name.empty");
+      if (!isClean(name)) return showProblem("name.unclean");
+      busy = true;
+      save.disabled = true;
+      try {
+        await setDisplayName(name);
+        sounds.playReveal("match", 0);
+        finish(name);
+      } catch (error) {
+        console.warn("Couldn't save the name.", error);
+        showProblem("name.failed");
+        later.hidden = false;
+      } finally {
+        busy = false;
+        save.disabled = false;
+      }
+    });
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    setTimeout(() => { input.focus({ preventScroll: true }); input.select(); }, 50);
+
+    function finish(value) {
+      stopListening();
+      overlay.remove();
+      resolve(value);
+    }
+  });
+}
+
+return { askForName };
 })();
 
 // ---- playtest.js
@@ -45709,28 +45879,6 @@ function duelTable(people, seed, month, today, firstDay, options = {}) {
 return { FREE_MISSES, MISS_SHARE, LATE_SHARE, isWeekend, monthEnd, seasonOf, seasonTable, daysLeft, weekIndexOf, mondayOf, duelists, weekPairs, duelOf, weekDuels, duelTable };
 })();
 
-// ---- profanity.js
-__modules["profanity.js"] = (() => {
-// Is a crew message friendly? The same check as is_clean in supabase/social.sql (the
-// server has the last word; this one only answers straight away). Keep the lists alike.
-const WORDS = /\b(ass|asshole|ashole|arse|dick|cock|pussy|pusy|slut|bastard|twat|piss|pis|rape|raped|retard|retarded|spast|spastic|fag|fagot|kut|lul|hoer|trut|tering|kanker|mongool|flikker|neuk|neuken|tyfus|wanker|whore|bitch|cunt|shit|fuck|fuk|fck|motherfucker|klootzak|godverdomme|godverdome|kutwijf|kankerlijer)(s|es|ed|ing|je|jes|en|e)?\b/;
-const JOINED = /(fuck|shit|cunt|bitch|whore|kanker|klotzak|godverdom|wanker|fagot|retard|tyfus|motherf)/;
-const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s", "!": "i" };
-
-function isClean(text) {
-  // A star or hash standing in for a letter ("f*ck", "sh#t"): try it as each vowel.
-  const raw = String(text || "").toLowerCase();
-  if (/[*#]/.test(raw)) return [..."aeiou"].every(vowel => isClean(raw.replace(/[*#]/g, vowel)));
-  const plain = String(text || "").toLowerCase().replace(/[013457@$!]/g, char => LEET[char]);
-  const squeezed = plain.replace(/([a-z])\1+/g, "$1");
-  if (WORDS.test(plain) || WORDS.test(squeezed)) return false;
-  if (JOINED.test(squeezed.replace(/[^a-z]/g, ""))) return false;
-  return !/nigg/.test(plain.replace(/[^a-z]/g, ""));
-}
-
-return { isClean };
-})();
-
 // ---- live-invite.js
 __modules["live-invite.js"] = (() => {
 // Live invites (24 November 2026, team request): play Versus with friends without sending
@@ -47801,6 +47949,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     form.append(input, Object.assign(keyButton("btn-primary", "", t("community.save")), { type: "submit" }));
     form.addEventListener("submit", async event => {
       event.preventDefault();
+      if (!input.value.trim()) return showToastNotice(t("name.empty"));
+      if (!isClean(input.value)) return showToastNotice(t("name.unclean"));
       try {
         await setDisplayName(input.value);
         state.profile.display_name = input.value.trim();
@@ -53890,7 +54040,8 @@ const { JOURNEYS, ROUND_COLORS, createJourney, scoreColor, scoreTier } = __modul
 const { setJourneyLook } = __modules["journey-explorer.js"];
 const { getAccountUnits, getDuelHistory, saveUnits } = __modules["auth.js"];
 const { DUEL_ROUNDS, PARTY_MIN_START, matchIceberg, normalizeAnswer, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings, countsAsMatch, playedToTheEnd } = __modules["duel-rules.js"];
-const { getAccountLanguage, getProfile, getUser, initAuth, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
+const { askForName } = __modules["name-prompt.js"];
+const { getAccountLanguage, getProfile, getUser, hasChosenName, initAuth, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
 const { initPlaytest } = __modules["playtest.js"];
 const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
 const { ROUND_PICTURES } = __modules["round-pictures.js"];
@@ -59975,7 +60126,9 @@ initAuth(account => {
   if (!account) setGuest(true);
   renderAccount(account);
   if (account) mergeAccountDays();
-  if (account && shouldOfferFirstPitch(account)) offerFirstPitch();
+  // A name first (your sign-in name is private), then the first pitch.
+  if (account && !hasChosenName(account)) offerNamePrompt(() => { if (shouldOfferFirstPitch(getUser())) offerFirstPitch(); });
+  else if (account && shouldOfferFirstPitch(account)) offerFirstPitch();
   community?.onAccountChange(account);
   crewCard?.forget();
   if (account) duel?.signedIn();
@@ -60162,6 +60315,24 @@ function currentTentLevel({ fresh = false } = {}) {
 // LATER). Not in the middle of a game or over another window; the account window that just
 // signed you in makes way. A tent without a base asks where to stand afterwards.
 let pitchShown = false;
+// Your explorer name (name-prompt.js): asked once after signing in, before anything else,
+// because a new profile used to show the full name from Google (team, 9 December 2026).
+// Not in the middle of a game: then it's asked the next time the page opens.
+let nameAsked = false;
+function offerNamePrompt(then) {
+  if (nameAsked) return;
+  nameAsked = true;
+  setTimeout(async () => {
+    if (isGameViewVisible) { nameAsked = false; return; }
+    document.getElementById("accountModal")?.classList.add("hidden");
+    const name = await askForName();
+    if (name) {
+      renderAccount(getUser());
+      community?.onAccountChange(getUser());
+    }
+    then?.();
+  }, 600);
+}
 function offerFirstPitch() {
   if (pitchShown) return;
   setTimeout(() => {
