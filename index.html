@@ -5306,7 +5306,8 @@ h1, h2, h3 { font-weight: normal; }
    DO IT LATER always in the top corner. */
 .first-pitch { --sky: #0e1430; --ground: #dfe8f6; position: fixed; inset: 0; z-index: 420; display: grid; grid-template-columns: minmax(0, 1fr) 470px; background: linear-gradient(var(--sky) 55%, var(--ground) 55%); color: var(--text); animation: supply-in 0.3s ease-out; }
 .first-pitch [hidden] { display: none !important; }
-.pitch-stage { width: 100%; height: 100%; min-height: 0; object-fit: contain; image-rendering: pixelated; }
+.pitch-stage-box { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.pitch-stage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .pitch-top { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
 .pitch-top > * { pointer-events: auto; }
 .pitch-step { color: var(--gold); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); text-shadow: 0 2px 0 #000; }
@@ -5346,15 +5347,25 @@ h1, h2, h3 { font-weight: normal; }
 .pitch-pass .camp-save { grid-column: 1 / -1; }
 @media (max-width: 860px) {
   .first-pitch { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .first-pitch { display: flex; flex-direction: column; }
+  .pitch-stage-box { flex: 1 1 0; min-height: 34dvh; }
   .pitch-stage { object-position: 50% 100%; }
-  .pitch-card { margin: 0; max-height: 60dvh; border-radius: 18px 18px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .pitch-nav { position: sticky; bottom: calc(-1 * max(16px, env(safe-area-inset-bottom))); margin: 0 -16px calc(-1 * max(16px, env(safe-area-inset-bottom))); padding: 10px 16px max(16px, env(safe-area-inset-bottom)); background: rgb(8, 12, 26); }
+  .pitch-card { flex: none; align-self: stretch; margin: 0; max-height: 62dvh; background: rgb(8, 12, 26); border-radius: 18px 18px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .first-pitch.is-pitched { grid-template-rows: minmax(0, 1fr); }
   .pitch-later { padding: 8px 10px; font-size: 8px; }
   .pitch-line { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .pitch-stamp { animation-duration: 0.01s; } }
 .pitch-step, .pitch-later { white-space: nowrap; }
-@media (max-width: 860px) { .pitch-dots i { width: 14px; } }
+@media (max-width: 860px) {
+  .pitch-dots i { width: 14px; }
+  /* The flag on a phone: a smaller grid and the brush on two rows, so the card stays short. */
+  .first-pitch .camp-flag-grid { width: min(100%, 248px); margin-inline: auto; grid-template-rows: repeat(5, 26px); }
+  .first-pitch .camp-flag-palette { grid-template-columns: repeat(6, 32px); }
+  .first-pitch .camp-flag-palette .camp-swatch { width: 32px; height: 32px; }
+  .first-pitch .camp-flag-wrap { gap: 10px; }
+}
 
 /* ---------- The locker (25 November 2026, camp-locker.js, mockups/camp-creator C) ----------
    Your title, the six sets (one per way of playing) and the rest you can earn. */
@@ -8306,6 +8317,84 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 @media (max-width: 760px) { #victoryModal .end-crew-next:not([hidden]) { display: block; align-self: flex-end; margin-top: 4px; } }
 @media (max-width: 760px) { #victoryModal .end-crew-page { padding-top: 6px; } }
 
+/* ---------- The camp creator and the first pitch as an outfitter's trunk ----------
+   (10 December 2026, the team's pick A from mockups/camp-creator-v2: expedition style, but
+   not the notebook's cream paper.) A steamer trunk: walnut planks with a brass rim, your camp
+   in the lid like a mirror in a brass frame, the drawer on green felt, every item a kraft
+   luggage tag with a punched hole, rarity as a stripe along the tag's foot, brass buttons. */
+.camp-creator, .first-pitch {
+  --tr-brass: #c9923a; --tr-brass-l: #ffe08a; --tr-brass-d: #6a4614; --tr-felt: #2f5a3c; --tr-felt-d: #1f3f28;
+  --tr-kraft: #d9b98a; --tr-ink: #2a1a0c; --tr-cream: #ffe3a8; --tr-leather: #2a1a0c;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px), repeating-linear-gradient(0deg, #4a2c18 0 22px, #3e2414 22px 24px, #46291a 24px 60px);
+}
+.camp-creator::before, .first-pitch::before { content: ""; position: absolute; inset: 6px; z-index: 0; border: 3px solid var(--tr-brass); border-radius: 12px; box-shadow: inset 0 0 0 2px #5c3a1f; pointer-events: none; }
+.camp-creator .camp-box, .first-pitch > * { position: relative; z-index: 1; }
+.first-pitch > .pitch-passport { position: absolute; z-index: 2; }
+.first-pitch > .pitch-top { position: absolute; z-index: 2; }
+.camp-creator .camp-top h2 { color: var(--tr-cream); text-shadow: 0 2px 0 #000; }
+.camp-creator .camp-kicker { color: var(--tr-brass-l); }
+/* Your camp in the lid: a brass frame. */
+.camp-creator .camp-stage-frame { border: 0; border-radius: 6px; background: #000; box-shadow: 0 0 0 3px var(--tr-ink), 0 0 0 11px var(--tr-brass), 0 0 0 14px var(--tr-brass-d), 0 14px 30px rgba(0, 0, 0, 0.55); }
+.camp-creator .camp-hint { background: var(--tr-leather); color: var(--tr-cream); box-shadow: inset 0 0 0 2px var(--tr-brass); }
+.camp-creator .camp-plate { border: 2px solid var(--tr-brass); background: var(--tr-leather); color: var(--tr-cream); }
+.camp-creator .camp-plate-note, .camp-creator .camp-plate-stat span { color: #c9b08a; }
+/* The drawer: green felt. */
+.camp-creator .camp-panel { border: 0; border-radius: 10px; background: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 4px 4px, var(--tr-felt); box-shadow: inset 0 0 0 3px var(--tr-felt-d), inset 0 6px 14px rgba(0, 0, 0, 0.35); --muted: #b9cfb3; --faint: #a3bf9e; }
+.camp-creator .camp-rail button { border: 0; border-radius: 8px; background: none; color: #dfe9d6; }
+.camp-creator .camp-rail button.is-on { background: var(--tr-felt-d); box-shadow: inset 0 0 0 2px var(--tr-brass); color: var(--tr-brass-l); }
+.camp-creator .camp-drawer-head h3 { color: var(--tr-cream); }
+.camp-creator .camp-colours { border: 0; background: rgba(0, 0, 0, 0.18); }
+.camp-creator .camp-swatch.is-on { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 0 0 2px var(--tr-felt-d), 0 0 0 4px var(--tr-brass-l); }
+/* Items: kraft luggage tags. */
+.camp-creator .camp-card, .camp-creator .camp-mini, .first-pitch .camp-mini { position: relative; border: 0; border-radius: 0; background: var(--tr-kraft); color: var(--tr-ink); clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%); padding-top: 14px; box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--rar, var(--tr-kraft)) 75%, #000); }
+.camp-creator .camp-card::before, .camp-creator .camp-mini::before, .first-pitch .camp-mini::before { content: ""; position: absolute; top: 4px; left: 50%; width: 7px; height: 7px; translate: -50% 0; border-radius: 50%; background: var(--tr-felt-d); box-shadow: 0 0 0 2px #a8875a; }
+.camp-creator .camp-card canvas { background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.35), transparent 70%); }
+.camp-creator .camp-card b, .camp-creator .camp-mini span, .first-pitch .camp-mini span { color: var(--tr-ink); }
+.camp-creator .camp-card small { color: color-mix(in srgb, var(--rar) 55%, var(--tr-ink)); }
+.camp-creator .camp-card[data-r="common"], .camp-creator .camp-card:not([data-r]) { box-shadow: none; }
+.camp-creator .camp-card.is-on, .camp-creator .camp-mini.is-on, .first-pitch .camp-mini.is-on { outline: 0; background: #ffd45c; }
+.camp-creator .camp-card.is-locked { background: #9e8664; }
+.camp-creator .camp-card.is-locked b { color: #4a3420; }
+.camp-creator .camp-card[data-r="legendary"]:not(.is-locked) { box-shadow: inset 0 -5px 0 #c99a2e; }
+.camp-creator .camp-card-progress { background: var(--tr-leather); color: var(--tr-cream); }
+.camp-creator .camp-chip { border-color: transparent; background: var(--tr-kraft); color: var(--tr-ink); }
+.camp-creator .camp-chip.is-on { background: #ffd45c; color: var(--tr-ink); }
+.camp-creator .camp-note, .camp-creator .camp-own-colours { color: #c9dcc2; }
+/* Brass buttons and leather ones. */
+.camp-creator .camp-actions { border-top: 2px solid rgba(201, 146, 58, 0.5); }
+.camp-creator .camp-save, .first-pitch .pitch-next, .first-pitch .pitch-pass .camp-save { border: 2px solid var(--tr-brass-d); border-radius: 6px; background: linear-gradient(var(--tr-brass-l), var(--tr-brass)); color: var(--tr-ink); box-shadow: 0 3px 0 var(--tr-brass-d); }
+.camp-creator .camp-undo, .camp-creator .camp-dice, .camp-creator .camp-locker-open, .first-pitch .pitch-back, .first-pitch .pitch-later { border: 2px solid var(--tr-brass); border-radius: 6px; background: var(--tr-leather); color: var(--tr-cream); }
+.camp-creator .camp-close { background: var(--tr-leather); color: var(--tr-cream); box-shadow: inset 0 0 0 2px var(--tr-brass); }
+/* Atlas's note and a locked item: kraft paper with ink. */
+.camp-creator .camp-welcome-bubble, .camp-creator .camp-locked { border: 2px solid var(--tr-ink); border-radius: 4px; background: #efdcb4; color: var(--tr-ink); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.camp-creator .camp-welcome-bubble::before { border-right-color: var(--tr-ink); }
+.camp-creator .camp-welcome-bubble p, .camp-creator .camp-locked b { color: var(--tr-ink); }
+.camp-creator .camp-welcome-name { color: #8a5a1a; }
+.camp-creator .camp-locked span { color: #5c4428; }
+.camp-creator .camp-locked button { border-color: var(--tr-ink); color: var(--tr-ink); }
+/* The first pitch: your camp in the brass frame, Atlas and the choices on felt. */
+.first-pitch .pitch-stage-box { margin: 64px 14px 22px 22px; border-radius: 4px; background: var(--sky); box-shadow: 0 0 0 3px var(--tr-ink), 0 0 0 11px var(--tr-brass), 0 0 0 14px var(--tr-brass-d), 0 14px 30px rgba(0, 0, 0, 0.55); }
+.first-pitch .pitch-card { border: 0; border-radius: 10px; background: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 4px 4px, var(--tr-felt); box-shadow: inset 0 0 0 3px var(--tr-felt-d), 0 14px 30px rgba(0, 0, 0, 0.5); --muted: #b9cfb3; --faint: #a3bf9e; }
+.first-pitch .pitch-line { color: #f1f5ea; }
+.first-pitch .pitch-atlas canvas { background: var(--tr-felt-d); box-shadow: inset 0 0 0 2px var(--tr-brass); }
+.first-pitch .pitch-step { color: var(--tr-cream); }
+.first-pitch .pitch-dots i { background: rgba(255, 227, 168, 0.25); }
+.first-pitch .pitch-dots i.is-done { background: var(--tr-brass-l); }
+.first-pitch .pitch-hold { background: var(--tr-leather); color: var(--tr-brass-l); box-shadow: inset 0 0 0 2px var(--tr-brass); }
+.first-pitch .pitch-hold i { background: linear-gradient(var(--tr-brass-l), var(--tr-brass)); }
+.first-pitch .camp-flag-grid { border-color: var(--tr-brass-d); }
+.first-pitch.is-pitched .pitch-stage-box { margin: 22px; }
+@media (max-width: 860px) {
+  .first-pitch .pitch-stage-box { margin: calc(max(14px, env(safe-area-inset-top)) + 44px) 18px 18px; }
+  .first-pitch .pitch-card { border-radius: 14px 14px 0 0; background: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 4px 4px, var(--tr-felt); }
+  .first-pitch .pitch-nav { background: var(--tr-felt); }
+  .camp-creator .camp-stage-frame { margin: 10px 12px 6px; height: 158px; }
+  .camp-creator .camp-panel { margin-top: 10px; border-radius: 12px 12px 0 0; }
+  .camp-creator .camp-plate-title, .camp-creator .camp-plate-stat { background: var(--tr-leather); box-shadow: inset 0 0 0 1px var(--tr-brass); }
+  .camp-creator .camp-plate { left: 20px; right: 20px; bottom: 14px; border: 0; background: none; }
+}
+@media (min-width: 861px) { .first-pitch .pitch-stage-box { align-self: center; aspect-ratio: 312 / 176; max-height: calc(100dvh - 100px); } }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -9650,6 +9739,16 @@ const EN = {
   "camp.item.hair.mohawk": "Mohawk",
   "camp.item.hair.bob": "Bob",
   "camp.item.hair.buzz": "Buzz cut",
+  "camp.item.hair.wavy": "Wavy",
+  "camp.item.hair.curlylong": "Long curls",
+  "camp.item.hair.pixie": "Pixie",
+  "camp.item.hair.topknot": "Messy bun",
+  "camp.item.hair.spacebuns": "Space buns",
+  "camp.item.hair.pigtails": "Pigtails",
+  "camp.item.hair.sidebraid": "Side braid",
+  "camp.item.hair.halfup": "Half up",
+  "camp.item.hair.curtain": "Curtain bangs",
+  "camp.item.hair.locs": "Locs",
   "locker.open": "▤ LOCKER",
   "locker.kicker": "MY TENT",
   "locker.title": "YOUR LOCKER",
@@ -11909,6 +12008,16 @@ const NL = {
   "camp.item.hair.mohawk": "Hanenkam",
   "camp.item.hair.bob": "Bob",
   "camp.item.hair.buzz": "Kort geschoren",
+  "camp.item.hair.wavy": "Golvend",
+  "camp.item.hair.curlylong": "Lange krullen",
+  "camp.item.hair.pixie": "Pixie",
+  "camp.item.hair.topknot": "Slordige knot",
+  "camp.item.hair.spacebuns": "Twee knotjes",
+  "camp.item.hair.pigtails": "Staartjes",
+  "camp.item.hair.sidebraid": "Zijvlecht",
+  "camp.item.hair.halfup": "Half opgestoken",
+  "camp.item.hair.curtain": "Gordijnpony",
+  "camp.item.hair.locs": "Locs",
   "locker.open": "▤ KAST",
   "locker.kicker": "MIJN TENT",
   "locker.title": "JE KAST",
@@ -18155,7 +18264,7 @@ const LOOK_PARTS = {
     brows: ["soft", "bold", "none"],
     mouth: ["smile", "flat", "grin", "open"],
     skin: ["#f6d5b8", "#f2c29b", "#d9a273", "#b97a4f", "#8d5a3b", "#5e3a24"],
-    hair: ["short", "long", "bun", "spiky", "curly", "braids", "ponytail", "afro", "mohawk", "bob", "buzz", "bald"],
+    hair: ["short", "long", "bun", "spiky", "curly", "braids", "ponytail", "afro", "mohawk", "bob", "buzz", "bald", "wavy", "curlylong", "pixie", "topknot", "spacebuns", "pigtails", "sidebraid", "halfup", "curtain", "locs"],
     hairColor: ["#2a1a10", "#5c3a1f", "#8a5a32", "#d9a441", "#c4502a", "#e8ecf6", "#5b8cff", "#ff6b9d", "#36d6b0"],
     face: ["none", "freckles", "glasses", "shades", "moustache", "beard"],
     hat: ["none", "beanie", "bobble", "cap", "bucket", "headband", "bandana", "pith", "aviator", "furhood", "miner", "santa", "diving", "crown"],
@@ -18236,6 +18345,251 @@ function cleanLook(value = {}) {
 const cleanColor = (value, fallback = LOOK_PARTS.tent.color[0]) => pick(LOOK_PARTS.tent.color, value, fallback);
 
 return { TENT_STYLE_IDS, AVATAR_IDS, FLAG_CELLS, FLAG_COLOR_COUNT, CLOTH_COLORS, LOOK_PARTS, TITLE_IDS, DEFAULT_FLAG, DEFAULT_EXPLORER, cleanLook, cleanColor };
+})();
+
+// ---- camp-hair.js
+__modules["camp-hair.js"] = (() => {
+// The longer hairstyles (10 December 2026, the team: better hair for women, at least a wavy
+// one; designed in mockups/camp-creator-v2). Same 32×48 design grid as camp-art.js (the head
+// is an ellipse at 16,14, 7.6 × 7.2; eyes on rows 14–15, brows on 13). Two layers per style:
+// HAIR_BACK is drawn before the body (hair falling behind the shoulders), HAIR_FRONT where
+// camp-art.js draws hair (over the head, under the face and the hat). Long, bob, bun,
+// ponytail and braids are redrawn here; the rest are new. Ties take your gear colour.
+const { M } = __modules["camp-hd.js"];
+const { shade, light } = __modules["camp-pixels.js"];
+
+const cache = new Map();
+// One material set per colour: shading in HD compares materials by identity.
+function mats(e) {
+  const c = e.hairColor, tie = e.gearColor || "#ff6b9d";
+  if (!cache.has(c + tie)) cache.set(c + tie, {
+    main: M(c, light(c, 0.28), shade(c, 0.32)),
+    back: M(shade(c, 0.16), shade(c, 0.02), shade(c, 0.42)),
+    tie: M(tie, light(tie, 0.35), shade(tie, 0.35)),
+    hi: light(c, 0.42), lo: shade(c, 0.28), gold: "#ffd45c"
+  });
+  return cache.get(c + tie);
+}
+const inE = (px, py, cx, cy, rx, ry) => ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1;
+// Fill every real pixel whose centre (in design coordinates) passes `test`.
+function fill(s, mat, x0, y0, x1, y1, test) {
+  const k = s.k;
+  for (let Y = Math.floor(y0 * k); Y <= Math.ceil(y1 * k); Y++) for (let X = Math.floor(x0 * k); X <= Math.ceil(x1 * k); X++) {
+    const px = (X + 0.5) / k, py = (Y + 0.5) / k;
+    if (test(px, py)) s.setF(X, Y, mat);
+  }
+}
+const chain = (s, pts, mat) => { for (let i = 0; i < pts.length - 1; i++) s.stroke(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], pts[i][2], mat); };
+const strand = (s, pts, c) => { for (let i = 0; i < pts.length - 1; i++) s.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], c); };
+const mirror = pts => pts.map(([x, y, r]) => [32 - x, y, r]);
+
+// The hair on top of the head, down to a hairline: line(px) is the lowest row of hair at px.
+function crown(s, mat, line) { fill(s, mat, 6.5, 4.4, 25.5, 21, (px, py) => inE(px, py, 16, 12.4, 8.9, 7.5) && py <= line(px)); }
+const sides = (px, low) => px < 9.5 || px > 22.5 ? low : null;
+// A side part (at x 12.5), the long side sweeping across the forehead to the right brow.
+const sidePart = (low = 18) => px => sides(px, low) ?? (px < 12.5 ? 9.4 + (12.5 - px) * 0.7 : 9.3 + (px - 12.5) * 0.34);
+const sidePartR = (low = 18) => px => sidePart(low)(32 - px);
+// A centre part.
+const centrePart = (low = 18) => px => sides(px, low) ?? 8.6 + Math.abs(px - 16) * 0.58;
+// Pulled back (buns, ponytails): a rounded hairline that shows the forehead.
+const pulled = (low = 15.5) => px => sides(px, low) ?? 9.3 + ((px - 16) / 6.6) ** 2 * 1.8;
+// Shine on top of the head.
+const shine = (s, m) => { strand(s, [[11, 8.2], [13, 6.6], [15, 6]], m.hi); };
+
+// Long hair behind the shoulders, `len` rows down; `wave` makes the edges wavy.
+function backMass(s, m, { len = 29.5, width = 9.6, wave = 0, jag = true } = {}) {
+  fill(s, m.back, 5, 4, 27, len + 2, (px, py) => {
+    if (py <= 15) return inE(px, py, 16, 13.4, width + 0.2, 9.2);
+    const w = width + (wave ? Math.sin(py * 0.95) * wave : 0) - Math.max(0, py - len + 3) * 0.9;
+    const bottom = len + (jag ? (Math.floor(px * 1.4) % 3 === 0 ? 0.7 : 0) : 0) + (wave ? Math.sin(px * 1.3) * 0.6 : 0);
+    return Math.abs(px - 16) <= w && py <= bottom;
+  });
+}
+// Ties and plaits.
+function plait(s, m, x0, y0, x1, y1, r = 1.8) {
+  const n = Math.max(3, Math.round((y1 - y0) / 2.1));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, rr = r * (1 - t * 0.25);
+    s.ell(x, y, rr, 1.3, m.main);
+  }
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, rr = r * (1 - t * 0.25);
+    const side = i % 2 ? 1 : -1;
+    strand(s, [[x - rr * 0.8 * side, y - 0.9], [x + rr * 0.6 * side, y + 0.5]], m.lo);
+  }
+  // A tie and a tuft at the end.
+  s.ell(x1, y1 + 1.1, 1.3, 0.7, m.tie);
+  s.ell(x1, y1 + 2.5, 1.1, 1.2, m.main);
+}
+
+const HAIR_BACK = {
+  "long": (s, { e }) => backMass(s, mats(e)),
+  "wavy": (s, { e }) => backMass(s, mats(e), { len: 30, width: 9.8, wave: 0.9, jag: false }),
+  "curlylong": (s, { e }) => {
+    const m = mats(e);
+    backMass(s, m, { len: 28, width: 10.6, jag: false });
+    [[5.6, 18], [5.2, 22.5], [6, 26.5], [9, 28.6], [26.4, 18], [26.8, 22.5], [26, 26.5], [23, 28.6], [16, 29.2], [12.4, 29.4], [19.6, 29.4]].forEach(([x, y]) => s.ell(x, y, 2.3, 2.1, m.back));
+  },
+  "bob": (s, { e }) => { const m = mats(e); fill(s, m.back, 6, 5, 26, 22, (px, py) => inE(px, py, 16, 13.6, 9.6, 8.8) && py <= 20.6); },
+  "ponytail": (s, { e }) => { const m = mats(e); chain(s, [[22, 7, 2.1], [26.2, 9.2, 2.0], [27.6, 14.5, 1.8], [27.2, 19.5, 1.4], [26.2, 23, 1.0], [25.6, 24.4, 0.8]], m.main); strand(s, [[23.5, 7.6], [26.4, 10.4], [27, 15], [26.6, 19.6]], m.hi); },
+  "halfup": (s, { e }) => backMass(s, mats(e), { len: 29 }),
+  "curtain": (s, { e }) => backMass(s, mats(e), { len: 31, width: 9.2, jag: false }),
+  "locs": (s, { e }) => {
+    const m = mats(e);
+    backMass(s, m, { len: 30.5, width: 9.8, jag: false });
+    // Separate locs: alternate the material per column (overlay lines would draw over the face).
+    fill(s, m.main, 5, 15, 27, 32, (px, py) => s.atF(Math.floor(px * s.k), Math.floor(py * s.k)) === m.back && Math.floor((px + Math.sin(py * 0.5) * 0.4) / 1.7) % 2 === 0);
+  },
+  "sidebraid": (s, { e }) => { const m = mats(e); fill(s, m.back, 6, 5, 26, 20, (px, py) => inE(px, py, 16, 13.4, 9.6, 8.4) && py <= 19); }
+};
+
+const HAIR_FRONT = {
+  // Long, side-parted: the long side sweeps across the forehead, locks fall over both shoulders.
+  "long": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, sidePart());
+    chain(s, [[8.4, 11, 1.8], [8.1, 18, 1.7], [8.9, 23.5, 1.3], [9.4, 25.6, 0.8]], m.main);
+    chain(s, [[23.6, 11, 1.9], [24, 18, 1.8], [23.2, 24, 1.4], [22.7, 26.4, 0.9]], m.main);
+    strand(s, [[13, 7], [17, 7.6], [21, 9.6]], m.hi); strand(s, [[23.6, 13], [24.2, 19], [23.4, 23.6]], m.hi);
+    strand(s, [[12.6, 9.4], [12.6, 6]], m.lo);
+  },
+  // Wavy: the part on the other side, waves down to the chest.
+  "wavy": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, sidePartR());
+    const wav = (x0, dir) => [0, 1, 2, 3, 4, 5, 6].map(i => [x0 + Math.sin(i * 1.4) * 0.9 * dir + (i > 3 ? (i - 3) * 0.3 * dir : 0), 11 + i * 2.4, 1.9 - i * 0.12]);
+    chain(s, wav(8.3, -1), m.main); chain(s, mirror(wav(8.3, -1)), m.main);
+    strand(s, [[23.8, 12.6], [24.6, 15], [23.6, 17.4], [24.6, 20], [23.8, 22.4]], m.hi);
+    strand(s, [[8.2, 12.6], [7.4, 15], [8.4, 17.4], [7.4, 20], [8.2, 22.4]], m.lo);
+    shine(s, m);
+  },
+  // Long curls: a bumpy fringe and curls down both sides.
+  "curlylong": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, px => sides(px, 15) ?? 10.4 + Math.abs(Math.sin(px * 1.15)) * 1.1);
+    [[8, 12.6], [7.4, 16], [8.2, 19.4], [7.6, 22.8], [8.6, 26]].forEach(([x, y]) => { s.ell(x, y, 2.1, 1.9, m.main); s.ell(32 - x, y, 2.1, 1.9, m.main); });
+    [[8, 12.6], [7.4, 16], [8.2, 19.4], [7.6, 22.8]].forEach(([x, y]) => { strand(s, [[x - 1, y], [x, y + 0.8], [x + 1, y]], m.lo); strand(s, [[31 - x, y], [32 - x, y + 0.8], [33 - x, y]], m.lo); });
+    [[11, 7.4], [14.5, 6.2], [18, 6.4], [21.4, 7.8]].forEach(([x, y]) => strand(s, [[x - 0.9, y + 0.4], [x, y - 0.4], [x + 0.9, y + 0.4]], m.hi));
+  },
+  // A rounded bob with a blunt fringe; the ends curl in under the chin.
+  "bob": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, px => sides(px, 20) ?? 11.6);
+    chain(s, [[8.2, 12, 1.8], [8.3, 18.4, 1.8], [9.6, 20.2, 1.2]], m.main);
+    chain(s, [[23.8, 12, 1.8], [23.7, 18.4, 1.8], [22.4, 20.2, 1.2]], m.main);
+    strand(s, [[11.4, 8], [14, 6.4], [17, 6.2]], m.hi);
+    [11, 13.5, 16, 18.5, 21].forEach(x => strand(s, [[x, 10.2], [x, 11.6]], m.lo));
+  },
+  // A pixie cut: short, a fringe swept to one side, tapered at the ears.
+  "pixie": (s, { e, hatted }) => {
+    const m = mats(e);
+    crown(s, m.main, px => px < 9.5 ? 15.6 : px > 22.5 ? 14.2 : 9.8 + (22 - px) * 0.2);
+    if (!hatted) chain(s, [[10, 7, 1.5], [12.5, 5.4, 1.4]], m.main);
+    [[9.6, 12.6], [10.6, 12.2], [11.6, 12]].forEach(([x, y]) => s.put(x, y, m.main));
+    strand(s, [[20, 9.6], [15, 10.6], [11, 12]], m.lo); strand(s, [[13, 6.8], [17, 6.4], [20, 7.4]], m.hi);
+  },
+  // A bun on top: hair combed back, a tie, a few loose wisps at the temples.
+  "bun": (s, { e, hatted }) => {
+    const m = mats(e);
+    crown(s, m.main, pulled());
+    if (!hatted) {
+      s.ell(16, 3.4, 4.2, 3.3, m.main);
+      fill(s, m.tie, 12, 5.8, 20, 7.4, (px, py) => Math.abs(px - 16) <= 3.4 && py >= 6 && py <= 7.2);
+      strand(s, [[13.6, 3.6], [15, 1.8], [17.6, 2.2], [18.6, 3.8], [16.4, 4.8]], m.lo);
+    }
+    [[12, 9.6, 13.8, hatted ? 8 : 6.8], [16, 9.2, 16, hatted ? 8 : 6.8], [20, 9.6, 18.2, hatted ? 8 : 6.8]].forEach(([a, b, c, d]) => strand(s, [[a, b], [c, d]], m.lo));
+    strand(s, [[9.4, 11.6], [9, 14.4], [9.6, 16.4]], e.hairColor); strand(s, [[22.6, 11.6], [23, 14.4], [22.4, 16.4]], e.hairColor);
+  },
+  // A messy top knot with loose strands.
+  "topknot": (s, { e, hatted }) => {
+    const m = mats(e);
+    crown(s, m.main, pulled(16));
+    if (!hatted) {
+      s.ell(15.2, 4, 3.6, 3, m.main); s.ell(17.6, 4.6, 3, 2.6, m.main); s.ell(16.4, 2.2, 2.4, 2, m.main);
+      fill(s, m.tie, 13, 6.4, 20, 7.6, (px, py) => Math.abs(px - 16.2) <= 3 && py >= 6.6 && py <= 7.4);
+      strand(s, [[13, 2.4], [11.4, 1.2]], e.hairColor); strand(s, [[19.4, 2.4], [21, 1.4]], e.hairColor); strand(s, [[19.8, 5.4], [21.8, 6.2]], e.hairColor);
+      strand(s, [[14.6, 3.2], [16.4, 2.2], [18, 3.6]], m.hi);
+    }
+    strand(s, [[10.6, 10], [9.8, 13.6], [10.4, 16.2]], e.hairColor); strand(s, [[21.6, 10], [22.4, 13.4]], e.hairColor);
+  },
+  // Space buns: a centre part and two buns.
+  "spacebuns": (s, { e, hatted }) => {
+    const m = mats(e);
+    crown(s, m.main, centrePart(16));
+    if (!hatted) [[9.6, 5.2], [22.4, 5.2]].forEach(([x, y]) => {
+      s.ell(x, y, 3.3, 3.1, m.main);
+      strand(s, [[x - 1.6, y], [x - 0.4, y - 1.4], [x + 1.4, y - 0.4], [x + 0.2, y + 1]], m.lo);
+      s.ell(x + (x < 16 ? 1.6 : -1.6), y + 2.6, 1.4, 0.7, m.tie);
+    });
+    strand(s, [[16, 8.6], [16, 5.6]], m.lo);
+  },
+  // A high ponytail (the tail itself is in BACK) with a scrunchie.
+  "ponytail": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, pulled(16));
+    s.ell(22.6, 7.2, 1.8, 1.9, m.tie);
+    [[12, 9.6, 20, 6.6], [15.6, 9.2, 21, 7.4], [19.6, 9.6, 22, 8.2]].forEach(([a, b, c, d]) => strand(s, [[a, b], [c, d]], m.lo));
+    strand(s, [[9.4, 11.6], [9.2, 15]], e.hairColor);
+  },
+  // Pigtails: two low tails tied at the ears.
+  "pigtails": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, centrePart(15));
+    const tail = [[7.8, 15.6, 2.0], [5.6, 18.6, 1.9], [5.0, 22.4, 1.5], [5.6, 25.4, 1.0], [6.2, 26.6, 0.7]];
+    chain(s, tail, m.main); chain(s, mirror(tail), m.main);
+    s.ell(8.2, 15, 1.3, 1.5, m.tie); s.ell(23.8, 15, 1.3, 1.5, m.tie);
+    strand(s, [[6.4, 18.4], [5.6, 22], [5.8, 24.6]], m.hi); strand(s, [[25.6, 18.4], [26.4, 22], [26.2, 24.6]], m.lo);
+  },
+  // Two plaits over the shoulders.
+  "braids": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, centrePart(16));
+    chain(s, [[8.4, 12, 1.8], [8.6, 16, 1.8]], m.main); chain(s, [[23.6, 12, 1.8], [23.4, 16, 1.8]], m.main);
+    plait(s, m, 8.7, 17, 9.8, 29); plait(s, m, 23.3, 17, 22.2, 29);
+    shine(s, m);
+  },
+  // One thick plait over the right shoulder.
+  "sidebraid": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, sidePart(16));
+    chain(s, [[8.4, 12, 1.6], [8.4, 16.6, 1.4]], m.main);
+    chain(s, [[23.6, 11, 2.1], [24.2, 16, 2.1], [23.4, 19, 2.0]], m.main);
+    plait(s, m, 23.2, 19.6, 21.4, 32, 2.2);
+    strand(s, [[13, 7], [17, 7.6], [21, 9.6], [23.6, 13]], m.hi);
+  },
+  // Half up: long hair with a small bun on the crown.
+  "halfup": (s, { e, hatted }) => {
+    const m = mats(e);
+    crown(s, m.main, centrePart());
+    if (!hatted) { s.ell(16, 4.6, 2.8, 2.3, m.main); s.ell(16, 6.6, 1.9, 0.7, m.tie); strand(s, [[14.6, 4.6], [16, 3.4], [17.4, 4.4]], m.lo); }
+    chain(s, [[8.4, 11, 1.8], [8.2, 18, 1.7], [9, 23.5, 1.2], [9.4, 25, 0.7]], m.main);
+    chain(s, [[23.6, 11, 1.8], [23.8, 18, 1.7], [23, 23.5, 1.2], [22.6, 25, 0.7]], m.main);
+    strand(s, [[23.6, 13], [24, 19], [23.2, 23]], m.hi);
+  },
+  // Long and straight with curtain bangs that open from a centre part.
+  "curtain": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, centrePart());
+    fill(s, m.main, 8, 9, 15.6, 15, (px, py) => inE(px, py, 11.6, 10.8, 3.8, 2.6) && px <= 15.4 && !(px > 13 && py > 11.2));
+    fill(s, m.main, 16.4, 9, 24, 15, (px, py) => inE(px, py, 20.4, 10.8, 3.8, 2.6) && px >= 16.6 && !(px < 19 && py > 11.2));
+    chain(s, [[8.4, 11, 1.8], [8.3, 19, 1.7], [8.9, 26, 1.2], [9.2, 27.6, 0.7]], m.main);
+    chain(s, [[23.6, 11, 1.8], [23.7, 19, 1.7], [23.1, 26, 1.2], [22.8, 27.6, 0.7]], m.main);
+    strand(s, [[23.8, 15], [24, 21], [23.2, 25.6]], m.hi);
+  },
+  // Locs: long, with gold cuffs.
+  "locs": (s, { e }) => {
+    const m = mats(e);
+    crown(s, m.main, px => sides(px, 16) ?? 9.8 + Math.abs(px - 16) * 0.22);
+    [[8.6, 11, 9], [7.2, 12, 7]].forEach(([x, y, off]) => {
+      const left = [[x, y, 1.1], [x - 0.5, y + off, 1.0], [x + 0.3, y + off + 6, 0.9], [x + 0.6, y + off + 10, 0.8]];
+      chain(s, left, m.main); chain(s, mirror(left), m.main);
+      s.dot(x - 0.4, y + off + 3, m.gold); s.dot(32 - x + 0.4, y + off + 3, m.gold);
+    });
+    for (let x = 10; x <= 22; x += 2) strand(s, [[x, 10.4], [x + (x < 16 ? -1 : 1), 6.6]], m.lo);
+  }
+};
+
+return { HAIR_BACK, HAIR_FRONT };
 })();
 
 // ---- streak-badges.js
@@ -18334,6 +18688,7 @@ __modules["camp-art.js"] = (() => {
 const { Sprite, shade, light, mix, hsl, rng, drawBiome, drawEffect, drawAurora, fitSprite, FLAG_COLORS, FLAG_PRESETS, BIOMES } = __modules["camp-pixels.js"];
 const { HD, M, hdFire, hdLantern, hdTelescope, hdFlag } = __modules["camp-hd.js"];
 const { cleanLook } = __modules["look-parts.js"];
+const { HAIR_BACK, HAIR_FRONT } = __modules["camp-hair.js"];
 const { badgeGrid, tierOfProp } = __modules["streak-badges.js"];
 // The same design with more pixels (24 November 2026, request of the team): 1.5 real pixels
 // per design pixel, so the explorer is 48×72 real pixels and the scene 312×176.
@@ -18381,6 +18736,8 @@ function drawExplorer(e, { pose, blink, frame }) {
   else if (wet) { s.rect(6, 19, 11, 32, M("#ffd45c", "#fff1a8", "#c99a2e")); s.rect(21, 19, 26, 32, M("#ffd45c", "#fff1a8", "#c99a2e")); }
   else { s.rect(5, 19, 26, 23, M("#45e3ff", "#a8f4ff", "#1f9ab8")); s.ell(5, 21, 1.6, 2.6, M("#45e3ff", "#a8f4ff", "#1f9ab8")); s.ell(26.5, 21, 1.6, 2.6, M("#45e3ff", "#a8f4ff", "#1f9ab8")); }
 
+  // Long hair behind the shoulders (camp-hair.js).
+  { const hb = HAIR_BACK[e.hat === "diving" || e.hat === "furhood" ? "none" : e.hair]; if (hb) hb(s, { e, hatted: e.hat !== "none" && e.hat !== "headband", skin }); }
   // Legs and footwear.
   s.rect(10, 37, 15, 43, pants); s.rect(17, 37, 22, 43, pants);
   if (wet) { const fl = M("#ffd45c", "#fff1a8", "#c99a2e"); s.rect(6, 44, 15, 47, fl); s.rect(17, 44, 26, 47, fl); s.put(6, 44, null); s.put(26, 44, null); }
@@ -18528,13 +18885,9 @@ function drawExplorer(e, { pose, blink, frame }) {
   // Under a hat nothing sticks out above it: no spikes, no bun, no curly crown (24 November 2026).
   const hatted = e.hat !== "none" && e.hat !== "headband";
   const cap = () => { s.ell(16, 12, 8.6, 6.8, hairM, (x, y) => y <= 12); s.rect(8, 12, 9, 16, hairM); s.rect(23, 12, 24, 16, hairM); };
-  if (hair === "short" || hair === "bun" || hair === "long" || hair === "braids") { cap(); [[11, 13], [12, 13], [14, 13], [19, 13], [20, 13], [21, 13]].forEach(([x, y]) => s.put(x, y, hairM)); }
-  if (hair === "long") { s.rect(7, 13, 9, 27, hairM); s.rect(23, 13, 25, 27, hairM); s.put(7, 27, null); s.put(25, 27, null); }
-  if (hair === "bun" && !hatted) s.ell(16, 4.2, 3.8, 3.2, hairM);
-  if (hair === "braids") {
-    s.rect(8, 13, 9, 19, hairM); s.rect(23, 13, 24, 19, hairM);
-    for (let y = 20; y <= 30; y += 2) { s.ell(8.5, y + 0.5, 1.6, 1.2, hairM); s.ell(23.5, y + 0.5, 1.6, 1.2, hairM); }
-  }
+  // The longer styles (long, wavy, bob, bun, ponytail, braids, …) are drawn by camp-hair.js.
+  if (HAIR_FRONT[hair]) HAIR_FRONT[hair](s, { e, hatted, skin });
+  if (hair === "short") { cap(); [[11, 13], [12, 13], [14, 13], [19, 13], [20, 13], [21, 13]].forEach(([x, y]) => s.put(x, y, hairM)); }
   if (hair === "spiky") {
     cap();
     if (!hatted) for (let k = -3; k <= 3; k++) s.stroke(16 + k * 2.3, 7, 16 + k * 2.9, 2 + Math.abs(k) * 0.9, 0.9, hairM);
@@ -18544,11 +18897,7 @@ function drawExplorer(e, { pose, blink, frame }) {
     s.ell(16, 10.5, 10.2, 8.2, hairM, (x, y) => y <= 13 && (!hatted || y >= 10)); s.ell(7.4, 14.5, 2.8, 4.2, hairM); s.ell(24.6, 14.5, 2.8, 4.2, hairM);
     [[11, 13], [13, 13], [15, 13], [17, 13], [19, 13], [21, 13]].forEach(([x, y]) => s.put(x, y, hairM));
   }
-  // More hair (25 November 2026, the team): a ponytail, an afro, a mohawk, a bob and a buzz cut.
-  if (hair === "ponytail") {
-    cap(); [[11, 13], [12, 13], [19, 13], [20, 13]].forEach(([x, y]) => s.put(x, y, hairM));
-    s.stroke(23.5, 9, 26, 15, 1.6, hairM); s.stroke(26, 15, 25, 22, 1.3, hairM); s.ell(23.4, 9.6, 1.2, 1.2, M(e.gearColor || "#ff6b9d"));
-  }
+  // More hair (25 November 2026, the team): an afro, a mohawk and a buzz cut.
   if (hair === "afro") {
     s.ell(16, 10, 11.4, 9.6, hairM, (x, y) => y <= 15 && (!hatted || y >= 10));
     s.ell(5.6, 15, 2.6, 3.6, hairM); s.ell(26.4, 15, 2.6, 3.6, hairM);
@@ -18558,10 +18907,6 @@ function drawExplorer(e, { pose, blink, frame }) {
     if (!hatted) s.stroke(16, 9, 16, 1.5, 2, hairM);
     s.ell(16, 12, 8.6, 6.8, M(mix(e.skin, e.hairColor, 0.35)), (x, y) => y <= 9 && (x <= 13 || x >= 19));
     s.rect(14, 7, 18, 9, hairM);
-  }
-  if (hair === "bob") {
-    cap(); s.rect(7, 12, 9, 19, hairM); s.rect(23, 12, 25, 19, hairM); s.put(7, 19, null); s.put(25, 19, null);
-    s.rect(10, 13, 22, 13, hairM);
   }
   if (hair === "buzz") s.ell(16, 12, 8.4, 6.6, M(mix(e.skin, e.hairColor, 0.55)), (x, y) => y <= 10);
 
@@ -35029,7 +35374,8 @@ const EXPLORER_PRESETS = {
 // The small drawing (pins on the globe, heads in lists, the score journeys) predates the camp
 // creator of 24 November 2026 (camp-art.js draws the camp at full detail). It draws a new
 // look with its nearest old parts: these maps say which.
-const SMALL_HAIR = { curly: "short", braids: "long", ponytail: "long", afro: "short", mohawk: "spiky", bob: "long", buzz: "bald" };
+const SMALL_HAIR = { curly: "short", braids: "long", ponytail: "long", afro: "short", mohawk: "spiky", bob: "long", buzz: "bald",
+  wavy: "long", curlylong: "long", pixie: "short", topknot: "bun", spacebuns: "bun", pigtails: "long", sidebraid: "long", halfup: "long", curtain: "long", locs: "long" };
 const SMALL_HAT = { santa: "bobble", pith: "cap", miner: "cap", aviator: "cap", crown: "cap", furhood: "beanie", diving: "beanie" };
 const SMALL_HAT_COLOR = { santa: "#e8343f", pith: "#d9c08a", miner: "#ffd45c", aviator: "#7a4a2a", crown: "#ffd45c", furhood: "#efe8da", diving: "#c9923a" };
 const SMALL_JACKET = { flight: "#7a4a2a", wetsuit: "#1d2a3a" };
@@ -45652,7 +45998,7 @@ const item = (id, rarity = "common", earn = null) => ({ id, rarity, earn });
 const CATEGORIES = [
   { id: "gender", area: "head", target: "explorer.base", colors: "explorer.skin", items: [item("man"), item("woman")] },
   { id: "hair", area: "head", target: "explorer.hair", colors: "explorer.hairColor",
-    items: [item("short"), item("long"), item("bun"), item("spiky"), item("curly"), item("braids"), item("ponytail"), item("afro"), item("mohawk"), item("bob"), item("buzz"), item("bald")] },
+    items: [item("short"), item("long"), item("wavy"), item("curlylong"), item("bob"), item("pixie"), item("bun"), item("topknot"), item("spacebuns"), item("ponytail"), item("pigtails"), item("braids"), item("sidebraid"), item("halfup"), item("curtain"), item("locs"), item("spiky"), item("curly"), item("afro"), item("mohawk"), item("buzz"), item("bald")] },
   // The face: rows to pick a shape, eyes, brows and mouth (all free), then the extras.
   { id: "face", area: "head", target: "explorer.face",
     sections: [
@@ -53234,7 +53580,7 @@ __modules["first-pitch.js"] = (() => {
 // DO IT LATER is on every step: it's offered again three days later (LATER_KEY), and the
 // creator is always in My tent. Done is kept in this browser and the account (campPitched).
 const { sounds } = __modules["audio.js"];
-const { W, H, SPOTS, drawScene, drawItemThumb, tentSprite, createHeadshot, BIOMES } = __modules["camp-art.js"];
+const { W, H, SPOTS, drawScene, drawItemThumb, tentSprite, createHeadshot, explorerCanvas, BIOMES } = __modules["camp-art.js"];
 const { createAtlasSprite } = __modules["atlas.js"];
 const { createFlagEditor } = __modules["camp-creator.js"];
 const { CAT } = __modules["camp-items.js"];
@@ -53244,6 +53590,8 @@ const { getUser, saveCampPitched } = __modules["auth.js"];
 const { locale, t } = __modules["i18n.js"];
 
 const DONE_KEY = "daily-geography:first-pitch:v1";
+// Where your big explorer stands in the scene (W × H design pixels): right of the fire.
+const EXPLORER_H = 104, EXPLORER_X = 196, EXPLORER_FEET = 149;
 const LATER_KEY = "daily-geography:first-pitch-later:v1";
 const LATER_DAYS = 3;
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || "", textContent: text ?? "" });
@@ -53287,7 +53635,11 @@ function showFirstPitch({ onPitched = null } = {}) {
     card.append(atlasRow, body, nav);
     const passport = el("div", "pitch-passport");
     passport.hidden = true;
-    overlay.append(stage, top, card, passport);
+    // The scene sits in its own box (10 December 2026, playtest on an iPhone: Safari sized the
+    // canvas against the whole screen, so your explorer ended up hidden behind the card).
+    const stageBox = el("div", "pitch-stage-box");
+    stageBox.append(stage);
+    overlay.append(stageBox, top, card, passport);
     document.body.append(overlay);
 
     // Atlas types his line (with his murmur).
@@ -53433,7 +53785,14 @@ function showFirstPitch({ onPitched = null } = {}) {
         Object.assign(opts, { pitch: 1, flagRaise: Math.min(1, dt / 1400), fire: dt > 1500, pose: dt > 1500 ? "cheer" : "idle" });
         if (dt > 3200 && phase === "raise") { phase = "done"; showPassport(); }
       }
-      drawScene(ctx, scene, time, opts);
+      drawScene(ctx, scene, time, { ...opts, explorer: false });
+      // Your explorer half again as big as in the camp, in front of it (10 December 2026, the
+      // team: in the first pitch you hardly saw who you were making). Drawn at its own detail
+      // (explorerCanvas), on the scene's pixels.
+      const ex = explorerCanvas(scene, EXPLORER_H, { pose: opts.pose, frame: Math.floor(time / 400) });
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.beginPath(); ctx.ellipse(EXPLORER_X, EXPLORER_FEET + 1, ex.w * 0.36, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(ex.canvas, Math.round(EXPLORER_X - ex.w / 2), EXPLORER_FEET - ex.h + 2);
       // The tent as a shadow until it's pitched; while holding it grows from the ground.
       if (step >= 2 && phase === "steps") {
         const tent = tentSprite(look, 0), oy = SPOTS.tent[1] - tent.h + 2, rows = Math.round(tent.h * (step === 4 ? hold : 0));
