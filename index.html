@@ -8395,6 +8395,73 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 }
 @media (min-width: 861px) { .first-pitch .pitch-stage-box { align-self: center; aspect-ratio: 312 / 176; max-height: calc(100dvh - 100px); } }
 
+/* ---------------------------------------------------------------------------
+   The friend book (10 December 2026, the team's pick A from mockups/friend-book): a pocket
+   address book over the page, leather with stitching, ruled paper, A–Z thumb tabs on the
+   right edge. A player card opens over it (z-index 350).
+   --------------------------------------------------------------------------- */
+.fbook-wrap { position: fixed; inset: 0; z-index: 340; display: grid; place-items: center; padding: 32px; background: rgba(3, 5, 14, 0.66); animation: pcard-fade 0.18s; }
+.fbook { --ink: #2a2238; --ink-soft: #4f4558; --ink-faint: #6f6372; position: relative; display: flex; width: min(560px, 100%); height: min(780px, 100%); padding: 12px 34px 12px 12px; border-radius: 10px; background: #5a3220; box-shadow: 0 0 0 3px #3b2a1e, 0 24px 60px rgba(0, 0, 0, 0.6); }
+.fbook::before { content: ""; position: absolute; inset: 6px; border: 2px dashed rgba(201, 160, 106, 0.55); border-radius: 7px; pointer-events: none; }
+.fbook-paper { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 2px; color: var(--ink);
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 90, 40, 0.25)), repeating-linear-gradient(#d6c8a6 0 21px, #c6b892 21px 22px); }
+.fbook-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px; }
+.fbook-head h3 { flex: 1; margin: 0; font: 13px var(--font-display); letter-spacing: var(--ls-pixel); }
+.fbook-count { color: var(--ink-faint); font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.fbook-x { width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 4px; background: #e6dbbd; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 700 16px var(--font-body); cursor: pointer; }
+.fbook-x:active { transform: translate(2px, 2px); box-shadow: none; }
+.fbook-search { margin: 0 16px 8px; padding: 9px 10px; border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 4px; background: #e6dbbd; color: var(--ink); font: 600 15px var(--font-body); }
+.fbook-search::placeholder { color: var(--ink-faint); }
+.fbook-search:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.fbook-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 12px; scrollbar-width: thin; scrollbar-color: rgba(42, 34, 56, 0.35) transparent; }
+.fbook-letter { margin: 10px 0 2px; padding-bottom: 3px; border-bottom: 2px solid rgba(184, 35, 58, 0.35); color: #b8233a; font: 11px var(--font-display); scroll-margin-top: 4px; }
+.fbook-empty { margin: 18px 4px; color: var(--ink-soft); font: 600 14px/1.5 var(--font-body); }
+.fbook-entry { margin-top: 8px; border: 2px solid rgba(42, 34, 56, 0.18); border-radius: 3px; background: rgba(255, 250, 235, 0.45); }
+.fbook-entry.is-open { border-color: var(--ink); background: rgba(255, 250, 235, 0.82); }
+.fbook-main { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; width: 100%; padding: 8px 10px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.fbook-main:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.fbook-portrait { grid-row: 1 / 3; display: grid; place-items: center; width: 50px; height: 50px; overflow: hidden; border: 2px solid var(--ink); border-radius: 50%; background: #a9c6d8; }
+.fbook-name { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.fbook-name b { overflow: hidden; font: 700 16px var(--font-body); white-space: nowrap; text-overflow: ellipsis; }
+.fbook-meta { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; color: var(--ink-soft); font: 600 12px var(--font-body); }
+.fbook-place { display: inline-flex; align-items: center; gap: 5px; }
+.fbook-place img { border: 1px solid rgba(0, 0, 0, 0.2); }
+.fbook-vs { color: #6a34b8; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.fbook-vs.is-none { color: var(--ink-faint); }
+.fbook-today { grid-column: 3; grid-row: 1 / 3; display: flex; align-items: center; gap: 6px; }
+.fbook-today b { font: 700 15px var(--font-mono); }
+.fbook-today small { color: var(--ink-faint); font: 600 12px var(--font-body); }
+.fbook-lantern { display: inline-block; width: 10px; height: 13px; border: 2px solid var(--ink); border-radius: 2px 2px 3px 3px; background: #6a5f70; }
+.fbook-lantern.is-lit { background: #ffc83d; box-shadow: 0 0 8px #ffc83d; }
+.fbook-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 10px; padding: 10px 0; border-top: 1px dashed rgba(42, 34, 56, 0.3); }
+.fbook-remove { margin-left: auto; border: 0; background: none; color: var(--ink-faint); font: 600 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fbook-tabs { position: absolute; right: 6px; top: 70px; bottom: 20px; z-index: 2; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; scrollbar-width: none; }
+.fbook-tabs[hidden] { display: none; }
+.fbook-tab { flex: none; width: 24px; height: 26px; padding: 0; border: 0; border-radius: 0 5px 5px 0; background: #e6dbbd; color: var(--ink); box-shadow: 2px 1px 0 #3b2a1e; font: 8px var(--font-display); cursor: pointer; transition: width 0.12s; }
+.fbook-tab:hover, .fbook-tab.is-on { width: 28px; background: #ffd34d; }
+.fbook-foot { display: grid; gap: 8px; margin: 0 16px 14px; padding: 10px 12px; border: 2px dashed rgba(42, 34, 56, 0.35); }
+.fbook-foot-head { color: var(--ink-soft); font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.fbook-add { display: flex; gap: 8px; }
+.fbook-add input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 4px; background: #e6dbbd; color: var(--ink); font: 700 15px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.fbook-add input::placeholder { color: var(--ink-faint); font: 600 13px var(--font-body); letter-spacing: normal; text-transform: none; }
+.fbook-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fbook-code { display: grid; cursor: copy; }
+.fbook-code small { color: var(--ink-faint); font: 8px var(--font-display); letter-spacing: var(--ls-pixel); }
+.fbook-code b { font: 700 18px var(--font-mono); letter-spacing: 0.12em; }
+.fbook-tent { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font: 600 13px var(--font-body); cursor: pointer; }
+.fbook-tent input { accent-color: #2a2238; }
+.fbook .crew-flame.streak { margin-left: 6px; }
+@media (max-width: 760px) {
+  .fbook-wrap { display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 0 0; }
+  .fbook { flex: 1; width: 100%; height: auto; min-height: 0; padding: 10px 30px 0 10px; border-radius: 14px 14px 0 0; }
+  .fbook-foot { gap: 6px; padding: 8px 10px; }
+  .fbook-paper { margin-bottom: 0; }
+  .fbook-foot { margin-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .fbook-today small { display: none; }
+}
+/* The menu's CREW card: FRIENDS as its own line. */
+.main-menu #heroCard .hero-person.is-friends { color: #6a34b8; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -11725,6 +11792,24 @@ const EN = {
   "card.seasonsWon": "SEASONS WON",
   "card.placeOf": "{place} of {n}",
   "card.dailyNote": "From the days this crew can see.",
+  "book.title": "FRIENDS",
+  "book.open": "FRIENDS",
+  "book.count": p => `${p.n} ${p.n === 1 ? "FRIEND" : "FRIENDS"}`,
+  "book.search": "Find a friend…",
+  "book.loading": "Opening your friend book…",
+  "book.camps": "camps in {city}",
+  "book.vs": "VS {a}–{b}",
+  "book.noDuels": "NO DUELS YET",
+  "book.notYet": "not yet",
+  "book.card": "CARD",
+  "book.duel": "DUEL",
+  "book.remove": "Remove",
+  "book.empty": "No friends in your book yet. Give someone your code, or add theirs below.",
+  "book.noMatch": "No friend by that name.",
+  "book.yourCode": "YOUR CODE",
+  "book.invite": "INVITE",
+  "book.add": "ADD",
+  "book.addHead": "ADD A FRIEND OR CREW BY CODE",
   "card.nudge": "NUDGE",
   "card.nudged": "NUDGED",
   "card.react": "REACT",
@@ -14044,6 +14129,24 @@ const NL = {
   "card.seasonsWon": "SEIZOENEN GEWONNEN",
   "card.placeOf": "{place} van {n}",
   "card.dailyNote": "Uit de dagen die deze crew kan zien.",
+  "book.title": "VRIENDEN",
+  "book.open": "VRIENDEN",
+  "book.count": p => `${p.n} ${p.n === 1 ? "VRIEND" : "VRIENDEN"}`,
+  "book.search": "Zoek een vriend…",
+  "book.loading": "Je vriendenboek gaat open…",
+  "book.camps": "kampeert in {city}",
+  "book.vs": "VS {a}–{b}",
+  "book.noDuels": "NOG GEEN DUELS",
+  "book.notYet": "nog niet",
+  "book.card": "KAART",
+  "book.duel": "DUEL",
+  "book.remove": "Verwijderen",
+  "book.empty": "Nog geen vrienden in je boek. Geef iemand je code, of voeg de zijne hieronder toe.",
+  "book.noMatch": "Geen vriend met die naam.",
+  "book.yourCode": "JOUW CODE",
+  "book.invite": "UITNODIGEN",
+  "book.add": "TOEVOEGEN",
+  "book.addHead": "VOEG EEN VRIEND OF CREW TOE MET EEN CODE",
   "card.nudge": "PORREN",
   "card.nudged": "GEPORD",
   "card.react": "REAGEER",
@@ -42258,6 +42361,8 @@ async function setDisplayName(name) {
 const addFriend = code => call("add_friend", { code });
 const removeFriend = friendId => call("remove_friend", { friend: friendId });
 const getFriends = () => call("my_friends");
+// The friend book: friends with look, tent and finished days (supabase/social.sql).
+const getFriendBook = (fromDate, toDate) => call("friend_book", { from_date: fromDate, to_date: toDate });
 const createGroup = (name, memberIds, kind = "friends") => call("create_group", { group_name: name, members: memberIds, group_kind: kind });
 const setGroupKind = (groupId, kind) => call("set_group_kind", { group_ref: groupId, group_kind: kind });
 const setGroupAdmin = (groupId, memberId, admin) => call("set_group_admin", { group_ref: groupId, member: memberId, admin });
@@ -42395,7 +42500,7 @@ async function getPlaytestFeedback() {
 }
 
 
-return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, getFriendBook, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
 })();
 
 // ---- profanity.js
@@ -47830,7 +47935,7 @@ __modules["social.js"] = (() => {
 const { titleText } = __modules["camp-items.js"];
 const { createHeadshot, createLoadout } = __modules["camp-art.js"];
 const { sounds } = __modules["audio.js"];
-const { addFriend, addToGroup, createGroup, getFriends, getGroupBoard, getGroups, getMyProfile, getUser, isConfigured, joinGroup, leaveGroup, newJoinCode, removeFromGroup, renameGroup, removeFriend, getCrewTents, getDuelHistory, sendNudge, sendReaction, getDayReactions, takeReactions, setDisplayName, setGroupAdmin, setGroupKind, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, setPublicTent, takeNudges } = __modules["auth.js"];
+const { addFriend, addToGroup, createGroup, getFriends, getFriendBook, getGroupBoard, getGroups, getMyProfile, getUser, isConfigured, joinGroup, leaveGroup, newJoinCode, removeFromGroup, renameGroup, removeFriend, getCrewTents, getDuelHistory, sendNudge, sendReaction, getDayReactions, takeReactions, setDisplayName, setGroupAdmin, setGroupKind, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, setPublicTent, takeNudges } = __modules["auth.js"];
 const { createAtlasSprite, isAtlasQuiet } = __modules["atlas.js"];
 const { createMedal, getGroupMedal } = __modules["badges.js"];
 const { createBaseLine, getTent, getTentLook } = __modules["base.js"];
@@ -47849,7 +47954,7 @@ const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak
 const { createStreakChip } = __modules["streak-view.js"];
 const { openStreakRoad } = __modules["streak-road.js"];
 const { scoreColor } = __modules["journeys.js"];
-const { countryName, locale, onLangChange, t } = __modules["i18n.js"];
+const { countryName, locale, num, onLangChange, t } = __modules["i18n.js"];
 
 const PENDING_INVITE_KEY = "daily-geography:pending-invite:v1";
 const PENDING_JOIN_KEY = "daily-geography:pending-join:v1";
@@ -48402,7 +48507,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const edit = keyButton("btn-secondary crew-icon-key", "pencil", "", () => document.dispatchEvent(new Event("open-tent-creator")));
       edit.setAttribute("aria-label", t("crew.editCamp"));
       edit.title = t("crew.editCamp");
-      links.append(edit, keyButton("btn-secondary", "people", phone.matches ? "" : `${t("crew.friendsButton")} · ${state.friends.length}`, () => openSheet("friends")));
+      links.append(edit, keyButton("btn-secondary", "people", phone.matches ? "" : `${t("crew.friendsButton")} · ${state.friends.length}`, () => openFriendBook()));
       links.lastChild.setAttribute("aria-label", t("crew.friendsButton"));
       strip.appendChild(links);
     }
@@ -48754,11 +48859,12 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   };
   // host: Crew's modal, or document.body for your own card from the menu (7 December 2026:
   // your card replaces My tent; engine.js hands in your base and account, myCardExtras).
-  async function openCard(person, host = modal) {
+  // solo: a card from the friend book, outside any crew (no crew rows or season).
+  async function openCard(person, host = modal, { solo = false } = {}) {
     const me = getUser()?.id;
     const isMe = person.isSelf || person.id === me;
     const look = isMe ? getTentLook() : person.look ? { ...cleanLook(person.look), color: person.look.color } : cleanLook({});
-    const group = currentGroup();
+    const group = solo ? null : currentGroup();
     const people = group ? state.boards.get(group.id)?.people || [] : [];
     // Your own card from the crew's board when there is one (the same days the table uses).
     if (isMe && person.isSelf) person = people.find(item => item.id === me) || person;
@@ -48820,10 +48926,11 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       // was only behind the STREAK cell, and nobody found it).
       actions.push(keyButton(actions.length ? "btn-secondary" : "btn-primary", "flame", t("card.streakRoad"), () => openStreakRoad({ count: streak.count, longest: streak.longest, look: getTentLook({ own: true }) })));
       if (signedIn() && state.profile) actions.push(keyButton("btn-secondary", "", t("card.rename"), () => below.replaceChildren(createRenameForm(below))));
+      if (signedIn()) actions.push(keyButton("btn-secondary", "people", t("book.open"), () => { close(); openFriendBook(); }));
     } else {
       const played = person.days.has(today);
       const iPlayed = (people.find(item => item.id === me)?.days || new Map()).has(today);
-      if (group && !played && !weekendOff()) {
+      if ((group || solo) && !played && (solo || !weekendOff())) {
         const poke = keyButton("btn-primary", "bell", t(nudged.has(person.id) ? "card.nudged" : "card.nudge"), () => nudge(person, poke));
         poke.disabled = nudged.has(person.id);
         actions.push(poke);
@@ -48844,6 +48951,194 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       tabs: [daily, versus], actions, below
     });
     return close;
+  }
+
+  // ----- The friend book (10 December 2026, the team's pick A from mockups/friend-book) -----
+  // A pocket address book over the page: every friend with their explorer, where they camp,
+  // whether they played today (lantern and score, or NUDGE), their streak and your Versus
+  // record; A–Z thumb tabs and a search. A tap opens an entry: CARD, DUEL, REMOVE. Your code,
+  // ADD and INVITE at the back. Days come from friend_book (supabase/social.sql); without it,
+  // from crew_tents (played today, no scores).
+  let bookClose = null;
+  async function friendPeople() {
+    const firstDay = getDays()[0]?.dateKey || today;
+    try {
+      const people = new Map();
+      (await getFriendBook(firstDay, today)).forEach(row => {
+        if (!people.has(row.user_id)) people.set(row.user_id, { id: row.user_id, name: row.display_name, days: new Map(), tent: row.tent || null, look: row.look ? { ...cleanLook(row.look), color: cleanColor(row.look.color) } : null });
+        if (row.date) people.get(row.user_id).days.set(row.date, row.score);
+      });
+      return [...people.values()];
+    } catch (error) {
+      if (!error.notSetUp) throw error;
+      const tents = await getCrewTents(today).catch(() => []);
+      return state.friends.map(friend => {
+        const tent = tents.find(row => row.user_id === friend.user_id);
+        return { id: friend.user_id, name: friend.display_name, days: new Map(tent?.played ? [[today, null]] : []), tent: tent?.tent || null, look: tent?.look ? { ...cleanLook(tent.look), color: cleanColor(tent.look.color) } : null, noDays: true };
+      });
+    }
+  }
+  async function openFriendBook() {
+    if (!signedIn()) return false;
+    sounds.playClick();
+    if (!state.loaded) await load();
+    bookClose?.();
+    const wrap = element("div", "fbook-wrap");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", t("book.title"));
+    const book = element("div", "fbook");
+    const paper = element("div", "fbook-paper");
+    const tabs = element("nav", "fbook-tabs");
+    const closeButton = button("fbook-x", "×", () => close());
+    closeButton.setAttribute("aria-label", t("card.close"));
+    const count = element("span", "fbook-count", "");
+    const head = element("div", "fbook-head");
+    head.append(element("h3", "", t("book.title")), count, closeButton);
+    const search = Object.assign(element("input", "fbook-search"), { type: "search", placeholder: t("book.search") });
+    search.setAttribute("aria-label", t("book.search"));
+    const list = element("div", "fbook-list");
+    list.append(element("p", "fbook-empty", t("book.loading")));
+    paper.append(head, search, list, createBookFoot());
+    book.append(paper, tabs);
+    wrap.append(book);
+    document.body.append(wrap);
+    const onKey = event => { if (event.key === "Escape" && !document.querySelector(".pcard-wrap.is-page")) close(); };
+    document.addEventListener("keydown", onKey);
+    wrap.addEventListener("click", event => { if (event.target === wrap) close(); });
+    function close() { wrap.remove(); document.removeEventListener("keydown", onKey); bookClose = null; }
+    bookClose = close;
+
+    let people = [];
+    let rows = [];
+    let openId = null;
+    try { [people, rows] = await Promise.all([friendPeople(), signedIn() ? versusRows() : []]); }
+    catch (error) { list.replaceChildren(element("p", "fbook-empty", error.message)); return true; }
+    const me = getUser()?.id;
+    const collator = new Intl.Collator(locale(), { sensitivity: "base" });
+    people.sort((a, b) => collator.compare(a.name, b.name));
+    count.textContent = t("book.count", { n: people.length });
+    const letterOf = person => (person.name || "?").trim().charAt(0).toLocaleUpperCase(locale()).normalize("NFD").replace(/[̀-ͯ]/g, "") || "?";
+
+    function entryOf(person) {
+      const played = person.days.has(today);
+      const score = person.days.get(today);
+      const entry = element("div", `fbook-entry${openId === person.id ? " is-open" : ""}`);
+      const main = button("fbook-main", "", () => { openId = openId === person.id ? null : person.id; draw(); });
+      main.setAttribute("aria-expanded", String(openId === person.id));
+      const portrait = element("span", "fbook-portrait");
+      portrait.append(createHeadshot(person.look || cleanLook({}), 44));
+      const name = element("span", "fbook-name");
+      name.append(element("b", "", person.name), ...flameOf(person));
+      const meta = element("span", "fbook-meta");
+      if (person.tent?.city) {
+        const place = element("span", "fbook-place");
+        if (person.tent.iso) place.append(Object.assign(element("img"), { src: `https://flagcdn.com/w20/${person.tent.iso.toLowerCase()}.png`, alt: "", width: 16 }));
+        place.append(t("book.camps", { city: person.tent.city }));
+        meta.append(place);
+      }
+      const h2h = headToHead(rows, me, person.id);
+      meta.append(element("span", h2h.matches ? "fbook-vs" : "fbook-vs is-none", h2h.matches ? t("book.vs", { a: h2h.mine, b: h2h.theirs }) : t("book.noDuels")));
+      main.append(portrait, name, meta);
+      const right = element("span", "fbook-today");
+      right.append(element("i", `fbook-lantern${played ? " is-lit" : ""}`));
+      if (played) right.append(element("b", "", score == null ? "✓" : num(score)));
+      else right.append(element("small", "", t("book.notYet")));
+      main.append(right);
+      entry.append(main);
+      if (openId === person.id) {
+        const acts = element("div", "fbook-acts");
+        if (!played) {
+          const poke = keyButton("btn-primary", "bell", t(nudged.has(person.id) ? "card.nudged" : "card.nudge"), () => nudge(person, poke));
+          poke.disabled = nudged.has(person.id);
+          acts.append(poke);
+        }
+        acts.append(
+          keyButton(played ? "btn-primary" : "btn-secondary", "", t("book.card"), () => openCard(person, document.body, { solo: true })),
+          keyButton("btn-secondary", "swords", t("book.duel"), () => { close(); openLivePicker({ preselect: [person.id] }); }));
+        const remove = button("fbook-remove", t("book.remove"), async () => {
+          if (!confirm(t("community.removeConfirm", { name: person.name }))) return;
+          try {
+            await removeFriend(person.id);
+            people = people.filter(item => item.id !== person.id);
+            state.friends = state.friends.filter(friend => friend.user_id !== person.id);
+            count.textContent = t("book.count", { n: people.length });
+            draw();
+          } catch (error) { showToastNotice(error.message); }
+        });
+        acts.append(remove);
+        entry.append(acts);
+      }
+      return entry;
+    }
+    function draw() {
+      const query = search.value.trim().toLocaleLowerCase(locale());
+      const shown = people.filter(person => !query || person.name.toLocaleLowerCase(locale()).includes(query));
+      const nodes = [];
+      const letters = [];
+      shown.forEach(person => {
+        const letter = letterOf(person);
+        if (letters.at(-1) !== letter) {
+          letters.push(letter);
+          nodes.push(Object.assign(element("div", "fbook-letter", letter), { id: `fbook-${letters.length}` }));
+        }
+        nodes.push(entryOf(person));
+      });
+      if (!people.length) nodes.push(element("p", "fbook-empty", t("book.empty")));
+      else if (!shown.length) nodes.push(element("p", "fbook-empty", t("book.noMatch")));
+      list.replaceChildren(...nodes);
+      // The thumb tabs: one per letter that has friends; a tap jumps there.
+      tabs.replaceChildren(...letters.map((letter, index) => {
+        const tab = button("fbook-tab", letter, () => {
+          tabs.querySelectorAll(".is-on").forEach(node => node.classList.remove("is-on"));
+          tab.classList.add("is-on");
+          list.querySelector(`#fbook-${index + 1}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+        return tab;
+      }));
+      tabs.hidden = letters.length < 2;
+    }
+    search.addEventListener("input", draw);
+    draw();
+    return true;
+  }
+  // The back of the book: your code, ADD BY CODE (a friend's or a crew's), INVITE, and
+  // showing your tent to your friends.
+  function createBookFoot() {
+    const foot = element("div", "fbook-foot");
+    const code = element("div", "fbook-code");
+    code.append(element("small", "", t("book.yourCode")), element("b", "", state.profile?.invite_code || "—"));
+    code.title = t("community.copyCode");
+    code.addEventListener("click", () => state.profile && copy(state.profile.invite_code, t("community.codeCopied")));
+    const invite = keyButton("btn-secondary", "", t("book.invite"), () => state.profile && shareInvite(inviteLink(state.profile.invite_code)));
+    const add = element("form", "fbook-add");
+    const input = Object.assign(element("input"), { placeholder: t("community.codePlaceholder"), maxLength: GROUP_CODE_LENGTH });
+    input.setAttribute("aria-label", t("community.codeAria"));
+    add.append(input, Object.assign(keyButton("btn-primary", "", t("book.add")), { type: "submit" }));
+    add.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!input.value.trim()) return;
+      try {
+        if (input.value.trim().length === GROUP_CODE_LENGTH) {
+          const joined = await joinGroup(input.value);
+          state.groupId = joined.id;
+          showToastNotice(t("community.joined", { name: joined.name }));
+        } else {
+          const name = await addFriend(input.value);
+          showToastNotice(t("community.nowFriends", { name }));
+        }
+        state.friends = await getFriends();
+        if (!modal.classList.contains("hidden")) render(true);
+        openFriendBook();
+      } catch (error) { showToastNotice(error.message); }
+    });
+    const tent = element("label", "fbook-tent");
+    const box = Object.assign(element("input"), { type: "checkbox", checked: sharesTent() });
+    box.addEventListener("change", () => { storage.set(SHARE_TENT_KEY, box.checked ? "1" : "0"); sharePublic(true); });
+    tent.append(box, element("span", "", t("community.shareTent")));
+    foot.append(element("span", "fbook-foot-head", t("book.addHead")), add, element("div", "fbook-foot-row"), tent);
+    foot.querySelector(".fbook-foot-row").append(code, invite);
+    return foot;
   }
 
   function createRenameForm(host) {
@@ -49583,6 +49878,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     hasNudged: id => nudged.has(id),
     refreshGlance,
     crewPanel,
+    // The friend book, from anywhere (the menu's CREW card, your card, Crew).
+    openFriends: () => openFriendBook(),
     // Your own calling card, over the page (your name in the menu; 7 December 2026, it
     // replaces My tent). Signed out there is no card: false.
     async openMyCard() {
@@ -59319,6 +59616,11 @@ function renderOverview(card, { key, state, date }) {
       more.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, null); });
       rows.push(more);
     }
+    // Your friend book (10 December 2026: friends were only behind Crew › FRIENDS).
+    const friends = make("button", "hero-person is-more is-friends", `${t("book.open")} ›`);
+    friends.type = "button";
+    friends.addEventListener("click", () => community?.openFriends());
+    rows.push(friends);
     todayBox.replaceChildren(...rows);
   }
 }
