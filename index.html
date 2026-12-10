@@ -8299,6 +8299,13 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 .crew-flame.streak.is-due { color: #6a5f70; }
 .crew-tent-name .crew-flame.streak { color: #ffb347; }
 
+/* The end screen's third page on a phone: your crew's final scores (9 December 2026). */
+#victoryModal .end-crew-page[hidden] { display: none !important; }
+#victoryModal .end-crew-page .crew-card { margin-top: 6px; transform: rotate(-0.4deg); }
+@media (min-width: 761px) { #victoryModal .end-crew-page, #victoryModal .end-crew-next { display: none !important; } }
+@media (max-width: 760px) { #victoryModal .end-crew-next:not([hidden]) { display: block; align-self: flex-end; margin-top: 4px; } }
+@media (max-width: 760px) { #victoryModal .end-crew-page { padding-top: 6px; } }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -9017,6 +9024,12 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
           <ol class="end-trail" id="endTrail"></ol>
           <div class="crew-invite" id="endCrew" hidden></div>
           <button class="end-link stats-open-button" id="endStatsButton" type="button"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 27h26v3H1V5h3zm4-3h5V15H7zm8 0h5V9h-5zm8 0h5V3h-5z" fill="currentColor"/></svg><span data-i18n="end.yourStats">Your stats</span><b data-i18n="end.statsLink">STATS ›</b></button>
+          <button class="end-next-page end-crew-next" id="endCrewNext" type="button" hidden data-i18n="end.crewNext">YOUR CREW ›</button>
+        </section>
+        <!-- A phone only (9 December 2026, team request): a third page to swipe to, with your
+             crew's final scores today (crew-card.js drawDay). On a computer #endCrew stays on
+             the second page. -->
+        <section class="end-page end-crew-page" id="endCrewPage" hidden aria-label="Your crew today" data-i18n-attr="aria-label:end.crewToday">
         </section>
       </div>
       <div class="end-dots" id="endDots" aria-hidden="true"><i class="is-on"></i><i></i></div>
@@ -10413,6 +10426,8 @@ const EN = {
   "end.log": "EXPEDITION LOG", "end.trailStart": "BASE CAMP", "end.trailReached": "REACHED · {top}",
   "burst.soFar": "THE DAY SO FAR", "burst.worldLater": "Where you stand against the world comes at the end of the day.",
   "burst.worldNow": "Next: where you stand against the world.",
+  "end.crewNext": "YOUR CREW ›",
+  "end.crewToday": "YOUR CREW TODAY",
   "end.roundsNext": "YOUR LOG ›",
   "end.yourRoundsLabel": "Your rounds",
   "end.yourRounds": "YOUR ROUNDS",
@@ -12693,6 +12708,8 @@ const NL = {
   "end.log": "EXPEDITIELOGBOEK", "end.trailStart": "BASISKAMP", "end.trailReached": "BEREIKT · {top}",
   "burst.soFar": "DE DAG TOT NU", "burst.worldLater": "Waar je staat tegenover de wereld, zie je aan het einde van de dag.",
   "burst.worldNow": "Nu: waar je staat tegenover de wereld.",
+  "end.crewNext": "JE CREW ›",
+  "end.crewToday": "JE CREW VANDAAG",
   "end.roundsNext": "JE LOGBOEK ›",
   "end.yourRoundsLabel": "Je rondes",
   "end.yourRounds": "JE RONDES",
@@ -51845,7 +51862,8 @@ const { distance } = __modules["units.js"];
 
 const CHOICE_KEY = "daily-geography:crew-card:v1"; // "all" or a group id
 // Fewer rows on a phone, where the journey shares the page.
-const maxRows = () => (window.matchMedia("(max-width: 760px)").matches ? 3 : 5);
+// On the end screen's own crew page (a phone) there's room for the whole crew.
+const maxRows = box => (box?.closest?.("#endCrewPage") ? 12 : window.matchMedia("(max-width: 760px)").matches ? 3 : 5);
 
 const storage = {
   get: () => { try { return localStorage.getItem(CHOICE_KEY) || "all"; } catch { return "all"; } },
@@ -52037,7 +52055,7 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
     const me = { name: t("crew.you"), look: myLook(), rounds: mine, played: plan.length, points: mine.reduce((sum, points) => sum + (points || 0), 0), isMe: true };
     // Finished days first, best first; then whoever is still playing.
     const all = [...rows, me].sort((a, b) => Number(b.played === plan.length) - Number(a.played === plan.length) || b.points - a.points || Number(Boolean(b.isMe)) - Number(Boolean(a.isMe)));
-    const visible = placeRows(all, me, maxRows());
+    const visible = placeRows(all, me, maxRows(box));
     const redraw = () => drawDay(box, { plan, mine, mates, myGroups });
     const parts = [header(myGroups, choice, redraw)];
     if (rows.length) {
@@ -57881,6 +57899,7 @@ function showFinalModal() {
   challenges?.renderEnd(activeDate, activeMode, dayScore.total, dayScore.completed);
   document.getElementById("challengeBtn").hidden = true;
   // Your crew's day, on page 2 under the log; without a crew, an invitation to make one.
+  placeEndCrew();
   crewCard?.renderEnd(document.getElementById("endCrew"), { show: activeMode === MAIN_MODE && dayScore.completed, date: activeDate, plan, mine: dayScore.rounds.map(round => round.points) });
   // The day's journey with the world's signs on it: where the top 50, 20, 5 and 1% started
   // today, and you. No distance plates (the signs are what matters). Made last of page 1:
@@ -60061,17 +60080,35 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
   continueFromResult();
 });
-// Phones swipe between the end screen's two pages; the dots and ROUNDS › show there's a second.
+// Your crew's day on the end screen: on a phone its own third page to swipe to (9 December
+// 2026, team request), on a computer under the log on the second page. The page (and its dot)
+// is there only while the crew box shows something.
+const endPhone = window.matchMedia("(max-width: 760px)");
+function placeEndCrew() {
+  const box = document.getElementById("endCrew");
+  const page = document.getElementById("endCrewPage");
+  const home = document.querySelector("#victoryModal .end-more");
+  if (endPhone.matches) { if (box.parentElement !== page) page.append(box); }
+  else if (box.parentElement !== home) home.insertBefore(box, document.getElementById("endStatsButton"));
+  const third = endPhone.matches && !box.hidden;
+  page.hidden = !third;
+  document.getElementById("endCrewNext").hidden = !third;
+  const dots = document.getElementById("endDots");
+  const want = third ? 3 : 2;
+  if (dots.children.length !== want) dots.replaceChildren(...Array.from({ length: want }, (_, i) => Object.assign(document.createElement("i"), { className: i === 0 ? "is-on" : "" })));
+}
+new MutationObserver(placeEndCrew).observe(document.getElementById("endCrew"), { attributes: true, attributeFilter: ["hidden"] });
+endPhone.addEventListener("change", placeEndCrew);
+// Phones swipe between the end screen's pages; the dots and YOUR LOG › / YOUR CREW › show there's more.
 {
   const pages = document.getElementById("endPages");
   pages.addEventListener("scroll", () => {
-    const second = pages.scrollLeft > pages.clientWidth / 2;
-    document.querySelectorAll("#endDots i").forEach((dot, index) => dot.classList.toggle("is-on", index === (second ? 1 : 0)));
+    const at = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
+    document.querySelectorAll("#endDots i").forEach((dot, index) => dot.classList.toggle("is-on", index === at));
   }, { passive: true });
-  document.getElementById("endNextPage").addEventListener("click", () => {
-    sounds.playClick();
-    pages.scrollTo({ left: pages.scrollWidth, behavior: "smooth" });
-  });
+  const toPage = n => () => { sounds.playClick(); pages.scrollTo({ left: pages.clientWidth * n, behavior: "smooth" }); };
+  document.getElementById("endNextPage").addEventListener("click", toPage(1));
+  document.getElementById("endCrewNext").addEventListener("click", toPage(2));
 }
 
 // The archive opens over the game; the end screen steps aside for it.
