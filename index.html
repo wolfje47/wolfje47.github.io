@@ -8462,6 +8462,51 @@ body:has(#mainMenu:not(.hidden)) #archiveModal :is(.archive-stats-open, #closeAr
 /* The menu's CREW card: FRIENDS as its own line. */
 .main-menu #heroCard .hero-person.is-friends { color: #6a34b8; }
 
+/* The end screen on a laptop (11 December 2026, team report: COPY RESULT fell off the bottom of
+   the book): the row is the book's height, not its content's, and the journey picture gives way
+   (down to 120 px) so the button stays on the page. The picture keeps its shape (object-fit:
+   contain) and the ink frame sits on the picture itself (drop shadows follow its pixels), so a
+   smaller picture is still framed tightly instead of floating in an empty box. */
+@media (min-width: 761px) {
+  #victoryModal .end-grid { grid-template-rows: minmax(0, 1fr); }
+  #victoryModal .end-main > .end-climb-chart { flex: 0 1 auto; min-height: 120px; border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; }
+  #victoryModal .end-main > .end-climb-chart .journey { filter: drop-shadow(2px 0 0 rgba(42, 34, 56, 0.45)) drop-shadow(-2px 0 0 rgba(42, 34, 56, 0.45)) drop-shadow(0 2px 0 rgba(42, 34, 56, 0.45)) drop-shadow(0 -2px 0 rgba(42, 34, 56, 0.45)) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.18)); }
+}
+/* A short laptop screen (under 800 px high): less padding and a smaller TOP %, so the picture
+   keeps some size and COPY RESULT still fits with the streak box. */
+@media (min-width: 761px) and (max-height: 800px) {
+  #victoryModal .end-main { padding: 16px 26px 14px; }
+  #victoryModal .end-main .score-display { font-size: 48px; line-height: 1.05; }
+  #victoryModal .end-main > .end-climb-chart { margin-top: 10px; min-height: 96px; }
+  #victoryModal .end-main .end-share { margin-top: 10px; }
+  #victoryModal .end-main .end-streak { margin-top: 6px; padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* ---------- Dropdowns on paper (11 December 2026, pick-select.js) ----------
+   The native <select> list looked like plain iOS/macOS. Every select is now a printed chip
+   (like the buttons) with a paper list under it: ink line, hard ink shadow, the chosen option
+   ticked, the one under the pointer or keys marked with a highlighter. */
+select.pick-native { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden; }
+.pick-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; max-width: 100%; padding: 6px 10px 6px 12px; border: 2px solid var(--pr-ink, #2a2238) !important; border-radius: 4px !important; background: var(--pr-paper, #efe4c6) !important; color: var(--pr-ink, #2a2238) !important; box-shadow: 2px 2px 0 var(--pr-ink, #2a2238) !important; font: 600 14px var(--font-body) !important; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; transition: transform 0.08s, box-shadow 0.08s; }
+.pick-button:hover { background: var(--pr-paper-hover, #f7eed6) !important; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pr-ink, #2a2238) !important; }
+.pick-button:active, .pick-button.is-open { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--pr-ink, #2a2238) !important; }
+.pick-button:focus-visible { outline: 2px dashed var(--pr-ink, #2a2238); outline-offset: 3px; }
+.pick-button:disabled { opacity: 0.55; cursor: default; transform: none; }
+.pick-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pick-caret { flex: none; width: 10px; height: 6px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 34%, 80% 34%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 34%, 0 34%); transition: transform 0.12s; }
+.pick-button.is-open .pick-caret { transform: rotate(180deg); }
+.pick-list { position: fixed; z-index: 1000; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; max-width: min(360px, calc(100vw - 16px)); border: 2px solid #2a2238; border-radius: 4px; background: repeating-linear-gradient(#efe3c4 0 27px, #e0d2ad 27px 28px); color: #2a2238; box-shadow: 3px 4px 0 #2a2238, 0 12px 28px rgba(0, 0, 0, 0.3); animation: pick-in 0.12s ease-out; transform-origin: top center; scrollbar-width: thin; scrollbar-color: rgba(42, 34, 56, 0.4) transparent; }
+.pick-list.is-up { transform-origin: bottom center; }
+@keyframes pick-in { from { opacity: 0; transform: scaleY(0.92); } }
+@media (prefers-reduced-motion: reduce) { .pick-list { animation: none; } }
+.pick-option { position: relative; display: flex; align-items: center; min-height: 34px; padding: 4px 12px 4px 30px; border-radius: 2px; font: 600 14px var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.pick-option.is-chosen::before { content: "✓"; position: absolute; left: 10px; color: #b8233a; font-weight: 700; }
+.pick-option.is-active { background: linear-gradient(transparent 14%, rgba(255, 214, 72, 0.7) 14% 86%, transparent 86%); }
+.pick-option[aria-disabled="true"] { color: #8a7f84; cursor: default; }
+/* The menu card when today is played (11 December 2026, team report): the buttons sat right on
+   the score boxes; the line snapping (alignRows) nudged them up into them. Room underneath. */
+.main-menu #heroCard.is-overview .hero-body:has(.hero-result:not([hidden])) { padding-bottom: 16px; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -49900,6 +49945,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     hasNudged: id => nudged.has(id),
     refreshGlance,
     crewPanel,
+    // The crew Crew has open (the camp scene behind it shows that crew).
+    currentGroupId: () => state.groupId,
     // The friend book, from anywhere (the menu's CREW card, your card, Crew).
     openFriends: () => openFriendBook(),
     // Your own calling card, over the page (your name in the menu; 7 December 2026, it
@@ -55276,6 +55323,200 @@ function pinWhere(round) {
 return { pinWhere };
 })();
 
+// ---- pick-select.js
+__modules["pick-select.js"] = (() => {
+// Paper dropdowns (11 December 2026, team request: the native list of a <select> looked like
+// plain iOS/macOS and can't be styled). Every <select> in the page gets a printed button and a
+// list on paper in its place; the real <select> stays underneath, hidden, and keeps its value,
+// so code that reads `.value` or listens for "change" works unchanged. Options are read again
+// each time the list opens. Keyboard: Enter, Space or ↓ opens; ↑/↓, Home/End move; Enter picks;
+// Escape or Tab closes. Started once from engine.js with watchSelects().
+
+const done = new WeakSet();
+let openList = null;
+
+function labelOf(select) {
+  const option = select.options[select.selectedIndex];
+  return option ? option.textContent : "";
+}
+
+function close({ focus = false } = {}) {
+  if (!openList) return;
+  const { list, button } = openList;
+  list.remove();
+  button.setAttribute("aria-expanded", "false");
+  button.classList.remove("is-open");
+  openList = null;
+  document.removeEventListener("pointerdown", onOutside, true);
+  window.removeEventListener("keydown", onEscape, true);
+  window.removeEventListener("resize", onMove);
+  window.removeEventListener("scroll", onMove, true);
+  if (focus) button.focus();
+}
+const onOutside = event => {
+  if (!openList || openList.list.contains(event.target) || openList.button.contains(event.target)) return;
+  close();
+};
+// Escape while a list is open closes the list only, not the screen under it.
+const onEscape = event => {
+  if (event.key !== "Escape" || !openList) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  close({ focus: true });
+};
+const onMove = event => {
+  if (openList && event?.type === "scroll" && openList.list.contains(event.target)) return;
+  close();
+};
+
+function place(list, button) {
+  const box = button.getBoundingClientRect();
+  const gap = 6;
+  list.style.minWidth = `${Math.round(box.width)}px`;
+  list.style.left = "0px";
+  list.style.top = "0px";
+  const height = list.offsetHeight;
+  const width = list.offsetWidth;
+  const below = window.innerHeight - box.bottom - gap - 8;
+  const above = box.top - gap - 8;
+  const up = height > below && above > below;
+  const room = Math.max(120, up ? above : below);
+  list.style.maxHeight = `${Math.round(room)}px`;
+  const top = up ? Math.max(8, box.top - gap - Math.min(height, room)) : box.bottom + gap;
+  const left = Math.min(Math.max(8, box.left), window.innerWidth - width - 8);
+  list.style.left = `${Math.round(left)}px`;
+  list.style.top = `${Math.round(top)}px`;
+  list.classList.toggle("is-up", up);
+}
+
+function open(select, button) {
+  close();
+  const list = document.createElement("ul");
+  list.className = "pick-list";
+  list.setAttribute("role", "listbox");
+  if (select.getAttribute("aria-label")) list.setAttribute("aria-label", select.getAttribute("aria-label"));
+  const items = [...select.options].map((option, index) => {
+    const item = document.createElement("li");
+    item.className = `pick-option${index === select.selectedIndex ? " is-chosen" : ""}`;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(index === select.selectedIndex));
+    item.textContent = option.textContent;
+    if (option.disabled) item.setAttribute("aria-disabled", "true");
+    item.addEventListener("pointerenter", () => mark(index));
+    item.addEventListener("click", event => {
+      event.stopPropagation();
+      if (!option.disabled) choose(index);
+    });
+    return item;
+  });
+  list.append(...items);
+  list.addEventListener("click", event => event.stopPropagation());
+  // Inside a modal dialog the list has to live in the same top layer to be seen above it.
+  (button.closest("dialog[open]") || document.body).appendChild(list);
+  let active = Math.max(0, select.selectedIndex);
+  function mark(index) {
+    items[active]?.classList.remove("is-active");
+    active = index;
+    items[active]?.classList.add("is-active");
+    items[active]?.scrollIntoView({ block: "nearest" });
+  }
+  function choose(index) {
+    const changed = select.selectedIndex !== index;
+    select.selectedIndex = index;
+    button.querySelector(".pick-label").textContent = labelOf(select);
+    close({ focus: true });
+    if (changed) {
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+  openList = { list, button, select, mark: step => {
+    let next = active;
+    do next = Math.min(items.length - 1, Math.max(0, next + step));
+    while (items[next]?.getAttribute("aria-disabled") && next > 0 && next < items.length - 1);
+    mark(next);
+  }, home: () => mark(0), end: () => mark(items.length - 1), pick: () => !select.options[active]?.disabled && choose(active) };
+  button.setAttribute("aria-expanded", "true");
+  button.classList.add("is-open");
+  place(list, button);
+  mark(active);
+  document.addEventListener("pointerdown", onOutside, true);
+  window.addEventListener("keydown", onEscape, true);
+  window.addEventListener("resize", onMove);
+  window.addEventListener("scroll", onMove, true);
+}
+
+function enhanceSelect(select) {
+  if (done.has(select) || select.multiple || select.size > 1) return;
+  done.add(select);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `pick-button ${select.className}`.trim();
+  button.setAttribute("aria-haspopup", "listbox");
+  button.setAttribute("aria-expanded", "false");
+  if (select.getAttribute("aria-label")) button.setAttribute("aria-label", select.getAttribute("aria-label"));
+  if (select.title) button.title = select.title;
+  const label = document.createElement("span");
+  label.className = "pick-label";
+  label.textContent = labelOf(select);
+  const caret = document.createElement("i");
+  caret.className = "pick-caret";
+  caret.setAttribute("aria-hidden", "true");
+  button.append(label, caret);
+  const sync = () => {
+    label.textContent = labelOf(select);
+    button.disabled = select.disabled;
+  };
+  sync();
+  select.classList.add("pick-native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.after(button);
+  select.addEventListener("change", sync);
+  // Options or the chosen one can change from code without an event.
+  new MutationObserver(sync).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "selected"] });
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    sync();
+    if (openList?.button === button) close();
+    else open(select, button);
+  });
+  button.addEventListener("keydown", event => {
+    const isOpen = openList?.button === button;
+    if (!isOpen && ["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      sync();
+      open(select, button);
+      return;
+    }
+    if (!isOpen) return;
+    const keys = { ArrowDown: () => openList.mark(1), ArrowUp: () => openList.mark(-1), Home: () => openList.home(), End: () => openList.end(), Enter: () => openList.pick(), " ": () => openList.pick() };
+    if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
+    else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close({ focus: true }); }
+    else if (event.key === "Tab") close();
+  });
+  // A select taken out of the page takes its button along.
+  const watch = new MutationObserver(() => {
+    if (!select.isConnected) { if (openList?.button === button) close(); button.remove(); watch.disconnect(); }
+  });
+  if (select.parentNode) watch.observe(select.parentNode, { childList: true });
+}
+
+// Every <select> now and later.
+function watchSelects(root = document.body) {
+  root.querySelectorAll("select").forEach(enhanceSelect);
+  new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType !== 1) return;
+      if (node.tagName === "SELECT") enhanceSelect(node);
+      else node.querySelectorAll?.("select").forEach(enhanceSelect);
+    }));
+  }).observe(root, { childList: true, subtree: true });
+}
+
+return { enhanceSelect, watchSelects };
+})();
+
 // ---- engine.js
 __modules["engine.js"] = (() => {
 const { createJourneyStrip } = __modules["journey-strip.js"];
@@ -55329,6 +55570,7 @@ const { setUnits, tr } = __modules["i18n.js"];
 const { LANGUAGES, applyI18n, clueText, countryName, getLang, localNames, locale, num, onLangChange, placeName, setLang, t, tapWords, unitText } = __modules["i18n.js"];
 // Note: every module must import a given file with the same "?v=" tag, or the browser
 // loads two separate copies of it. All files use one shared tag, bumped on each release.
+const { watchSelects } = __modules["pick-select.js"];
 const { hasDailyDay, hasExtremeDay, MAX_DAILY_SCORE, MAX_GUESSES, PAINT_MAX_WRONG, MAX_SPEED_BONUS, MAIN_MODE, MODES, MODE_INFO, getSpeedWindow, getMaxScore, getSpeedMultiplier, MAX_ROUND_SCORE, RANK_METRICS, getRankMetric, getJourney, STREAK_STEP, WRONG_PENALTY, ROUND_INFO, ROUND_TYPES, createRoundState, evaluateGuess, getGuessSummary, DEEP_CUT_TIERS, getDayInfo, getDeepCutAnswers, getRankHints, resolvePlan, resolveRound, getCountry, getDailyPlan, getDayRevision, getRoundKeys, getDayScore, getPinpointClues, getRoundProgress, PRESEASON_DATES } = __modules["daily.js"];
 const { showHowToSet, createFlagImage, PLAY_ART, PLAY_ART_COLORS, createPixelArt, createGuessRow, initializeCountryInput, createCountryInput, initializeMainMenu, isCloseMatch, normalizeCountryName, renderGlobeMarkerTooltip, resetCountryInput, setGuessHighlight, playGuessReveal, playClueCard, playRankReveal, getMysteryClue, showToastNotice, showSkip, onTap, updateDailyScoreUI } = __modules["ui.js"];
 
@@ -58982,7 +59224,7 @@ createMenuCamp(document.getElementById("menuCamp"), {
   onItem: id => {
     sounds.playClick();
     if (id === "more" || id.startsWith("member:")) {
-      const crew = crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
+      const crew = sceneCrew();
       community?.openMember(crew?.id, id === "more" ? null : id.slice(7));
       return;
     }
@@ -58993,6 +59235,15 @@ createMenuCamp(document.getElementById("menuCamp"), {
 // your fire (from the side panel's crew data), VERSUS a stare-down with your last rival (from
 // your finished matches). Also sets the heading under the slogan (#menuScene).
 let sceneShown = "";
+// The crew the scene shows: with Crew open, the crew picked there (11 December 2026, team
+// report: switching to another crew still showed the first one's tents); otherwise the crew
+// the menu card is paged to.
+function sceneCrew() {
+  const crews = crewPanelData?.kind === "crews" ? crewPanelData.crews : [];
+  const crewOpen = !document.getElementById("communityModal")?.classList.contains("hidden");
+  const openId = crewOpen ? community?.currentGroupId?.() : null;
+  return crews.find(item => openId && item.id === openId) || crews[Math.min(crewPanelAt, crews.length - 1)] || null;
+}
 function menuScene() {
   // Crew open over the menu shows the crew scene behind its notebook too (team pick A).
   const crewOpen = !document.getElementById("communityModal")?.classList.contains("hidden");
@@ -59004,7 +59255,7 @@ function menuScene() {
     community.crewPanel().then(data => { crewPanelData = data; crewPanelLoading = false; crewPanelFetched = Date.now(); crewPanelUser = Boolean(getUser()); });
   }
   if (kind === "crew") {
-    const crew = crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
+    const crew = sceneCrew();
     const members = (crew?.members || []).map(person => ({ ...person, look: person.you ? getTentLook() : person.look || cleanLook({}), today: person.today === null ? null : num(person.today) }));
     // You and the top three others of the season.
     const shown = [...members.filter(person => person.you), ...members.filter(person => !person.you).slice(0, 3)];
@@ -61837,6 +62088,8 @@ onLangChange(() => {
 });
 
 applyI18n();
+// Paper dropdowns for every <select> (pick-select.js).
+watchSelects();
 render({ animateGlobe: false });
 showMenuGlobe();
 
