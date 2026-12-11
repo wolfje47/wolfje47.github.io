@@ -34447,12 +34447,34 @@ function missingReason(statId, iso, countryName) {
 // A value as the game shows it, with the stat's unit ("12.4 kg per person a year").
 // In Imperial the number is converted for the screen only (units.js); unitText gives the
 // matching unit. Rankings and scores always use the stored metric value.
-function formatValue(stat, value, { unit = true } = {}) {
+// Extra decimals so the top of a ranking never looks tied when it isn't (11 December 2026,
+// team request: V-Dem's 0.963, 0.960 and 0.959 all showed as 0.96, and #3 looked robbed of a
+// shared #1). Only where a question is answered (callers pass `find`): #1, #2 and #3 of that
+// direction, if their values differ, must show different numbers; up to two more decimals than
+// the stat's own, the same for every value in that ranking. Cached per stat, direction and
+// unit system.
+const TIE_ROWS = 3;
+const TIE_EXTRA = 2;
+const tieCache = new Map();
+function tieDecimals(stat, find, base) {
+  const key = `${stat.id}:${find}:${base}:${convertValue(1, stat.unit, stat.id).value}`;
+  if (tieCache.has(key)) return tieCache.get(key);
+  let top = [];
+  try { top = getStandings(stat.id, find).sorted.slice(0, TIE_ROWS).map(entry => convertValue(entry.value, stat.unit, stat.id).value); }
+  catch { top = []; }
+  let decimals = base;
+  while (decimals < base + TIE_EXTRA && top.some((n, i) => i && n !== top[i - 1] && n.toFixed(decimals) === top[i - 1].toFixed(decimals))) decimals++;
+  tieCache.set(key, decimals);
+  return decimals;
+}
+
+function formatValue(stat, value, { unit = true, find = null } = {}) {
   const converted = convertValue(value, stat.unit, stat.id);
   let shown = converted.value;
   let suffix = "";
   if (stat.scale === "billion" && Math.abs(shown) >= 1e9) { shown /= 1e9; suffix = ` ${t("metric.billionWord")}`; }
-  const decimals = suffix ? 1 : Math.max(0, stat.decimals + converted.extraDecimals);
+  const base = Math.max(0, stat.decimals + converted.extraDecimals);
+  const decimals = suffix ? 1 : find && find !== "average" ? tieDecimals(stat, find, base) : base;
   const number = shown.toLocaleString(locale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const text = `${stat.prefix || ""}${number}${suffix}`;
   if (!unit || !stat.unit || stat.prefix) return stat.unit === "US$ a year" && unit ? `${text} ${t("extreme.aYear")}` : text;
@@ -51942,7 +51964,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       const list = el("ol", "duel-answer-top");
       (r.answer.top || [{ iso: r.answer.iso, value: r.answer.value }]).forEach(({ iso, value }, i) => {
         const item = el("li", iso === r.answer.iso ? "is-right" : "");
-        item.append(el("span", "duel-answer-rank", `#${i + 1}`), chip(COUNTRY.get(iso), iso === r.answer.iso ? "is-right" : ""), el("span", "duel-answer-top-value", bare ? formatValue(stat, value) : formatValue(stat, value, { unit: false }) + (stat.unit.startsWith("%") ? "%" : "")));
+        item.append(el("span", "duel-answer-rank", `#${i + 1}`), chip(COUNTRY.get(iso), iso === r.answer.iso ? "is-right" : ""), el("span", "duel-answer-top-value", bare ? formatValue(stat, value, { find: round.question.find }) : formatValue(stat, value, { unit: false, find: round.question.find }) + (stat.unit.startsWith("%") ? "%" : "")));
         list.append(item);
       });
       box.append(list);
@@ -56246,8 +56268,8 @@ function renderBurstAnswer(round, result) {
     name = countryName(pickCountry);
     countryOverride = pickCountry;
     const off = pick.offBy === null || pick.perfect ? "" : ` · ${t("common.off", { n: Math.round(pick.offBy * 100) })}`;
-    note = `${formatValue(stat, pick.value)}${off}`;
-    const bare = value => formatValue(stat, value, { unit: false });
+    note = `${formatValue(stat, pick.value, { find: round.find })}${off}`;
+    const bare = value => formatValue(stat, value, { unit: false, find: round.find });
     // The other end. When several countries share it (no medals at all), it names one and
     // says how many more, and it's left out when your pick is one of them.
     const far = standings.sorted.at(-1);
@@ -56697,9 +56719,9 @@ function renderPeckingBar(container, standings, marks) {
   const track = Object.assign(document.createElement("div"), { className: "pecking-track" });
   marks.forEach(mark => track.appendChild(createPeckingPin(mark, standings.count)));
   container.replaceChildren(
-    end(near, formatValue(stat, standings.find === "average" ? standings.target : sorted[0].value, { unit: false }), "near"),
+    end(near, formatValue(stat, standings.find === "average" ? standings.target : sorted[0].value, { unit: false, find: standings.find }), "near"),
     track,
-    end(far, formatValue(stat, sorted.at(-1).value, { unit: false }), "far")
+    end(far, formatValue(stat, sorted.at(-1).value, { unit: false, find: standings.find }), "far")
   );
   return container;
 }
@@ -56737,7 +56759,7 @@ function createLadder(standings, pickIso, { full = false } = {}) {
       createFlagImage(country, "ladder-flag"),
       Object.assign(document.createElement("span"), { className: "ladder-name", textContent: countryName(country) }),
       ...(entry.iso === pickIso ? [Object.assign(document.createElement("span"), { className: "ladder-you", textContent: t("common.you") })] : []),
-      Object.assign(document.createElement("span"), { className: "ladder-value", textContent: formatValue(stat, entry.value, { unit: false }) })
+      Object.assign(document.createElement("span"), { className: "ladder-value", textContent: formatValue(stat, entry.value, { unit: false, find: standings.find }) })
     );
     ladder.appendChild(row);
   });
@@ -57089,7 +57111,7 @@ function getAnswerText(round) {
     case "extreme": {
       const standings = getStandings(round.stat, round.find);
       const winner = standings.sorted[0];
-      return `${round.question} ${countryName(getCountry(winner.iso))}: ${formatValue(standings.stat, winner.value)}.`;
+      return `${round.question} ${countryName(getCountry(winner.iso))}: ${formatValue(standings.stat, winner.value, { find: standings.find })}.`;
     }
     default: return "";
   }
@@ -57500,7 +57522,7 @@ const ROUND_RENDERERS = {
         Object.assign(document.createElement("span"), { className: "extreme-row-rank", textContent: `#${entry.rank}` }),
         createFlagImage(country, "extreme-row-flag"),
         Object.assign(document.createElement("span"), { className: "extreme-row-name", textContent: entry.iso === state.pick ? t("common.nameYou", { name: countryName(country) }) : countryName(country) }),
-        Object.assign(document.createElement("span"), { className: "extreme-row-value", textContent: formatValue(stat, entry.value) })
+        Object.assign(document.createElement("span"), { className: "extreme-row-value", textContent: formatValue(stat, entry.value, { find: round.find }) })
       );
       return item;
     };
@@ -58155,7 +58177,7 @@ function playExtremeClimb(standings, pick, state, tour) {
       Object.assign(document.createElement("span"), { className: "climb-row-rank", textContent: `#${entry.rank}` }),
       createFlagImage(country, "climb-row-flag"),
       Object.assign(document.createElement("span"), { className: "climb-row-name", textContent: countryName(country) }),
-      Object.assign(document.createElement("span"), { className: "climb-row-value", textContent: formatValue(stat, entry.value, { unit: false }) })
+      Object.assign(document.createElement("span"), { className: "climb-row-value", textContent: formatValue(stat, entry.value, { unit: false, find: standings.find }) })
     );
     return row;
   });
@@ -60564,7 +60586,7 @@ function fillHowToExample() {
       Object.assign(document.createElement("b"), { textContent: `#${entry.rank}` }),
       createFlagImage(country, "how-to-flag"),
       Object.assign(document.createElement("span"), { textContent: entry === pick ? t("common.nameYou", { name: countryName(country) }) : countryName(country) }),
-      Object.assign(document.createElement("small"), { textContent: formatValue(standings.stat, entry.value) }),
+      Object.assign(document.createElement("small"), { textContent: formatValue(standings.stat, entry.value, { find: standings.find }) }),
       Object.assign(document.createElement("strong"), { textContent: scorePick(HOW_TO_EXAMPLE.stat, HOW_TO_EXAMPLE.find, entry.iso).points.toLocaleString(locale()) })
     );
     return row;
