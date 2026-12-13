@@ -53438,6 +53438,15 @@ function spriteCanvas(sprite, dark = false) {
 // area ends (the notebook). getScene(): on a computer, { kind: "daily" }, { kind: "crew",
 // members, more, words } or { kind: "versus", rival, you, words }. isShowing(): whether the
 // menu is up. onItem(id): a click on an item.
+// A phone's scale: whole screen pixels per art pixel (CSS px × dpr), so a scale of 1.5 CSS px
+// stays sharp at 2×. About 250 art pixels across the screen, so the whole camp (flag, tent,
+// fire, you, a companion and the props) is in view (13 December 2026, team: it was too zoomed
+// in; it was 2 CSS px, about 190 art pixels). Never less than the background's width.
+function phoneScale(cw, dpr) {
+  const device = Math.max(2, Math.floor((cw * dpr) / 250), Math.ceil((cw * dpr) / AW));
+  return device / dpr;
+}
+
 function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = () => innerWidth, getScene = () => ({ kind: "daily" }), isShowing, onItem, frameMs = FRAME_MS }) {
   const makeArt = () => Object.assign(document.createElement("canvas"), { width: AW, height: H });
   const art = makeArt(), art2 = makeArt(), edge = makeArt();
@@ -53451,8 +53460,7 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     const phone = cw < 1000;
     if (phone) {
-      // Whole CSS pixels per art pixel: at least 2, and enough for the background to cover the width.
-      const k = Math.max(2, Math.ceil(cw / AW));
+      const k = phoneScale(cw, dpr);
       // ox: the screen x of art x 0 (the background starts LEFT art pixels before it).
       const ox = Math.round((cw - AW * k) / 2) + LEFT * k;
       layout = { dpr, cw, ch, k, ox, phone, view: [Math.max(-LEFT, Math.ceil(-ox / k)) + 2, Math.min(AW - LEFT, Math.floor((cw - ox) / k)) - 2] };
@@ -53761,7 +53769,7 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
         drawCrewPhone(look, scene, now, oy, layout.view, nameY);
         return;
       }
-      if (layout.k !== Math.max(2, Math.ceil(layout.cw / AW))) measure();
+      if (layout.k !== phoneScale(layout.cw, layout.dpr)) measure();
       const oy = Math.round(feetY() - 147 * k);
       layout.oy = oy;
       drawCamp(look, now, oy, layout.view);
@@ -60329,9 +60337,11 @@ function baselineOf(row) {
 // line (RULE_BASELINE), each box row so its top sits just under one. Rows are handled top to
 // bottom, so every row lands on the ruling after the ones above it moved.
 const RULE_BASELINE = 18;
+const MIN_ROW_GAP = 6; // px kept between a row and the one above it when snapping
 function alignRows(rows, originOf, boxes = "") {
   rows.forEach(row => { row.style.marginTop = ""; });
   const visible = rows.filter(row => row.offsetParent !== null && row.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  const placed = [];
   for (const row of visible) {
     const isBox = typeof boxes === "function" ? boxes(row) : boxes && row.matches(boxes);
     const y = (isBox ? row.getBoundingClientRect().top : baselineOf(row)) - originOf(row);
@@ -60339,8 +60349,16 @@ function alignRows(rows, originOf, boxes = "") {
     let extra = (((want - y) % RULE) + RULE) % RULE;
     // A row a hair below its line is pulled up a little, not pushed a whole line down: with
     // sub-pixel layout it otherwise flipped between two lines and the text jumped 22 px.
-    if (extra > RULE - 3) extra -= RULE;
+    // But never into the row above it (13 December 2026: Versus's invite row slid under the
+    // Party buttons); then a box goes down to the next line instead (text rows touch anyway).
+    if (extra > RULE - 3) {
+      extra -= RULE;
+      const box = row.getBoundingClientRect();
+      const above = placed.filter(other => other.left < box.right && other.right > box.left && other.bottom <= box.top + 1).reduce((low, other) => Math.max(low, other.bottom), -Infinity);
+      if (isBox && box.top + extra - above < MIN_ROW_GAP) extra += RULE;
+    }
     if (Math.abs(extra) > 0.5) row.style.marginTop = `${parseFloat(getComputedStyle(row).marginTop) + extra}px`;
+    placed.push(row.getBoundingClientRect());
   }
 }
 const ARCHIVE_ROWS = "#archiveModal .modal-head, #archiveModal .calendar-nav, #archiveModal .archive-stats, #archiveModal .calendar-weekdays, #archiveModal .calendar-week:not(.calendar-weekdays), #archiveModal .calendar-legend, #archiveModal .overview-head > *, #archiveModal .overview-waiting > *, #archiveModal .overview-play, #archiveModal .overview-result, #archiveModal .overview-crew-title, #archiveModal .overview-crew-row, #archiveModal .overview-crew-note, #archiveModal .overview-rounds-open, #archiveModal .overview-round, #archiveModal .sample-note, #archiveModal #archivePlay > *";
