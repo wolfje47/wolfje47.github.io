@@ -9837,7 +9837,7 @@ const EN = {
   "menu.notPlayed": "NOT PLAYED",
   "menu.noDayShort": "NO DAY TODAY",
   // The Versus lobby on the menu (19 November 2026)
-  "lobby.codePlaceholder": "Have a code? Type it",
+  "lobby.codePlaceholder": "Got a code?",
   "lobby.code": "CODE",
   "lobby.copyLink": "⧉ COPY LINK",
   "lobby.share": "↗ SHARE",
@@ -12131,7 +12131,7 @@ const NL = {
   "menu.notPlayed": "NOG NIET GESPEELD",
   "menu.noDayShort": "VANDAAG GEEN DAG",
   // De Versus-lobby in het menu (19 november 2026)
-  "lobby.codePlaceholder": "Een code? Typ hem hier",
+  "lobby.codePlaceholder": "Een code?",
   "lobby.code": "CODE",
   "lobby.copyLink": "⧉ KOPIEER LINK",
   "lobby.share": "↗ DELEN",
@@ -19815,10 +19815,20 @@ function explorerCanvas(look, height, { pose = "idle", frame = 0 } = {}) {
   return item;
 }
 // The head in a square canvas of `size` pixels; 40 and up at full detail.
-function createHeadshot(look, size = 40, className = "camp-headshot") {
+// `fill`: drawn at whatever density makes the head fill the canvas (13 December 2026: the
+// CREW icon in the menu bar drew the head at half its box).
+function createHeadshot(look, size = 40, className = "camp-headshot", { fill = false } = {}) {
   const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size, className });
   const L = fullLook(look);
-  atDensity(size >= 40 ? DENSITY : DENSITY_SMALL, () => {
+  let density = size >= 40 ? DENSITY : DENSITY_SMALL;
+  if (fill) {
+    const head = atDensity(1, () => {
+      const b = explorerSprite({ ...L.explorer, _head: true }).bounds();
+      return Math.max(b.w, Math.min(b.y + b.h, 25) - Math.max(b.y, 0));
+    });
+    density = Math.max(density, size / head);
+  }
+  atDensity(density, () => {
     const sprite = explorerSprite({ ...L.explorer, _head: true });
     const rows = [0, Math.round(25 * HD.K)];
     fitSprite(canvas, sprite, { rows, pad: 0 });
@@ -61542,7 +61552,7 @@ function renderTentTile() {
   crewButton.setAttribute("aria-disabled", String(guest));
   crewButton.title = guest ? t("crew.lockedHint") : "";
   crewButton.querySelector(".dock-sub").textContent = t(guest ? "menu.crewLocked" : "menu.crewSub");
-  crewButton.querySelector(".dock-art")?.replaceChildren(guest ? lockedCrewArt("dock-locked") : createHeadshot(getTentLook(), Math.round((window.matchMedia("(min-width: 761px)").matches ? 44 : 34) * Math.min(2, window.devicePixelRatio || 1)), "dock-head"));
+  crewButton.querySelector(".dock-art")?.replaceChildren(guest ? lockedCrewArt("dock-locked") : createHeadshot(getTentLook(), Math.round((window.matchMedia("(min-width: 761px)").matches ? 44 : 34) * Math.min(2, window.devicePixelRatio || 1)), "dock-head", { fill: true }));
   renderProfileChip();
   const where = spot ? (spot.city ? t("hud.capital", { city: spot.city, country: countryName(getCountry(spot.iso)) }) : countryName(getCountry(spot.iso))) : t("menu.tentNone");
   setText("menuTentWhere", where);
