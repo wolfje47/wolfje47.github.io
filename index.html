@@ -8507,6 +8507,78 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
    the score boxes; the line snapping (alignRows) nudged them up into them. Room underneath. */
 .main-menu #heroCard.is-overview .hero-body:has(.hero-result:not([hidden])) { padding-bottom: 16px; }
 
+/* The points on the score card are on paper: written in ink of their colour, not the bright
+   screen colour (a light green +945 was hard to read on the page). */
+#scoreBurst .is-paged .burst-j-top .score-burst-points { color: var(--burst-grade-ink, var(--burst-grade)); }
+
+/* Country suggestions under a typing field: a paper list in ink, like the dropdowns
+   (the old dark glass list showed ink names on near-black). */
+.autocomplete-list,
+.game-view .autocomplete-list,
+.game-view .side-right .autocomplete-list,
+.duel-entry .autocomplete-list {
+  padding: 4px;
+  border: 2px solid #2a2238;
+  border-radius: 4px;
+  background: repeating-linear-gradient(#efe3c4 0 27px, #e0d2ad 27px 28px);
+  color: #2a2238;
+  box-shadow: 3px 4px 0 #2a2238, 0 12px 28px rgba(0, 0, 0, 0.3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(42, 34, 56, 0.4) transparent;
+}
+.autocomplete-list .autocomplete-item,
+.game-view .autocomplete-list .autocomplete-item { min-height: 40px; padding: 6px 10px; border: 0; border-radius: 3px; color: #2a2238; font: 600 16px var(--font-body); }
+.autocomplete-list .autocomplete-item span { color: #2a2238; }
+.autocomplete-list .autocomplete-item small { color: #6a5f70; font-size: 12px; font-weight: 500; }
+.autocomplete-list .autocomplete-item img { border: 1px solid #2a2238; border-radius: 0; }
+.autocomplete-list .autocomplete-item:hover,
+.autocomplete-list .autocomplete-item.active { background: linear-gradient(transparent 18%, rgba(255, 214, 70, 0.55) 18% 86%, transparent 86%); }
+
+/* ---------- Versus: calmer cards and a big corner clock (13 December 2026, playtest, from
+   mockups/versus-card). The question card shows only the question; the pick screen only the
+   choice. Everything else folds behind the (i) beside the round line. The clock is a badge
+   in the board's top-right corner with a ring that empties, fixed-width digits, ink while
+   there's time, orange from 5 s and red with a soft pulse from 3 s. ---------- */
+#duelPanel .duel-kick { align-items: center; }
+#duelPanel .duel-info-toggle { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: auto; padding: 0; border: 2px solid var(--ink-acc); border-radius: 50%; background: #efe4c6; color: var(--ink-acc); font: 700 13px/1 var(--font-body); font-style: italic; cursor: pointer; }
+#duelPanel .duel-info-toggle[aria-expanded="true"] { background: var(--ink-acc); color: #efe4c6; }
+#duelPanel .duel-info-toggle:focus-visible { outline: 3px solid var(--ink-acc); outline-offset: 2px; }
+#duelPanel .duel-info { display: grid; gap: 8px; padding: 10px 12px; border: 2px dashed color-mix(in srgb, var(--ink-acc) 55%, transparent); background: rgba(239, 228, 198, 0.7); }
+#duelPanel .duel-info[hidden] { display: none; }
+#duelPanel .duel-info .duel-note, #duelPanel .duel-info .duel-fine { margin: 0; }
+#duelPanel .duel-cat.is-default { outline: 2px dashed var(--ink-acc); outline-offset: 4px; }
+#duelPanel .duel-cat-auto { display: block; margin-top: 2px; color: var(--ink-acc); font: 600 12px/1.3 var(--font-body); }
+#duelView[data-phase="intro"] #duelPanel .duel-ask { font-size: 22px; line-height: 1.35; }
+
+#duelTop .duel-timer { display: none; }
+#duelTop.has-clock .duel-timer { position: absolute; right: 14px; top: 50%; z-index: 2; display: grid; place-items: center; width: 72px; height: 72px; margin-top: -36px; border: 3px solid var(--ink); border-radius: 50%; background: #efe4c6; box-shadow: 3px 3px 0 var(--ink); --tc: var(--ink); }
+#duelTop.has-clock { padding-right: 98px; }
+#duelTop.has-clock .duel-tally-mid .duel-clock-time, #duelTop.has-clock .duel-clock { visibility: hidden; }
+#duelTop.has-clock .duel-clock { height: 0; }
+#duelTop .duel-timer svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+#duelTop .duel-timer circle { fill: none; stroke-width: 6; }
+#duelTop .duel-timer-track { stroke: rgba(42, 34, 56, 0.14); }
+#duelTop .duel-timer-ring { stroke: var(--tc); transition: stroke-dashoffset 0.25s linear, stroke 0.3s; }
+#duelTop .duel-timer b { position: relative; color: var(--tc); font: 700 26px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+#duelTop .duel-timer small { position: absolute; bottom: 12px; color: var(--tc); font: 6px var(--font-display); letter-spacing: var(--ls-pixel); opacity: 0.75; }
+#duelTop .duel-timer[data-mood="warn"] { --tc: #c4502a; }
+#duelTop .duel-timer[data-mood="low"] { --tc: #b3262f; border-color: #b3262f; box-shadow: 3px 3px 0 #b3262f; animation: duel-timer-pulse 1s ease-in-out infinite; }
+#duelTop .duel-timer:is([data-mood="ready"], [data-mood="paused"]) { --tc: #6a6070; }
+#duelTop .duel-timer:is([data-mood="ready"], [data-mood="paused"]) b { font-size: 20px; }
+@keyframes duel-timer-pulse { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { #duelTop .duel-timer[data-mood="low"] { animation: none; } }
+@media (max-width: 760px) {
+  #duelTop.has-clock { padding-right: 78px; }
+  #duelTop.has-clock .duel-timer { right: 10px; width: 60px; height: 60px; margin-top: -30px; }
+  /* The badge takes the room the round label had; the card's first line says the round. */
+  #duelTop.has-clock .duel-tally.is-duo .duel-tally-mid { display: none; }
+  #duelTop.has-clock .duel-tally.is-duo .duel-tally-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #duelTop .duel-timer b { font-size: 22px; }
+  #duelTop .duel-timer small { bottom: 9px; }
+}
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -9442,6 +9514,13 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
       </div>
       <div class="duel-lanes" id="duelLanes"></div>
       <div class="duel-clock"><span class="duel-clock-fill" id="duelClockFill"></span></div>
+      <!-- The clock as a big badge in the board's top-right corner (13 December 2026): the
+           seconds in fixed-width digits and a ring that empties; orange from 5 s, red with a
+           soft pulse from 3 s. -->
+      <div class="duel-timer" id="duelTimer" data-mood="run" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle class="duel-timer-track" cx="32" cy="32" r="28"/><circle class="duel-timer-ring" id="duelTimerRing" cx="32" cy="32" r="28"/></svg>
+        <b id="duelTimerNum"></b><small id="duelTimerUnit"></small>
+      </div>
     </header>
     <aside class="duel-panel" id="duelPanel" aria-live="polite"></aside>
     <div class="duel-toast hidden" id="duelToast" role="status" aria-live="polite"></div>
@@ -11335,6 +11414,13 @@ const EN = {
   "duel.leaveYes": "LEAVE",
   "duel.leaveStay": "Stay",
   "duel.leftToast": "You left the match.",
+  "duel.info": "How this round works",
+  "duel.pickAuto": "picked for you when time's up",
+  "duel.youPickedIt": "You picked this category.",
+  "duel.theyPickedIt": "{name} picked this category.",
+  "duel.timer.sec": "SEC",
+  "duel.timer.ready": "READY",
+  "duel.timer.paused": "PAUSED",
   "duel.paused": "PAUSED",
   "duel.pause.title": "MATCH PAUSED",
   "duel.pause.lost": "{name} lost connection",
@@ -13680,6 +13766,13 @@ const NL = {
   "duel.leaveYes": "VERLATEN",
   "duel.leaveStay": "Blijven",
   "duel.leftToast": "Je hebt de wedstrijd verlaten.",
+  "duel.info": "Hoe deze ronde werkt",
+  "duel.pickAuto": "wordt gekozen als de tijd op is",
+  "duel.youPickedIt": "Jij koos deze categorie.",
+  "duel.theyPickedIt": "{name} koos deze categorie.",
+  "duel.timer.sec": "SEC",
+  "duel.timer.ready": "KLAAR",
+  "duel.timer.paused": "PAUZE",
   "duel.paused": "GEPAUZEERD",
   "duel.pause.title": "WEDSTRIJD GEPAUZEERD",
   "duel.pause.lost": "{name} heeft geen verbinding meer",
@@ -29399,10 +29492,11 @@ const DUEL_TIMES = {
   guess: 20000,
   route: 60000,
   bidding: 10000, // per turn: every raise gives the other player a fresh 10 s
-  intro: 20000, // the question card, until both press CONTINUE
+  intro: 12000, // the question card, until both press CONTINUE (13 December 2026: was 20 s;
+  // the card shows only the question now)
   naming: 40000,
   paint: 45000,
-  pick: 10000, // choosing a category
+  pick: 15000, // choosing a category (13 December 2026: was 10 s; no rush for a first match)
   versus: 15000 // the versus screen before round 1, until both press READY
 };
 const roundTime = style => style === "bid" ? DUEL_TIMES.naming : DUEL_TIMES[style];
@@ -50476,6 +50570,19 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   const top = document.getElementById("duelTop");
   const clockFill = document.getElementById("duelClockFill");
   const clockText = document.getElementById("duelClockText");
+  const timerNode = document.getElementById("duelTimer");
+  const timerNum = document.getElementById("duelTimerNum");
+  const timerUnit = document.getElementById("duelTimerUnit");
+  const timerRing = document.getElementById("duelTimerRing");
+  const RING = 2 * Math.PI * 28;
+  timerRing.style.strokeDasharray = RING;
+  // The corner badge: what it shows, how full the ring is, and its mood.
+  const setTimer = (number, unit, share, mood) => {
+    if (timerNum.textContent !== number) timerNum.textContent = number;
+    if (timerUnit.textContent !== unit) timerUnit.textContent = unit;
+    timerRing.style.strokeDashoffset = RING * (1 - share);
+    timerNode.dataset.mood = mood;
+  };
 
   let open = false;
   let match = null; // { id, code, you, status, state, version }
@@ -50870,6 +50977,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       clockFill.style.transform = `scaleX(${Math.min(1, Math.max(0, s.deadline - Math.max(s.pause.since, s.opensAt)) / total)})`;
       clockText.textContent = t("duel.paused");
       top.dataset.clock = "paused";
+      setTimer("II", t("duel.timer.paused"), Math.min(1, Math.max(0, s.deadline - Math.max(s.pause.since, s.opensAt)) / total), "paused");
       return;
     }
     const now = serverNow();
@@ -50877,6 +50985,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       clockFill.style.transform = "scaleX(1)";
       clockText.textContent = t("duel.getReady", { n: Math.ceil((s.opensAt - now) / 1000) });
       top.dataset.clock = "ready";
+      setTimer(String(Math.ceil((s.opensAt - now) / 1000)), t("duel.timer.ready"), 1, "ready");
       return;
     }
     // The clock has just started: the controls come alive.
@@ -50887,8 +50996,10 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     clockText.textContent = `${Math.ceil(left / 1000)} s`;
     // The last seconds: make sure the referee has what you selected, now.
     if (s.phase === "play" && left < 2000 && !draftBusy && Date.now() - draftTried > 400 && draftPending()) { clearTimeout(draftTimer); flushDraft(); }
-    // The last 10 s pulse (8 December 2026, team request), faster in the last 5.
-    top.dataset.clock = left < 5000 ? "low" : left < 10000 ? "warn" : "run";
+    // Calm until the end (13 December 2026, playtest: the old red from 10 s made a 10 s pick
+    // red from its first second): the corner badge turns orange from 5 s, red from 3 s.
+    top.dataset.clock = "run";
+    setTimer(String(Math.ceil(left / 1000)), t("duel.timer.sec"), left / total, left <= 3000 ? "low" : left <= 5000 ? "warn" : "run");
     const grace = ["pick", "reveal", "intro"].includes(s.phase) ? 0 : GRACE_MS;
     if (now > s.deadline + grace + 300 && syncedFor !== s.deadline) {
       syncedFor = s.deadline;
@@ -51321,6 +51432,28 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     if (round?.category) row.append(el("span", "duel-cat-tag", categoryName(round.category)));
     return row;
   };
+  // The (i) beside the round line (13 December 2026, playtest: the cards said too much). The
+  // card itself shows only what you need now; the rules, who picked, the time and the scoring
+  // fold away behind it. It stays open through redraws of the same screen.
+  let infoOpenFor = "";
+  const infoKey = () => { const s = state(); return `${match?.id}:${s?.round}:${s?.phase}`; };
+  function withInfo(kick, ...parts) {
+    const box = el("div", "duel-info");
+    box.append(...parts.filter(Boolean));
+    const open = infoOpenFor === infoKey();
+    box.hidden = !open;
+    const toggle = el("button", "duel-info-toggle", "i");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", t("duel.info"));
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.addEventListener("click", () => {
+      box.hidden = !box.hidden;
+      infoOpenFor = box.hidden ? "" : infoKey();
+      toggle.setAttribute("aria-expanded", String(!box.hidden));
+    });
+    kick.append(toggle);
+    return box;
+  }
   const leaveLink = () => button(t("duel.leave"), "duel-link", leaveMatch);
 
   function renderSignedOut() {
@@ -51395,16 +51528,18 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   function renderPick() {
     const s = state();
     const mine = s.picker === me();
-    const box = [head(roundKicker(), mine ? t("duel.pickYou") : t("duel.pickThem", { name: nameOf(s.picker) }), t(`duel.how.${s.style}`))];
+    // Just the choice; how the round works is behind the (i). The first category is the
+    // one the game takes when time runs out (the referee's fallback), and it says so.
+    const kick = roundKicker();
+    const info = withInfo(kick, el("p", "duel-note", t(`duel.how.${s.style}`)));
     const list = el("div", "duel-cats");
-    s.offer.forEach(id => {
-      const item = button(categoryName(id), "duel-cat", () => move({ type: "pick", category: id }));
+    s.offer.forEach((id, i) => {
+      const item = button(categoryName(id), `duel-cat${i === 0 ? " is-default" : ""}`, () => move({ type: "pick", category: id }));
+      if (i === 0) item.append(el("small", "duel-cat-auto", t("duel.pickAuto")));
       item.disabled = !mine;
       list.append(item);
     });
-    box.push(list);
-    if (!mine) box.push(el("p", "duel-fine", t("duel.pickWait")));
-    fillPanel(...box);
+    fillPanel(head(kick, mine ? t("duel.pickYou") : t("duel.pickThem", { name: nameOf(s.picker) })), info, list);
   }
 
   // The question, as each style asks it.
@@ -51708,20 +51843,17 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   function renderIntro() {
     const s = state();
     const round = s.rounds[s.round];
-    const picked = el("div", "duel-picked");
-    picked.dataset.who = round.pickedBy === me() ? "you" : "them";
-    picked.append(el("span", "duel-kicker", round.pickedBy === me() ? t("duel.youPicked") : t("duel.theyPicked", { name: nameOf(round.pickedBy) })), el("strong", "", categoryName(round.category)));
+    // Only the question (13 December 2026, playtest): the rest is behind the (i).
+    const kick = roundKicker();
+    const info = withInfo(kick,
+      el("p", "duel-note", t(`duel.intro.${round.style}`)),
+      el("p", "duel-fine", round.pickedBy === me() ? t("duel.youPickedIt") : t("duel.theyPickedIt", { name: nameOf(round.pickedBy) })),
+      timeChip(round.style),
+      pointsTable(round));
     const ready = s.ready[me()];
     const go = button(ready ? waitingLabel() : t("duel.continue"), "duel-go", () => move({ type: "ready" }));
     go.disabled = ready;
-    fillPanel(
-      head(roundKicker(), t(`duel.intro.${round.style}`)),
-      timeChip(round.style),
-      picked,
-      questionBlock(round),
-      pointsTable(round),
-      go
-    );
+    fillPanel(kick, questionBlock(round), info, go);
     if (round.style === "guess" || round.style === "route") focusRound(round);
   }
 
@@ -56619,6 +56751,8 @@ function fillBurstDesktop(index, result) {
   const color = scoreColor(result.points);
   const card = document.querySelector(".score-burst-card");
   card.style.setProperty("--burst-grade", color);
+  // The points sit on paper: the same colour as ink, dark enough to read.
+  card.style.setProperty("--burst-grade-ink", stampInk(result.points, 0.45));
   setText("scoreBurstHeadRound", `${t("intro.roundOf", { n: index + 1, total: plan.length })} · ${roundName(plan[index]).toUpperCase()}`);
   setText("scoreBurstHeadPill", t(result.isPerfect ? "result.perfect" : result.points ? "result.complete" : "result.zero"));
   document.getElementById("scoreBurstChips").replaceChildren(...dayScore.rounds.map((round, i) => {
@@ -58903,10 +59037,10 @@ function renderEndTrail(dayScore, topPercent) {
     ends(t("end.trailReached", { top: formatTopPercent(topPercent).toUpperCase() }), "is-reached"));
 }
 // A round's points as ink on paper: its score colour, darkened so it reads.
-function stampInk(points) {
+function stampInk(points, share = 0.58) {
   const hex = scoreColor(points);
   const ink = [0x2a, 0x22, 0x38];
-  return `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.58 + ink[k] * 0.42).toString(16).padStart(2, "0")).join("")}`;
+  return `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + ink[k] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 }
 
 // The world's top % as one bar from 0 to the day's maximum: where the top 50, 20, 5 and 1%
