@@ -2571,7 +2571,7 @@ h1, h2, h3 { font-weight: normal; }
   #archiveModal:not(.is-day-open) #archivePlay { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 14px)); z-index: 3; margin: 0 -14px; padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); background: rgb(10, 15, 30); box-shadow: 0 -12px 18px rgba(10, 15, 30, 0.95); }
   #archivePlay .overview-play { justify-content: center; }
   #archivePlay .overview-play .btn { flex: 1; }
-  #archiveModal .day-overview.is-unplayed > :not(.overview-head, .overview-sheet-close) { display: none; }
+  #archiveModal .day-overview.is-unplayed > :not(.overview-head, .overview-ticket, .overview-sheet-close) { display: none; }
 
   /* The round's name is a slim line instead of its own box (with the clock beside it in
      competitive), and the question sits closer to it, so the answer box moves up. */
@@ -8577,6 +8577,20 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
   #duelTop.has-clock .duel-tally.is-duo .duel-tally-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   #duelTop .duel-timer b { font-size: 22px; }
   #duelTop .duel-timer small { bottom: 9px; }
+}
+
+/* The archive: a picked day that isn't done is one ticket, its name and a big START, that
+   sticks to the bottom of the archive on a computer (13 December 2026, team: START was below
+   the fold, under a paragraph of text). A phone keeps START under the calendar. */
+@media (min-width: 761px) {
+  #archiveModal .overview-ticket { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -6px; padding: 12px 14px; border: 2px solid var(--nb-ink, #2a2238); border-radius: 4px; background: var(--surface, #141a33); box-shadow: 0 -10px 18px rgba(0, 0, 0, 0.25), 3px 3px 0 var(--nb-ink, #2a2238); }
+  body:has(#mainMenu:not(.hidden)) #archiveModal .overview-ticket { background: #efe4c6; }
+  #archiveModal .overview-ticket .overview-head { display: grid; justify-items: start; gap: 6px; min-width: 0; margin: 0; }
+  #archiveModal .overview-ticket .overview-head > * { margin: 0 !important; }
+  #archiveModal .overview-ticket .overview-date { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  #archiveModal .overview-ticket .overview-status { font: 8px/1.4 var(--font-display); letter-spacing: var(--ls-pixel); color: var(--nb-ink-soft, var(--muted)); }
+  #archiveModal .overview-ticket .overview-play { flex: none; margin: 0 !important; padding: 0; border: 0; background: none; box-shadow: none; }
+  #archiveModal .overview-ticket .overview-play .btn { min-height: 48px; padding: 0 22px; font-size: 12px; }
 }
 
 </style>
@@ -45606,8 +45620,8 @@ function createDistributionChart(day) {
 
 // Start (or continue) button for a day that hasn't been finished. Finished days get a
 // note instead: each day can only be played once.
-function createPlayPanel(day, onPlay) {
-  const panel = element("div", "overview-play");
+function createPlayPanel(day, onPlay, big = false) {
+  const panel = element("div", `overview-play${big ? " is-big" : ""}`);
   if (day.completed) {
     panel.classList.add("is-played");
     panel.appendChild(element("p", "", t("archive.playedOnce")));
@@ -45690,14 +45704,16 @@ function renderDayOverview(container, day, onPlay, { rounds = false, showRounds 
   container.appendChild(head);
 
   if (!day.completed) {
-    // The questions stay a surprise until the day is played.
+    // Not played: the day's name and START straight under it, nothing to read in between
+    // (13 December 2026, team: START was below the fold, under text). A started day says
+    // how far you got, in one short line.
     const done = day.rounds ? day.rounds.filter(round => round.done).length : 0;
-    const status = element("div", "overview-waiting");
-    status.append(
-      element("span", "overview-status", day.started ? t("archive.statusProgress", { done, total: day.rounds.length }) : t("archive.statusNotPlayed")),
-      element("p", "", day.started ? t("archive.pickUp") : t("archive.surprise", { n: day.rounds?.length || 6 }))
-    );
-    container.append(status, createPlayPanel(day, onPlay), createCrewDay(day));
+    if (day.started) head.appendChild(element("span", "overview-status", t("archive.statusProgress", { done, total: day.rounds.length })));
+    // The name and START as one ticket that sticks to the bottom of the archive on a
+    // computer, so it's in view however tall the calendar is.
+    const ticket = element("div", "overview-ticket");
+    ticket.append(head, createPlayPanel(day, onPlay, true));
+    container.append(ticket, createCrewDay(day));
     container.classList.add("is-unplayed");
     container.scrollTop = 0;
     return;
@@ -45859,6 +45875,9 @@ function initializeHistoryScreens({ getDays, getDayRecord, onPlayDay }) {
       renderGrid();
       showDay(true);
       openDaySheet();
+      // A computer: bring the day and its START into view (the calendar can push it below
+      // the fold).
+      if (!phone.matches) requestAnimationFrame(() => overview.querySelector(".overview-play, .overview-result")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     };
     const renderGrid = () => {
       archiveGrid.replaceChildren(createCalendar(days, { selected, mode, onSelect, month, onMonth: next => { month = next; renderGrid(); } }));
