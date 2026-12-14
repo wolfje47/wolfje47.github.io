@@ -8593,6 +8593,65 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
   #archiveModal .overview-ticket .overview-play .btn { min-height: 48px; padding: 0 22px; font-size: 12px; }
 }
 
+/* One menu, the same everywhere (pill-menu.js; 13 December 2026, mockups/menu-pattern/): the
+   name of where you are, with ▾, opens everything you can do there as named rows on paper.
+   Crew (the crew's name), the main menu (your profile), the CREW card, a game, the lobby. */
+.pill-menu-layer { position: fixed; inset: 0; z-index: 900; background: rgba(3, 5, 14, 0.35); }
+.pill-menu { position: absolute; overflow-y: auto; padding: 6px 0; color: var(--nb-ink); background: repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px); border: 2px solid var(--nb-ink); border-radius: 4px; box-shadow: 4px 4px 0 var(--nb-ink); animation: pcard-in 0.16s ease-out; }
+.pill-menu-label { margin: 8px 14px 4px; font: 8px var(--font-display); letter-spacing: var(--ls-pixel); color: var(--nb-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill-menu-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 14px; color: var(--nb-ink); font: 500 15px var(--font-body); text-align: left; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.pill-menu-row:hover, .pill-menu-row:focus-visible { background: rgba(255, 212, 92, 0.35); outline: none; }
+.pill-menu-row.is-active { background: rgba(255, 212, 92, 0.28); }
+.pill-menu-row.is-danger { color: #b3262f; }
+.pill-menu-row > svg { width: 14px; height: 14px; flex: none; }
+.pill-menu-row .crew-crest { width: 22px; height: 25px; flex: none; font-size: 7px; }
+.pill-menu-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill-menu-row small { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nb-ink-soft); font: 12.5px var(--font-body); }
+.pill-menu-row.is-active small { color: #2f7a3a; font: 10px var(--font-display); }
+.pill-menu-stamp { flex: none; padding: 4px 6px 3px; border: 2px solid #2f7a3a; color: #2f7a3a; font: normal 8px var(--font-display); letter-spacing: var(--ls-pixel); transform: rotate(-3deg); }
+.pill-menu-stamp.is-off { border-color: #b3262f; color: #b3262f; }
+.pill-menu hr { margin: 6px 0; border: 0; border-top: 2px dashed rgba(42, 34, 56, 0.3); }
+/* The ▾ on every pill. */
+.pill-caret { display: inline-block; flex: none; width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; opacity: 0.7; }
+.is-menu-open { outline: 2px solid #ffd45c; outline-offset: 2px; }
+/* The crew's name looks like it opens something. */
+.crew-pick-text strong { display: flex; align-items: center; gap: 8px; }
+/* The last row of the season table: invite someone. */
+.crew-invite-row { display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 4px; padding: 10px 12px; border: 2px dashed rgba(42, 34, 56, 0.45); border-radius: 6px; color: var(--nb-ink); font: 14px var(--font-body); text-align: left; background: none; }
+.crew-invite-row:hover { background: rgba(255, 212, 92, 0.25); }
+.crew-invite-row > svg { width: 14px; height: 14px; flex: none; }
+.crew-invite-row > span { flex: 1; min-width: 0; }
+.crew-invite-row b { flex: none; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); color: #b3262f; }
+/* The sticky tabs on paper, so rows don't show through them when the table scrolls. */
+#communityBody .crew-tabs { z-index: 2; background: var(--nb-paper); }
+/* The main menu: your name is the pill (its ▾), the gear is gone. */
+.menu-gear[hidden] { display: none !important; }
+.menu-profile .pill-caret { margin-left: 2px; color: #b9c2dd; }
+/* The CREW card: the crew's name as a pill, the same one as in Crew. */
+.main-menu #heroCard #heroTitle:has(.hero-crew-pill) { display: block; }
+.hero-crew-pill { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 14px 6px 8px; border: 2px solid #0b1020; border-radius: 12px; background: #1d2a44; color: #fff; text-align: left; box-shadow: none; }
+.hero-crew-pill:hover, .hero-crew-pill:focus-visible { border-color: #ffd45c; outline: none; }
+.hero-crew-pill .crew-crest { flex: none; }
+.hero-crew-pill > span { display: grid; gap: 3px; min-width: 0; }
+.hero-crew-pill b { font: 11px var(--font-display); letter-spacing: var(--ls-pixel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-crew-pill small { font: 12.5px var(--font-body); color: #b9c2dd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-crew-pill .pill-caret { color: #b9c2dd; }
+/* The Versus lobby: the match code is the pill. */
+.hero-lobby-pill { background: #2a1e48; border-color: #140b2a; }
+.hero-lobby-pill { padding-left: 14px; }
+.hero-card.is-lobby .play-tile-text .hero-crew-pill > span { display: grid; }
+/* A game: EXPEDITION's ▾ (it opens the game menu). */
+#homeButton .pill-caret { margin-left: 2px; color: var(--muted); }
+.main-menu #heroCard .hero-crew-pill b { color: #fff; -webkit-text-fill-color: #fff; }
+.main-menu #heroCard .hero-crew-pill small { color: #b9c2dd; -webkit-text-fill-color: #b9c2dd; }
+.hero-card.is-lobby #heroTitle { width: 100%; min-width: 0; }
+.hero-card.is-lobby .hero-lobby-pill { display: flex; width: 100%; }
+.hero-card.is-lobby .hero-lobby-pill > span { flex: 1; }
+.main-menu .menu-hero #heroCard.is-lobby .hero-lobby-pill { width: 100%; max-width: 100%; }
+/* The lobby's pill already says 1V1 / PARTY · 4: no corner stamp, and the pill takes the row. */
+.main-menu .menu-bottom .hero-card.is-lobby:not(.is-rematch) #heroTitle:has(.hero-lobby-pill) { padding-right: 0; }
+.main-menu .hero-card.is-lobby:has(.hero-lobby-pill) #heroRibbon { display: none; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -8615,12 +8674,13 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
                renderMenuScene): your crew's name and season, nothing for a stare-down. -->
           <p class="menu-scene" id="menuScene" hidden><b id="menuSceneTitle"></b><small id="menuSceneText"></small></p>
         </div>
-        <button class="menu-profile" id="menuAccountButton" type="button" data-i18n-attr="aria-label:menu.account">
+        <button class="menu-profile" id="menuAccountButton" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="aria-label:menu.account">
           <span class="menu-profile-tent" id="menuTentIcon" aria-hidden="true"></span>
           <span class="menu-profile-text"><b id="menuProfileName"></b><small id="menuProfileBadge"></small></span>
+          <i class="pill-caret" aria-hidden="true"></i>
           <span hidden><small id="menuTentWhere"></small><small id="menuAccountLabel"></small><span class="account-avatar" id="menuAccountAvatar" aria-hidden="true" hidden></span></span>
         </button>
-        <button class="menu-gear" id="menuSettingsButton" type="button" aria-haspopup="dialog" data-i18n-attr="aria-label:menu.settings;title:menu.settings">
+        <button class="menu-gear" id="menuSettingsButton" type="button" hidden aria-haspopup="dialog" data-i18n-attr="aria-label:menu.settings;title:menu.settings">
           <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 8h16v16H8zm4 4v8h8v-8z" fill-rule="evenodd" fill="currentColor"/><path d="M13 3h6v5h-6zm0 21h6v5h-6zM3 13h5v6H3zm21 0h5v6h-5zM6 6h5v5H6zm15 0h5v5h-5zM6 21h5v5H6zm15 0h5v5h-5z" fill="currentColor"/></svg>
         </button>
       </div>
@@ -8807,9 +8867,10 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
       <aside class="side side-left">
         <section class="panel game-card">
           <div class="brand-block">
-            <button class="brand home-button" id="homeButton" type="button" title="Return to main menu" data-i18n-attr="title:game.returnHome">
+            <button class="brand home-button" id="homeButton" type="button" aria-haspopup="menu" aria-expanded="false" title="Game menu" data-i18n-attr="title:game.menu">
               <span class="brand-mark" aria-hidden="true"></span>
               <span class="brand-name">EXPEDITION</span>
+              <i class="pill-caret" aria-hidden="true"></i>
             </button>
             <small class="brand-meta"><span id="dailyBadge">DAILY</span> · <span class="mode-chip" id="modeChip">COMPETITIVE</span><span class="meta-when"> · <span id="puzzleDate"></span></span></small>
             <strong class="day-name hidden" id="dayName"></strong>
@@ -11894,6 +11955,50 @@ const EN = {
   "crew.noShield": "No badge yet",
   "crew.shieldMonth": "{name} · {month}",
   "crew.moreTents": "+{n}",
+  "crew.menuNew": "New crew",
+  "crew.menuInvite": "Invite people",
+  "crew.menuCode": "code {code}",
+  "crew.menuLive": "Play live",
+  "crew.menuYou": "YOU",
+  "crew.menuFriends": "Friends",
+  "crew.menuInviteFriends": "Invite friends",
+  "crew.inviteRow": "Invite someone to {name}",
+  "crew.inviteRowGo": "INVITE ›",
+  "pill.you": "YOU",
+  "pill.game": "GAME",
+  "pill.account": "ACCOUNT",
+  "pill.signIn": "Sign in",
+  "pill.myCard": "My card",
+  "pill.editCamp": "Edit camp",
+  "pill.streakRoad": "Streak road",
+  "pill.days": "{n} days",
+  "pill.friends": "Friends",
+  "pill.stats": "Your stats",
+  "pill.howTo": "How to play",
+  "pill.langUnits": "Language & units",
+  "pill.sound": "Sound",
+  "pill.signOut": "Sign out",
+  "pill.thisRound": "THIS ROUND",
+  "pill.goTo": "GO TO",
+  "pill.settings": "SETTINGS",
+  "pill.howToRound": "How to play {name}",
+  "pill.home": "Home",
+  "pill.saved": "progress saved",
+  "pill.archive": "Archive",
+  "pill.toPlay": "{n} to play",
+  "pill.crew": "Crew",
+  "pill.round": "Round {n} of {total}",
+  "pill.day": "DAY {n}",
+  "pill.thisMatch": "THIS MATCH",
+  "pill.copyLink": "Copy link",
+  "pill.share": "Share",
+  "pill.inviteFriend": "Invite a friend",
+  "pill.editTent": "Edit your tent",
+  "pill.startWith": "Start with {n}",
+  "pill.leaveLobby": "Leave lobby",
+  "pill.waiting": "Waiting for your friend…",
+  "pill.waitingParty": "Waiting for {n} more…",
+  "pill.shareInvite": "SHARE INVITE",
   "crew.yourCrews": "YOUR CREWS",
   "crew.newCrew": "NEW CREW",
   "crew.inviteHead": "INVITE",
@@ -14238,6 +14343,50 @@ const NL = {
   "crew.noShield": "Nog geen badge",
   "crew.shieldMonth": "{name} · {month}",
   "crew.moreTents": "+{n}",
+  "crew.menuNew": "Nieuwe crew",
+  "crew.menuInvite": "Mensen uitnodigen",
+  "crew.menuCode": "code {code}",
+  "crew.menuLive": "Live spelen",
+  "crew.menuYou": "JIJ",
+  "crew.menuFriends": "Vrienden",
+  "crew.menuInviteFriends": "Vrienden uitnodigen",
+  "crew.inviteRow": "Nodig iemand uit voor {name}",
+  "crew.inviteRowGo": "UITNODIGEN ›",
+  "pill.you": "JIJ",
+  "pill.game": "SPEL",
+  "pill.account": "ACCOUNT",
+  "pill.signIn": "Inloggen",
+  "pill.myCard": "Mijn kaart",
+  "pill.editCamp": "Kamp aanpassen",
+  "pill.streakRoad": "Reeksroute",
+  "pill.days": "{n} dagen",
+  "pill.friends": "Vrienden",
+  "pill.stats": "Jouw stats",
+  "pill.howTo": "Uitleg",
+  "pill.langUnits": "Taal & eenheden",
+  "pill.sound": "Geluid",
+  "pill.signOut": "Uitloggen",
+  "pill.thisRound": "DEZE RONDE",
+  "pill.goTo": "GA NAAR",
+  "pill.settings": "INSTELLINGEN",
+  "pill.howToRound": "Uitleg: {name}",
+  "pill.home": "Home",
+  "pill.saved": "voortgang bewaard",
+  "pill.archive": "Archief",
+  "pill.toPlay": "{n} te spelen",
+  "pill.crew": "Crew",
+  "pill.round": "Ronde {n} van {total}",
+  "pill.day": "DAG {n}",
+  "pill.thisMatch": "DEZE MATCH",
+  "pill.copyLink": "Link kopiëren",
+  "pill.share": "Delen",
+  "pill.inviteFriend": "Een vriend uitnodigen",
+  "pill.editTent": "Je tent aanpassen",
+  "pill.startWith": "Begin met {n}",
+  "pill.leaveLobby": "Lobby verlaten",
+  "pill.waiting": "Wachten op je vriend…",
+  "pill.waitingParty": "Wachten op nog {n}…",
+  "pill.shareInvite": "UITNODIGING DELEN",
   "crew.yourCrews": "JOUW CREWS",
   "crew.newCrew": "NIEUWE CREW",
   "crew.inviteHead": "UITNODIGEN",
@@ -44941,7 +45090,8 @@ function initializeMainMenu({ onPlay, onHome, onRefresh = () => {}, describeMode
     sounds.playClick();
     howToModal.classList.add("hidden");
   });
-  document.querySelectorAll(".home-button").forEach(button => {
+  // (EXPEDITION at the top of a game opens the game menu instead, engine.js.)
+  document.querySelectorAll(".home-button:not(#homeButton)").forEach(button => {
     button.addEventListener("click", () => {
       sounds.playClick();
       showMenu();
@@ -47537,6 +47687,95 @@ function keyButton(kind, icon, label, onClick) {
 return { pixelIcon, keyButton };
 })();
 
+// ---- pill-menu.js
+__modules["pill-menu.js"] = (() => {
+// One menu, the same everywhere (13 December 2026, team request; mockups/menu-pattern/):
+// the name of where you are, as a pill with ▾, opens everything you can do there as named
+// rows on paper. Used by Crew (the crew's name), the main menu (your profile), the CREW
+// card, a game (the day) and the Versus lobby (the match code).
+//
+// openPillMenu(anchor, groups, { align }) with groups = [{ label, rows: [{ icon, text,
+// note, stamp, danger, active, onClick }] }]. `icon` is a pixel-icon name or a node.
+// Escape, a click beside it or choosing a row closes it; focus goes back to the anchor.
+const { pixelIcon } = __modules["pixel-icons.js"];
+
+let current = null;
+
+function closePillMenu() {
+  current?.();
+}
+
+function openPillMenu(anchor, groups, { align = "left" } = {}) {
+  closePillMenu();
+  const layer = document.createElement("div");
+  layer.className = "pill-menu-layer";
+  const menu = document.createElement("div");
+  menu.className = "pill-menu";
+  menu.setAttribute("role", "menu");
+  groups.filter(group => group && group.rows?.some(Boolean)).forEach((group, index) => {
+    if (index) menu.appendChild(document.createElement("hr"));
+    if (group.label) menu.appendChild(Object.assign(document.createElement("h6"), { className: "pill-menu-label", textContent: group.label }));
+    group.rows.filter(Boolean).forEach(row => {
+      const item = Object.assign(document.createElement("button"), { type: "button", className: `pill-menu-row${row.active ? " is-active" : ""}${row.danger ? " is-danger" : ""}` });
+      item.setAttribute("role", "menuitem");
+      if (row.icon) item.appendChild(typeof row.icon === "string" ? pixelIcon(row.icon) : row.icon);
+      item.appendChild(Object.assign(document.createElement("span"), { className: "pill-menu-text", textContent: row.text }));
+      if (row.stamp) item.appendChild(Object.assign(document.createElement("em"), { className: `pill-menu-stamp${row.stampOff ? " is-off" : ""}`, textContent: row.stamp }));
+      else if (row.note) item.appendChild(Object.assign(document.createElement("small"), { textContent: row.note }));
+      item.addEventListener("click", event => {
+        event.stopPropagation();
+        if (row.keepOpen) { row.onClick?.(item); return; }
+        close();
+        row.onClick?.();
+      });
+      menu.appendChild(item);
+    });
+  });
+  layer.appendChild(menu);
+  document.body.appendChild(layer);
+  // Under the anchor, on its left or right edge, never off the screen.
+  const box = anchor.getBoundingClientRect();
+  const width = Math.min(320, innerWidth - 16);
+  menu.style.width = `${width}px`;
+  const left = align === "right" ? box.right - width : box.left;
+  menu.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - width - 8, left)))}px`;
+  const top = box.bottom + 8;
+  const room = innerHeight - top - 12;
+  if (room < 220 && box.top > room) {
+    menu.style.bottom = `${Math.round(innerHeight - box.top + 8)}px`;
+    menu.style.maxHeight = `${Math.round(box.top - 20)}px`;
+  } else {
+    menu.style.top = `${Math.round(top)}px`;
+    menu.style.maxHeight = `${Math.round(room)}px`;
+  }
+  anchor.setAttribute("aria-expanded", "true");
+  anchor.classList.add("is-menu-open");
+  const onKey = event => {
+    if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); close(); anchor.focus({ preventScroll: true }); return; }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const items = [...menu.querySelectorAll(".pill-menu-row")];
+    const at = items.indexOf(document.activeElement);
+    event.preventDefault();
+    items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+  };
+  window.addEventListener("keydown", onKey, true);
+  layer.addEventListener("click", event => { if (event.target === layer) close(); });
+  function close() {
+    if (current !== close) return;
+    current = null;
+    window.removeEventListener("keydown", onKey, true);
+    layer.remove();
+    anchor.setAttribute("aria-expanded", "false");
+    anchor.classList.remove("is-menu-open");
+  }
+  current = close;
+  menu.querySelector(".pill-menu-row")?.focus({ preventScroll: true });
+  return close;
+}
+
+return { closePillMenu, openPillMenu };
+})();
+
 // ---- player-card.js
 __modules["player-card.js"] = (() => {
 // A player's calling card (2 December 2026, team request, mockups/crew-overhaul "PLAYER CARD"):
@@ -48138,6 +48377,7 @@ const { isClean } = __modules["profanity.js"];
 const { openLivePicker } = __modules["live-invite.js"];
 const { drawCampfire, drawFire } = __modules["camp-scene.js"];
 const { keyButton, pixelIcon } = __modules["pixel-icons.js"];
+const { closePillMenu, openPillMenu } = __modules["pill-menu.js"];
 const { openPlayerCard } = __modules["player-card.js"];
 const { getStreak, loadStreakStore, streakInput } = __modules["streak.js"];
 const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak-badges.js"];
@@ -48539,6 +48779,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       await globe.riseToMenu(0);
     }
     modal.querySelector(".pcard-wrap")?.remove();
+    if (state.sheet) { state.sheet = null; renderSheet(); }
+    closePillMenu();
     stopFire();
     modal.classList.remove("is-open");
     modal.classList.add("hidden");
@@ -48605,11 +48847,12 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     if (fireCanvas) drawFire(fireCanvas, 0);
   }
 
-  // The bar on top: the crew (its crest and name; a click lists your crews), your other
-  // crews and + NEW CREW (computer), and INVITE, PLAY LIVE and the settings.
+  // The bar on top: only the crew (its crest and name). A click opens the crew menu: your
+  // crews, inviting, playing live, the crew's settings and your friends (13 December 2026,
+  // team: five unnamed keys were too many; option B from mockups/crew-buttons/).
   function renderTop() {
     const group = currentGroup();
-    const pick = button("crew-pick", "", () => openSheet(signedIn() && !state.error ? "crews" : null));
+    const pick = button("crew-pick", "", () => { if (signedIn() && !state.error) openCrewMenu(pick, state.groupId, { here: true }); });
     const crest = element("span", "crew-crest");
     if (group) {
       crest.textContent = initials(group.name);
@@ -48628,27 +48871,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       : t("crew.aloneNote")));
     pick.append(crest, text);
     pick.disabled = !signedIn() || Boolean(state.error);
-    const parts = [pick];
-    if (group && !phone.matches) {
-      const others = element("div", "crew-others");
-      state.groups.filter(other => other.id !== group.id).slice(0, 3).forEach(other => others.appendChild(button("crew-other", other.name.toUpperCase(), () => switchGroup(other.id))));
-      others.appendChild(button("crew-other", `+ ${t("crew.newCrew")}`, () => openSheet("new")));
-      parts.push(others);
-    }
-    parts.push(element("span", "crew-top-gap"));
-    if (signedIn() && !state.error && state.loaded) {
-      const invite = keyButton("btn-secondary", "mail", phone.matches ? "" : t("crew.invite"), () => openSheet("invite"));
-      invite.setAttribute("aria-label", t("crew.invite"));
-      parts.push(invite);
-      if (group) {
-        if (!phone.matches) parts.push(keyButton("btn-secondary", "swords", t("live.crewButton"), () => openLivePicker()));
-        const gear = keyButton("btn-secondary crew-icon-key", "gear", "", () => openSheet("settings"));
-        gear.setAttribute("aria-label", t("crew.settings"));
-        gear.title = t("crew.settings");
-        parts.push(gear);
-      }
-    }
-    topBar.replaceChildren(...parts);
+    pick.setAttribute("aria-haspopup", "menu");
+    pick.setAttribute("aria-expanded", "false");
+    topBar.replaceChildren(pick, element("span", "crew-top-gap"));
   }
 
   async function switchGroup(id) {
@@ -48662,7 +48887,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   // The panel: you on top, then (with a crew) the season table and your duel; without one,
   // how to start or join a crew; signed out, signing in.
   function renderPanel() {
-    const parts = [createStrip()];
+    // With a crew you are in the scene and highlighted in the table, so no strip of your own.
+    const parts = crewShown() && signedIn() && !state.error ? [] : [createStrip()];
     if (!signedIn()) parts.push(createSignInCard());
     else if (state.error) parts.push(element("p", "crew-card crew-empty", state.error.notSetUp ? t("community.notSetUp") : t("community.loadFailed", { message: state.error.message })));
     else if (!crewShown()) parts.push(createAloneCard());
@@ -48692,15 +48918,6 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     text.append(name, element("small", "", tier ? t("crew.badgeLine", { name: tier.name, n: streakOf(me).count }) : t("crew.noShield")));
     who.append(createHeadshot(getTentLook(), 40, "crew-strip-head"), text);
     strip.appendChild(who);
-    if (signedIn() && !state.error && state.profile) {
-      const links = element("div", "crew-strip-links");
-      const edit = keyButton("btn-secondary crew-icon-key", "pencil", "", () => document.dispatchEvent(new Event("open-tent-creator")));
-      edit.setAttribute("aria-label", t("crew.editCamp"));
-      edit.title = t("crew.editCamp");
-      links.append(edit, keyButton("btn-secondary", "people", phone.matches ? "" : `${t("crew.friendsButton")} · ${state.friends.length}`, () => openFriendBook()));
-      links.lastChild.setAttribute("aria-label", t("crew.friendsButton"));
-      strip.appendChild(links);
-    }
     return strip;
   }
 
@@ -48779,7 +48996,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const season = seasonOf(group, people);
       card.appendChild(tabs);
       card.appendChild(createCaption(season, me, options));
-      content.append(createSeasonRows(season, people, me), element("p", "crew-rule", t(options.weekdays ? "community.seasonRuleWork" : "community.seasonRule")));
+      const invite = button("crew-invite-row", "", () => openSheet("invite"));
+      invite.append(pixelIcon("plus"), element("span", "", t("crew.inviteRow", { name: group.name })), element("b", "", t("crew.inviteRowGo")));
+      content.append(createSeasonRows(season, people, me), invite, element("p", "crew-rule", t(options.weekdays ? "community.seasonRuleWork" : "community.seasonRule")));
     } else {
       card.appendChild(tabs);
       if (state.view === "week") {
@@ -49000,6 +49219,42 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     panel.appendChild(content);
     sheetLayer.replaceChildren(panel);
     sheetLayer.onclick = event => { if (event.target === sheetLayer) closeSheet(); };
+  }
+
+  // The crew menu, under the crew's name (pill-menu.js, the same menu everywhere): your
+  // crews (switch, + new crew), this crew (invite, play live, settings) and you (friends).
+  // `here`: Crew is open (switching and sheets happen in place); from the menu's CREW card,
+  // Crew opens first. `onSwitch` lets the card follow a switch.
+  async function openCrewMenu(anchor, groupId, { here = false, onSwitch = null } = {}) {
+    if (!signedIn()) return;
+    if (!state.loaded) await load();
+    const group = state.groups.find(item => item.id === groupId) || (here ? currentGroup() : state.groups[0]) || null;
+    const inCrew = async (sheet, id = group?.id) => {
+      if (!here) { if (id) state.groupId = id; await open(); }
+      if (sheet) openSheet(sheet);
+    };
+    const crews = state.groups.map(item => {
+      const crest = element("span", "crew-crest", initials(item.name));
+      crest.style.setProperty("--crest", crestColor(item.id));
+      const active = item.id === group?.id;
+      return { icon: crest, text: item.name, note: active ? "✓" : t("community.members", { n: Number(item.member_count) || 0 }), active, onClick: () => {
+        if (active) return;
+        if (onSwitch) onSwitch(item.id);
+        else switchGroup(item.id);
+      } };
+    });
+    openPillMenu(anchor, [
+      { label: t("crew.yourCrews"), rows: [...crews, { icon: "plus", text: t("crew.menuNew"), onClick: () => inCrew("new") }] },
+      group && { label: group.name.toUpperCase(), rows: [
+        { icon: "mail", text: t("crew.menuInvite"), note: group.join_code ? t("crew.menuCode", { code: group.join_code }) : "", onClick: () => inCrew("invite") },
+        { icon: "swords", text: t("crew.menuLive"), onClick: () => openLivePicker() },
+        { icon: "gear", text: t("crew.settings"), onClick: () => inCrew("settings") }
+      ] },
+      { label: t("crew.menuYou"), rows: [
+        { icon: "people", text: t("crew.menuFriends"), note: String(state.friends.length), onClick: () => openFriendBook() },
+        !group && { icon: "mail", text: t("crew.menuInviteFriends"), onClick: () => inCrew("invite") }
+      ] }
+    ]);
   }
 
   // ----- The player card -----
@@ -50041,6 +50296,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   window.addEventListener("keydown", event => {
     if (event.key !== "Escape" || modal.classList.contains("hidden")) return;
     if (!document.getElementById("accountModal").classList.contains("hidden")) return;
+    // A sheet or the crew menu over the camp closes first, not all of Crew.
+    if (state.sheet) { closeSheet(); topBar.querySelector(".crew-pick")?.focus({ preventScroll: true }); return; }
     close();
   });
 
@@ -50072,6 +50329,14 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     currentGroupId: () => state.groupId,
     // The friend book, from anywhere (the menu's CREW card, your card, Crew).
     openFriends: () => openFriendBook(),
+    // A crew's crest (initials on its colour), for the menu's CREW card.
+    crest(id, name) {
+      const crest = element("span", "crew-crest", initials(name));
+      crest.style.setProperty("--crest", crestColor(id));
+      return crest;
+    },
+    // The crew menu (pill-menu.js) from the menu's CREW card.
+    openCrewMenu: (anchor, groupId, options) => openCrewMenu(anchor, groupId, options),
     // Your own calling card, over the page (your name in the menu; 7 December 2026, it
     // replaces My tent). Signed out there is no card: false.
     async openMyCard() {
@@ -55728,6 +55993,7 @@ const { createWorldMap } = __modules["world-map.js"];
 const { createStreakBurst, createStreakChip, openRestore, restoreDeadline } = __modules["streak-view.js"];
 const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak-badges.js"];
 const { openStreakRoad } = __modules["streak-road.js"];
+const { closePillMenu, openPillMenu } = __modules["pill-menu.js"];
 const { getStreak, loadStreakStore, mergeStreakStores, restoresLeft, saveStreakStore, streakInput } = __modules["streak.js"];
 const { openPhoto } = __modules["photo-zoom.js"];
 const { FLIGHT_MS, createTravelLayer, distance: distanceOnGlobe, drawSprite, getDayPlace, makeTrack, placeOf, spriteCanvas, startAmbient } = __modules["travel.js"];
@@ -59991,25 +60257,29 @@ function renderOverview(card, { key, state, date }) {
     const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
     setText("heroRibbon", t("menu.ov.crewRibbon", { month: month.toUpperCase(), n: crew.daysLeft }));
     document.getElementById("heroRibbon").hidden = false;
-    // In more than one crew: ‹ 1 / 3 › to page through them (7 December 2026, team request).
+    // The crew's name is a pill with ▾ (13 December 2026, mockups/menu-pattern/): the same
+    // crew menu as in Crew (switch crew, invite, play live, settings, friends). It replaces
+    // ‹ 1 / 3 ›, GO TO CAMP and FRIENDS ›; OPEN CREW is the one button.
     const crews = crewPanelData.crews;
-    if (crews.length > 1) {
-      const at = Math.min(crewPanelAt, crews.length - 1);
-      const nav = Object.assign(document.createElement("span"), { className: "hero-crew-nav" });
-      const step = by => () => { sounds.playClick(); crewPanelAt = (at + by + crews.length) % crews.length; renderHero(); renderCrewPanel(); };
-      const arrow = (text, by, label) => {
-        const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
-        button.setAttribute("aria-label", label);
-        button.addEventListener("click", step(by));
-        return button;
-      };
-      nav.append(arrow("‹", -1, t("menu.ov.prevCrew")), Object.assign(document.createElement("b"), { textContent: `${at + 1} / ${crews.length}` }), arrow("›", 1, t("menu.ov.nextCrew")));
-      kicker.replaceChildren(nav);
-      kicker.hidden = false;
-    }
-    setText("heroTitle", crew.name);
-    // The one short line: how many played today (your place and gap are in YOUR LOG below).
-    setText("heroText", crew.today ? t("menu.ov.crewPlayed", { n: crew.today.played, total: crew.today.total }) : "");
+    const pill = Object.assign(document.createElement("button"), { type: "button", className: "hero-crew-pill" });
+    pill.setAttribute("aria-haspopup", "menu");
+    pill.setAttribute("aria-expanded", "false");
+    const words = document.createElement("span");
+    words.append(Object.assign(document.createElement("b"), { textContent: crew.name }), Object.assign(document.createElement("small"), { textContent: crew.today ? t("menu.ov.crewPlayed", { n: crew.today.played, total: crew.today.total }) : "" }));
+    pill.append(community?.crest(crew.id, crew.name) || "", words, Object.assign(document.createElement("i"), { className: "pill-caret" }));
+    pill.addEventListener("click", () => {
+      sounds.playClick();
+      community?.openCrewMenu(pill, crew.id, { onSwitch: id => {
+        const at = crews.findIndex(item => item.id === id);
+        if (at < 0) return;
+        crewPanelAt = at;
+        renderHero();
+        renderCrewPanel();
+      } });
+    });
+    document.getElementById("heroTitle").replaceChildren(pill);
+    setText("heroText", "");
+    document.getElementById("heroSide").hidden = true;
     setText("heroStatus", "");
     document.getElementById("heroCrew").hidden = true;
     document.getElementById("heroBody").hidden = false;
@@ -60060,11 +60330,7 @@ function renderOverview(card, { key, state, date }) {
       more.addEventListener("click", () => { sounds.playClick(); community?.openMember(crew.id, null); });
       rows.push(more);
     }
-    // Your friend book (10 December 2026: friends were only behind Crew › FRIENDS).
-    const friends = make("button", "hero-person is-more is-friends", `${t("book.open")} ›`);
-    friends.type = "button";
-    friends.addEventListener("click", () => community?.openFriends());
-    rows.push(friends);
+    // (Your friend book is in the crew menu now, 13 December 2026.)
     todayBox.replaceChildren(...rows);
   }
 }
@@ -60087,7 +60353,30 @@ function renderLobby(card) {
   card.classList.add("is-lobby");
   setText("heroRibbon", party ? t("duel.party.label", { n: seats.length }) : "1V1");
   document.getElementById("heroRibbon").hidden = false;
-  setText("heroTitle", party ? t("lobby.waitingFor", { n: missing }) : t("lobby.waitingFriend"));
+  // The match code is the pill with ▾ (13 December 2026, mockups/menu-pattern/): copy link,
+  // share, invite a friend, edit your tent, start early (the host) and leave. The card keeps
+  // one button, SHARE INVITE.
+  const pill = Object.assign(document.createElement("button"), { type: "button", className: "hero-crew-pill hero-lobby-pill" });
+  pill.setAttribute("aria-haspopup", "menu");
+  pill.setAttribute("aria-expanded", "false");
+  const words = document.createElement("span");
+  words.append(Object.assign(document.createElement("b"), { textContent: `${party ? t("duel.party.label", { n: seats.length }) : "1V1"} · ${match.code}` }), Object.assign(document.createElement("small"), { textContent: party ? t("pill.waitingParty", { n: missing }) : t("pill.waiting") }));
+  pill.append(words, Object.assign(document.createElement("i"), { className: "pill-caret" }));
+  pill.addEventListener("click", () => {
+    sounds.playClick();
+    const canStartNow = host && seats.length > PARTY_MIN_START && filled.length >= PARTY_MIN_START;
+    openPillMenu(pill, [
+      { label: t("pill.thisMatch"), rows: [
+        { icon: "link", text: t("pill.copyLink"), onClick: () => document.getElementById("lobbyCopy").click() },
+        navigator.share && { icon: "share", text: t("pill.share"), onClick: () => document.getElementById("lobbyShare").click() },
+        { icon: "mail", text: t("pill.inviteFriend"), onClick: () => openLivePicker() },
+        canStartNow && { icon: "swords", text: t("pill.startWith", { n: filled.length }), onClick: () => duel.startNow() }
+      ] },
+      { label: t("pill.you"), rows: [{ icon: "pencil", text: t("pill.editTent"), onClick: openCampCreator }] },
+      { rows: [{ icon: "back", text: t("pill.leaveLobby"), danger: true, onClick: () => leaveLobby() }] }
+    ]);
+  });
+  document.getElementById("heroTitle").replaceChildren(pill);
   setText("heroText", party ? t("lobby.text") : t("duel.waitingText"));
   setText("heroStatus", t(host ? "lobby.statusHost" : "lobby.statusGuest", { have: filled.length, n: seats.length, name: state.players.a?.name || "" }));
   document.getElementById("heroLobby").hidden = false;
@@ -60110,27 +60399,19 @@ function renderLobby(card) {
     const look = mine ? getTentLook() : player.tent || { style: "aframe", avatar: "none", color: "#5b8cff" };
     item.append(createHeadshot(look, 44, "lobby-tent"), Object.assign(document.createElement("b"), { textContent: mine ? t("duel.you") : player.name }));
     if (titleText(look)) item.append(Object.assign(document.createElement("small"), { className: "lobby-title", textContent: titleText(look) }));
-    if (mine) {
-      const edit = Object.assign(document.createElement("button"), { type: "button", className: "lobby-tent-edit", textContent: t("lobby.editTent") });
-      edit.addEventListener("click", () => { sounds.playClick(); openCampCreator(); });
-      item.append(edit);
-    } else item.append(Object.assign(document.createElement("small"), { textContent: t("lobby.joined") }));
+    if (!mine) item.append(Object.assign(document.createElement("small"), { textContent: t("lobby.joined") }));
     return item;
   }));
-  document.querySelector("#heroLobby .lobby-invite").hidden = false;
+  // The code, copy and share live in the pill's menu; the card's one button shares the invite.
+  document.querySelector("#heroLobby .lobby-invite").hidden = true;
   setText("lobbyCode", match.code);
-  document.getElementById("lobbyShare").hidden = !navigator.share;
-  // START WITH 3 (the host of a Party of 4, once 3 are in) and LEAVE.
   const go = document.getElementById("heroGo");
-  const canStart = host && seats.length > PARTY_MIN_START && filled.length >= PARTY_MIN_START;
-  go.hidden = !(host && seats.length > PARTY_MIN_START);
-  go.disabled = !canStart;
-  go.textContent = t("duel.party.startNow", { n: Math.max(filled.length, PARTY_MIN_START) });
-  go.title = canStart ? "" : t("duel.party.startAt", { n: PARTY_MIN_START });
-  const side = document.getElementById("heroSide");
-  side.hidden = false;
-  side.textContent = t("lobby.leave");
-  side.title = "";
+  go.hidden = false;
+  go.disabled = false;
+  go.textContent = t("pill.shareInvite");
+  go.title = "";
+  document.getElementById("heroSide").hidden = true;
+  document.getElementById("heroInvite").hidden = true;
   document.getElementById("heroSide2").hidden = true;
   card.querySelector(".hero-actions").classList.remove("is-three");
 }
@@ -60785,7 +61066,8 @@ document.getElementById("heroSide2").addEventListener("click", () => {
 // with 3 (heroGo) or leave (heroSide).
 function createVersus(size) {
   if (duel.inRematch()) { duel.rematchVote(); return; }
-  if (duel.inLobby()) { if (duel.current().you === "a") duel.startNow(); return; }
+  // In a lobby the card's button shares the invite (starting early is in the code's menu).
+  if (duel.inLobby()) { document.getElementById(navigator.share ? "lobbyShare" : "lobbyCopy").click(); return; }
   if (!getUser()) { document.getElementById("accountModal").classList.remove("hidden"); return; }
   duel.create(size);
 }
@@ -61650,7 +61932,69 @@ function renderProfileChip() {
   }
   line.classList.toggle("is-sign-in", !account);
 }
-document.getElementById("menuAccountButton").addEventListener("click", () => { sounds.playClick(); openMyTent(); });
+// Your name in the menu is a pill with ▾ (13 December 2026, mockups/menu-pattern/): one menu
+// with you (card, camp, streak road, friends), the game (stats, how to play, language, sound)
+// and your account. The gear next to it is gone; Settings' rows are here.
+document.getElementById("menuAccountButton").addEventListener("click", event => { sounds.playClick(); openYouMenu(event.currentTarget); });
+function soundRow() {
+  return { icon: "bell", text: t("pill.sound"), stamp: t(sounds.enabled ? "settings.on" : "settings.off"), stampOff: !sounds.enabled, keepOpen: true, onClick: item => {
+    setSound(!sounds.enabled);
+    sounds.playClick();
+    const stamp = item.querySelector(".pill-menu-stamp");
+    stamp.textContent = t(sounds.enabled ? "settings.on" : "settings.off");
+    stamp.classList.toggle("is-off", !sounds.enabled);
+  } };
+}
+function settingsRows() {
+  renderSettings();
+  const click = id => () => document.getElementById(id).click();
+  return [
+    { icon: "star", text: t("pill.stats"), onClick: click("settingsStatsButton") },
+    { icon: "chat", text: t("pill.howTo"), onClick: click("menuHowToButton") },
+    { icon: "link", text: t("pill.langUnits"), note: document.getElementById("settingsLangValue").textContent, onClick: click("langButton") },
+    soundRow()
+  ];
+}
+// EXPEDITION at the top of a game (13 December 2026, mockups/menu-pattern/): the game menu.
+// How to play, home (your progress is saved), the archive, Crew, sound and language; before,
+// it only went home and the rest was out of reach mid-game.
+document.getElementById("homeButton").addEventListener("click", event => {
+  sounds.playClick();
+  const anchor = event.currentTarget;
+  const open = getAllPuzzleDays().filter(day => day < today && (record => !record.completed && !record.noGame)(getDayRecord(day, MAIN_MODE))).length;
+  openPillMenu(anchor, [
+    { label: t("pill.goTo"), rows: [
+      { icon: "tent", text: t("pill.home"), note: t("pill.saved"), onClick: () => document.querySelector(".game-buttons .home-button").click() },
+      { icon: "star", text: t("pill.archive"), note: open ? t("pill.toPlay", { n: open }) : "", onClick: () => archive.openArchive(null, activeMode === "daily" || activeMode === MAIN_MODE ? activeMode : MAIN_MODE) },
+      getUser() && { icon: "people", text: t("pill.crew"), onClick: () => community?.open() }
+    ] },
+    { label: t("pill.settings"), rows: [
+      { icon: "chat", text: t("pill.howTo"), onClick: () => document.getElementById("menuHowToButton").click() },
+      ...settingsRows().slice(2)
+    ] }
+  ]);
+});
+function openYouMenu(anchor) {
+  const account = getUser();
+  if (!account) {
+    openPillMenu(anchor, [
+      { label: t("pill.you"), rows: [{ icon: "user", text: t("pill.signIn"), onClick: () => document.getElementById("accountModal").classList.remove("hidden") }] },
+      { label: t("pill.game"), rows: settingsRows() }
+    ], { align: "right" });
+    return;
+  }
+  const { count } = currentStreak();
+  openPillMenu(anchor, [
+    { label: t("pill.you"), rows: [
+      { icon: "user", text: t("pill.myCard"), onClick: openMyTent },
+      { icon: "pencil", text: t("pill.editCamp"), onClick: openCampCreator },
+      { icon: "flame", text: t("pill.streakRoad"), note: count ? t("pill.days", { n: count }) : "", onClick: openRoad },
+      { icon: "people", text: t("pill.friends"), onClick: () => community?.openFriends() }
+    ] },
+    { label: t("pill.game"), rows: settingsRows() },
+    { label: t("pill.account"), rows: [{ icon: "back", text: t("pill.signOut"), danger: true, onClick: () => document.getElementById("signOutButton").click() }] }
+  ], { align: "right" });
+}
 // My Tent signed out: an empty pitch (a dashed tent outline and a "?" under the stars, no
 // character) and the icons of what an account gives you.
 (function drawEmptyPitch() {
