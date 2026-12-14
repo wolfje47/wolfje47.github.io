@@ -6906,7 +6906,7 @@ button.crew-row:hover { background: rgba(255, 255, 255, 0.05); }
   .main-menu .menu-marquee .menu-tagline { display: block; margin: 14px 0 0; color: #fff; font: 600 22px var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
   .main-menu .menu-scene { display: block; margin: 22px 0 0; }
   .main-menu .menu-scene[hidden] { display: none; }
-  .main-menu .menu-scene b { display: block; color: var(--scene, var(--cyan)); font: 20px var(--font-display); letter-spacing: var(--ls-pixel); text-shadow: 0 3px 0 #000; }
+  .main-menu .menu-scene .menu-scene-title { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--scene, var(--cyan)); font: 20px var(--font-display); letter-spacing: var(--ls-pixel); text-shadow: 0 3px 0 #000; }
   .main-menu .menu-scene small { display: block; margin-top: 10px; color: #e8ecf6; font: 600 16px var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
   .main-menu[data-scene="crew"] .menu-marquee h1, .main-menu[data-scene="versus"] .menu-marquee h1 { font-size: 14px; text-shadow: 0 3px 0 #000; }
   .main-menu[data-scene="crew"] .menu-marquee .menu-tagline, .main-menu[data-scene="versus"] .menu-marquee .menu-tagline { margin-top: 7px; font-size: 14px; color: #e8ecf6; }
@@ -8651,6 +8651,26 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 /* The lobby's pill already says 1V1 / PARTY · 4: no corner stamp, and the pill takes the row. */
 .main-menu .menu-bottom .hero-card.is-lobby:not(.is-rematch) #heroTitle:has(.hero-lobby-pill) { padding-right: 0; }
 .main-menu .hero-card.is-lobby:has(.hero-lobby-pill) #heroRibbon { display: none; }
+/* The crew's dropdown is its name (14 December 2026, team request): under the slogan on a
+   computer (big pixel letters, ▾), on a phone the card's title in ink. No dark pill. */
+.main-menu .menu-scene .menu-scene-title { cursor: pointer; text-align: left; }
+.main-menu .menu-scene .menu-scene-title:hover, .main-menu .menu-scene .menu-scene-title:focus-visible { outline: none; filter: brightness(1.15); }
+.main-menu .menu-scene .menu-scene-title .pill-caret { border-width: 8px 7px 0; opacity: 1; filter: drop-shadow(0 3px 0 #000); }
+.main-menu .menu-scene .menu-scene-title.is-menu-open { outline: none; text-decoration: underline 3px; text-underline-offset: 6px; }
+.main-menu #heroCard .hero-crew-name { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.main-menu #heroCard .hero-crew-name .pill-caret { color: var(--nb-ink); opacity: 0.8; }
+.main-menu #heroCard .hero-crew-name.is-menu-open { outline: none; text-decoration: underline 2px; text-underline-offset: 4px; }
+@media (min-width: 1000px) {
+  .main-menu #heroCard .hero-crew-name { pointer-events: none; }
+  .main-menu #heroCard .hero-crew-name .pill-caret { display: none; }
+}
+.main-menu #menuScene #menuSceneTitle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; color: var(--scene, var(--cyan)); font: 20px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: none; text-shadow: 0 3px 0 #000; }
+.main-menu #menuScene #menuSceneTitle .pill-caret { border-width: 9px 7px 0; border-style: solid; border-color: currentColor transparent transparent; opacity: 1; }
+/* Your own card: the title is a dropdown (pick your title). */
+.pcard-wrap .pcard-title.is-pick { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 2px 6px 2px 0; border: 0; border-bottom: 2px dashed rgba(138, 90, 0, 0.5); border-radius: 0; background: none; box-shadow: none; transform: none; color: #8a5a00; font: 9px/1.4 var(--font-display); letter-spacing: var(--ls-pixel); text-align: left; cursor: pointer; }
+.pcard-wrap .pcard-title.is-pick:hover, .pcard-wrap .pcard-title.is-pick:focus-visible { outline: none; background: rgba(255, 212, 92, 0.35); }
+.pcard-wrap .pcard-title.is-pick.is-menu-open { outline: none; background: rgba(255, 212, 92, 0.35); }
+.pcard-wrap .pcard-title.is-pick .pill-caret { border-width: 5px 4px 0; opacity: 0.8; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -8672,7 +8692,7 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
           <p class="menu-tagline" data-i18n="menu.tagline">How well do you know the world?</p>
           <!-- On a computer, CREW and VERSUS put their own heading under the slogan (engine.js
                renderMenuScene): your crew's name and season, nothing for a stare-down. -->
-          <p class="menu-scene" id="menuScene" hidden><b id="menuSceneTitle"></b><small id="menuSceneText"></small></p>
+          <div class="menu-scene" id="menuScene" hidden><button class="menu-scene-title" id="menuSceneTitle" type="button" aria-haspopup="menu" aria-expanded="false"></button><small id="menuSceneText"></small></div>
         </div>
         <button class="menu-profile" id="menuAccountButton" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="aria-label:menu.account">
           <span class="menu-profile-tent" id="menuTentIcon" aria-hidden="true"></span>
@@ -12007,6 +12027,9 @@ const EN = {
   "pill.waiting": "Waiting for your friend…",
   "pill.waitingParty": "Waiting for {n} more…",
   "pill.shareInvite": "SHARE INVITE",
+  "pill.yourTitle": "YOUR TITLE",
+  "pill.moreTitles": "More titles in the locker",
+  "pill.moreTitlesNote": "{n} to earn",
   "crew.yourCrews": "YOUR CREWS",
   "crew.newCrew": "NEW CREW",
   "crew.inviteHead": "INVITE",
@@ -14403,6 +14426,9 @@ const NL = {
   "pill.waiting": "Wachten op je vriend…",
   "pill.waitingParty": "Wachten op nog {n}…",
   "pill.shareInvite": "UITNODIGING DELEN",
+  "pill.yourTitle": "JOUW TITEL",
+  "pill.moreTitles": "Meer titels in de kast",
+  "pill.moreTitlesNote": "nog {n} te verdienen",
   "crew.yourCrews": "JOUW CREWS",
   "crew.newCrew": "NIEUWE CREW",
   "crew.inviteHead": "UITNODIGEN",
@@ -46742,7 +46768,15 @@ function streakRewards() {
   return out.sort((a, b) => a.day - b.day);
 }
 
-return { RARITY, BETA_UNTIL, isBetaTester, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, isBetaKey, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, absorbDrops, ruleParams, titleText, streakRewards };
+// The titles you own: Rookie, one per complete set, and the beta testers' (the locker and
+// your own player card both pick from these).
+function ownedTitles(stats) {
+  const owned = stats ? refreshUnlocks(stats).owned : new Set();
+  const done = SETS.filter(set => set.items.every(([c, id]) => owned.has(itemKey(c, id)))).map(set => set.id);
+  return ["rookie", ...done, ...(stats?.beta ? ["beta"] : [])];
+}
+
+return { RARITY, BETA_UNTIL, isBetaTester, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, isBetaKey, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, absorbDrops, ruleParams, titleText, streakRewards, ownedTitles };
 })();
 
 // ---- capital-data.js
@@ -47934,7 +47968,19 @@ function openPlayerCard(host, card) {
   if (card.tier) emblem.appendChild(createStreakBadge(card.tier, 2));
   else emblem.appendChild(createEmptyBadge(2));
   const id = el("div", "pcard-id");
-  id.append(el("h2", "", card.name.toUpperCase()), el("span", "pcard-title", card.title));
+  // Your own card: the title is a dropdown to pick your title (14 December 2026, team request:
+  // it only could be picked deep in Edit camp › Locker). onTitle(button, setText).
+  let titleNode = el("span", "pcard-title", card.title);
+  if (card.onTitle) {
+    titleNode = el("button", "pcard-title is-pick", "");
+    titleNode.type = "button";
+    titleNode.setAttribute("aria-haspopup", "menu");
+    titleNode.setAttribute("aria-expanded", "false");
+    const words = el("span", "", card.title);
+    titleNode.append(words, el("i", "pill-caret", ""));
+    titleNode.addEventListener("click", () => card.onTitle(titleNode, text => { words.textContent = text; }));
+  }
+  id.append(el("h2", "", card.name.toUpperCase()), titleNode);
   plate.append(emblem, id);
   left.append(pass, photo, plate);
   const lines = [...(card.rows || [])];
@@ -49475,6 +49521,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       rows: extras.rows || (group && !isMe ? [[t("card.crewName"), `${group.name}${entry ? ` · ${t("community.ordinal", { n: entry.place })}` : ""}`]] : null),
       look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag: group ? `[${initials(group.name)}]` : "", tier,
       title: `${titleWord.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`,
+      onTitle: isMe && extras.pickTitle ? (button, setText) => extras.pickTitle(button, word => setText(`${word.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`)) : null,
       closeLabel: t("card.close"),
       versusHead: t("card.vsHead", { name: person.name.toUpperCase() }),
       // Under the banner: only your head-to-head in Versus.
@@ -54328,7 +54375,7 @@ __modules["camp-locker.js"] = (() => {
 // rankings, matchmaking) say so. Opened from the camp creator (LOCKER).
 const { sounds } = __modules["audio.js"];
 const { drawItemThumb, drawSilhouette } = __modules["camp-art.js"];
-const { CATEGORIES, CAT, RARITY, SETS, TITLES, itemKey, progressOf, refreshUnlocks, ruleParams } = __modules["camp-items.js"];
+const { CATEGORIES, CAT, RARITY, SETS, TITLES, itemKey, ownedTitles, progressOf, refreshUnlocks, ruleParams } = __modules["camp-items.js"];
 const { getTentLook, setTentLook } = __modules["base.js"];
 const { num, t } = __modules["i18n.js"];
 
@@ -54374,8 +54421,7 @@ function createLocker({ getStats = () => null } = {}) {
     const stats = getStats();
     const owned = stats ? refreshUnlocks(stats).owned : new Set();
     const look = getTentLook({ own: true });
-    const doneSets = SETS.filter(set => set.items.every(([c, id]) => owned.has(itemKey(c, id)))).map(set => set.id);
-    const titles = ["rookie", ...doneSets, ...(stats?.beta ? ["beta"] : [])];
+    const titles = ownedTitles(stats);
 
     const head = el("header", "locker-head");
     const close = el("button", "modal-close", "×");
@@ -56064,15 +56110,15 @@ const { initializeCommunity } = __modules["social.js"];
 const { initChallenges } = __modules["challenge.js"];
 const { createDuel } = __modules["duel-view.js"];
 const { initLiveInvites, openLivePicker } = __modules["live-invite.js"];
-const { createBaseLine, defaultBaseIso, getBase, getTent, getTentColor, forgetTentLook, getTentLook, onBaseChange, pickBase, setBase, setGuest, setTentLevelSource, syncBase, tentLonLat } = __modules["base.js"];
+const { createBaseLine, defaultBaseIso, getBase, getTent, getTentColor, forgetTentLook, getTentLook, setTentLook, onBaseChange, pickBase, setBase, setGuest, setTentLevelSource, syncBase, tentLonLat } = __modules["base.js"];
 const { initCrewCard, describeRound } = __modules["crew-card.js"];
 const { celebrateTent, createExplorerHead, createTentCanvas, tentLevel, tentToCelebrate } = __modules["tents.js"];
 const { createCampCreator } = __modules["camp-creator.js"];
 const { createHeadshot, createLoadout } = __modules["camp-art.js"];
 const { createMenuCamp } = __modules["menu-camp.js"];
-const { cleanLook } = __modules["look-parts.js"];
+const { TITLE_IDS, cleanLook } = __modules["look-parts.js"];
 const { pixelIcon } = __modules["pixel-icons.js"];
-const { absorbDrops, collectStats, isBetaKey, isBetaTester, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
+const { absorbDrops, collectStats, isBetaKey, isBetaTester, ownedTitles, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
 const { showSupplyDrops } = __modules["supply-drop.js"];
 const { createLocker } = __modules["camp-locker.js"];
 const { shouldOfferFirstPitch, showFirstPitch } = __modules["first-pitch.js"];
@@ -59762,6 +59808,23 @@ let sceneShown = "";
 // The crew the scene shows: with Crew open, the crew picked there (11 December 2026, team
 // report: switching to another crew still showed the first one's tents); otherwise the crew
 // the menu card is paged to.
+// The crew menu from the menu (the crew's name under the slogan, or on a phone the card's
+// title); switching crew pages the card and the scene to it.
+function openCardCrewMenu(anchor, crewId) {
+  sounds.playClick();
+  community?.openCrewMenu(anchor, crewId, { onSwitch: id => {
+    const crews = crewPanelData?.kind === "crews" ? crewPanelData.crews : [];
+    const at = crews.findIndex(item => item.id === id);
+    if (at < 0) return;
+    crewPanelAt = at;
+    renderHero();
+    renderCrewPanel();
+  } });
+}
+document.getElementById("menuSceneTitle").addEventListener("click", event => {
+  const crew = sceneCrew();
+  if (crew) openCardCrewMenu(event.currentTarget, crew.id);
+});
 function sceneCrew() {
   const crews = crewPanelData?.kind === "crews" ? crewPanelData.crews : [];
   const crewOpen = !document.getElementById("communityModal")?.classList.contains("hidden");
@@ -59801,7 +59864,9 @@ function menuScene() {
     sceneShown = key;
     document.getElementById("mainMenu").dataset.scene = kind;
     document.getElementById("menuScene").hidden = !title;
-    setText("menuSceneTitle", title);
+    // The crew's name under the slogan is its dropdown (14 December 2026, team request: the
+    // dark pill on the card looked odd next to your profile pill): the same crew menu.
+    document.getElementById("menuSceneTitle").replaceChildren(title, ...(title ? [Object.assign(document.createElement("i"), { className: "pill-caret" })] : []));
     setText("menuSceneText", text);
   }
   return scene;
@@ -60344,28 +60409,16 @@ function renderOverview(card, { key, state, date }) {
     const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
     setText("heroRibbon", t("menu.ov.crewRibbon", { month: month.toUpperCase(), n: crew.daysLeft }));
     document.getElementById("heroRibbon").hidden = false;
-    // The crew's name is a pill with ▾ (13 December 2026, mockups/menu-pattern/): the same
-    // crew menu as in Crew (switch crew, invite, play live, settings, friends). It replaces
-    // ‹ 1 / 3 ›, GO TO CAMP and FRIENDS ›; OPEN CREW is the one button.
-    const crews = crewPanelData.crews;
-    const pill = Object.assign(document.createElement("button"), { type: "button", className: "hero-crew-pill" });
+    // The crew menu (13 December 2026, mockups/menu-pattern/) replaces ‹ 1 / 3 ›, GO TO CAMP
+    // and FRIENDS ›; OPEN CREW is the one button. On a computer the dropdown is the crew's name under the slogan (#menuSceneTitle); a phone
+    // has no heading there, so the card's own title opens it (CSS hides the ▾ on a computer).
+    const pill = Object.assign(document.createElement("button"), { type: "button", className: "hero-crew-name" });
     pill.setAttribute("aria-haspopup", "menu");
     pill.setAttribute("aria-expanded", "false");
-    const words = document.createElement("span");
-    words.append(Object.assign(document.createElement("b"), { textContent: crew.name }), Object.assign(document.createElement("small"), { textContent: crew.today ? t("menu.ov.crewPlayed", { n: crew.today.played, total: crew.today.total }) : "" }));
-    pill.append(community?.crest(crew.id, crew.name) || "", words, Object.assign(document.createElement("i"), { className: "pill-caret" }));
-    pill.addEventListener("click", () => {
-      sounds.playClick();
-      community?.openCrewMenu(pill, crew.id, { onSwitch: id => {
-        const at = crews.findIndex(item => item.id === id);
-        if (at < 0) return;
-        crewPanelAt = at;
-        renderHero();
-        renderCrewPanel();
-      } });
-    });
+    pill.append(crew.name, Object.assign(document.createElement("i"), { className: "pill-caret" }));
+    pill.addEventListener("click", () => openCardCrewMenu(pill, crew.id));
     document.getElementById("heroTitle").replaceChildren(pill);
-    setText("heroText", "");
+    setText("heroText", crew.today ? t("menu.ov.crewPlayed", { n: crew.today.played, total: crew.today.total }) : "");
     document.getElementById("heroSide").hidden = true;
     setText("heroStatus", "");
     document.getElementById("heroCrew").hidden = true;
@@ -61901,6 +61954,20 @@ function myCardExtras() {
       [t("card.base"), where, link(t("card.move"), async () => { shut(); await pickBase(); })],
       [t("card.account"), who, link(t("account.signOut"), () => { shut(); document.getElementById("signOutButton").click(); })]
     ],
+    // Your title, picked right on the card: the ones you own, the rest locked with what earns them.
+    pickTitle: (anchor, onPicked) => {
+      const mine = ownedTitles(campStats());
+      const current = getTentLook({ own: true }).title || "rookie";
+      openPillMenu(anchor, [
+        { label: t("pill.yourTitle"), rows: TITLE_IDS.filter(id => mine.includes(id)).map(id => ({ text: t(`title.${id}`), note: id === current ? "✓" : "", active: id === current, onClick: () => {
+          const { color, ...rest } = getTentLook({ own: true });
+          setTentLook({ ...rest, title: id });
+          renderProfileChip();
+          onPicked(titleText({ title: id }) || t("card.rookie"));
+        } })) },
+        { rows: [{ icon: "lock", text: t("pill.moreTitles"), note: t("pill.moreTitlesNote", { n: TITLE_IDS.length - mine.length }), onClick: () => { shut(); locker.open(); } }] }
+      ]);
+    },
     cells: [[t("card.allTime"), stats.played ? t("card.allTimeValue", { n: stats.played, avg: num(stats.average) }) : "—", link(t("card.allStats"), () => document.getElementById("accountStatsButton").click())]]
   };
 }
