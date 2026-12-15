@@ -8732,6 +8732,14 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .crew-day-open { width: 100%; margin-top: 10px; }
 /* Crew opened from a game or its end screen comes over it (the end screen is 300). */
 #communityModal.is-over-game { z-index: 305; }
+/* OPEN CREW on the end screen: in the box's header where the box sits on the book's page (a
+   computer, or a phone without a crew page), under the list on a phone's own crew page. */
+.crew-day .crew-card-head { flex-wrap: wrap; }
+.crew-day .crew-card-head .crew-card-title { margin-right: auto; }
+.crew-day-open.is-head { width: auto; margin: 0; padding: 0 12px; min-height: 34px; font-size: 9px; }
+.crew-day-open.is-foot { display: none; }
+#endCrewPage .crew-day-open.is-head { display: none; }
+#endCrewPage .crew-day-open.is-foot { display: block; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -53583,10 +53591,16 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
     }
     // Straight to your crew from the end screen (15 December 2026, team request): Crew opens
     // on the crew chosen above (with ALL CREWS, the first one).
-    const go = element("button", "btn btn-secondary crew-day-open", t(myGroups.length > 1 && choice === "all" ? "crew.openCrews" : "crew.openCrew"));
-    go.type = "button";
-    go.addEventListener("click", () => { sounds.playClick(); openCrew(choice !== "all" ? choice : null); });
-    parts.push(go);
+    // Twice: in the header (always in view: on a computer the page is taller than the book,
+    // so a button under the list fell below the fold) and under the list (a phone's own page).
+    const openButton = where => {
+      const go = element("button", `btn btn-secondary crew-day-open ${where}`, t(myGroups.length > 1 && choice === "all" ? "crew.openCrews" : "crew.openCrew"));
+      go.type = "button";
+      go.addEventListener("click", () => { sounds.playClick(); openCrew(choice !== "all" ? choice : null); });
+      return go;
+    };
+    parts[0].appendChild(openButton("is-head"));
+    parts.push(openButton("is-foot"));
     box.className = "crew-card crew-day";
     box.replaceChildren(...parts);
     box.hidden = false;
