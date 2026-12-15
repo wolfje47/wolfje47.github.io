@@ -8689,6 +8689,30 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .crew-panel .crew-form i.is-missed { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, 0.4); }
 .crew-last-head { padding: 8px 6px 6px; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); line-height: 1.6; }
 .community-podium-range { color: var(--faint); font-size: 12px; }
+/* Reacting to a crewmate's day, on paper with the pixel stickers of Versus (15 December 2026,
+   team request: it was the old dark panel with emoji, cut off at the bottom of the book). */
+.crew-react { gap: 10px; margin: 12px 0 8px; padding: 12px 14px; color: var(--nb-ink); background: #e6dbbd; border: 2px solid var(--nb-ink); border-radius: 4px; box-shadow: 3px 3px 0 var(--nb-ink); scroll-margin: 16px; }
+.crew-react .field-label { color: var(--nb-ink-soft); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); }
+.crew-react-stickers { gap: 8px; }
+.crew-react-sticker { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: #f3ead2; border: 2px solid rgba(42, 34, 56, 0.35); border-radius: 4px; box-shadow: none; transition: transform 0.1s; }
+.crew-react-sticker:hover, .crew-react-sticker:focus-visible { outline: none; border-color: var(--nb-ink); transform: translateY(-2px); }
+.crew-react-sticker.is-active { background: #ffe08a; border-color: var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink); transform: rotate(-3deg); }
+.crew-react-sticker canvas { display: block; image-rendering: pixelated; }
+.crew-react-input { color: var(--nb-ink); background: #f3ead2; border: 2px solid rgba(42, 34, 56, 0.45); border-radius: 4px; }
+.crew-react-input::placeholder { color: #6f6372; }
+.crew-react-input:focus { outline: 2px solid var(--nb-ink); outline-offset: 1px; }
+.crew-react-warn { color: #b3262f; font-weight: 600; }
+.crew-react-count { color: #6f6372; }
+.crew-sticker, .crew-inbox-sticker { display: inline-block; vertical-align: middle; image-rendering: pixelated; }
+.crew-small-key .crew-sticker { margin-left: 4px; }
+.crew-bubble b .crew-sticker { margin-left: 2px; }
+@media (max-width: 420px) {
+  .crew-react-sticker { width: 44px; height: 44px; }
+}
+.crew-inbox .field-label { color: var(--nb-ink-soft); }
+.crew-inbox-row { color: var(--nb-ink); background: #f3ead2; border: 2px solid rgba(42, 34, 56, 0.3); border-radius: 4px; }
+.crew-inbox-row b { color: var(--nb-ink); }
+.crew-inbox-text { color: #4a4152; font-style: italic; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -11126,11 +11150,11 @@ const EN = {
   "react.gotText": "{sticker}{name}: “{text}”",
   "react.gotMany": "{n} reactions on your day. Open Crew to see them.",
   "react.fire": "On fire",
-  "react.clap": "Applause",
+  "react.clap": "Thumbs up",
   "react.wow": "Wow",
   "react.lol": "Ha!",
-  "react.bullseye": "Spot on",
-  "react.salute": "Respect",
+  "react.bullseye": "GG",
+  "react.salute": "Crown",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels start once your crew has two people: one rival a week.",
   "duels.resting": "You rest this week (an odd number in the crew). Next week you get a rival.",
@@ -13508,11 +13532,11 @@ const NL = {
   "react.gotText": "{sticker}{name}: “{text}”",
   "react.gotMany": "{n} reacties op je dag. Open Crew om ze te zien.",
   "react.fire": "In vuur en vlam",
-  "react.clap": "Applaus",
+  "react.clap": "Duim omhoog",
   "react.wow": "Wauw",
   "react.lol": "Haha!",
-  "react.bullseye": "Raak",
-  "react.salute": "Respect",
+  "react.bullseye": "GG",
+  "react.salute": "Kroon",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels beginnen zodra je crew twee mensen heeft: elke week één rivaal.",
   "duels.resting": "Je rust deze week (een oneven aantal in de crew). Volgende week krijg je een rivaal.",
@@ -47918,6 +47942,166 @@ function keyButton(kind, icon, label, onClick) {
 return { pixelIcon, keyButton };
 })();
 
+// ---- stickers.js
+__modules["stickers.js"] = (() => {
+// Pixel stickers for reactions in Versus (30 November 2026, team request: no emoji in the
+// game). 16 x 16 art pixels each, with a dark outline added around them, drawn on a canvas at
+// a whole number of screen pixels per art pixel so they stay sharp. The ids are the ones the
+// referee accepts (DUEL_STICKERS in duel-rules.js).
+
+const PALETTE = {
+  Y: "#ffd45c", L: "#fff2a8", G: "#d9a441", O: "#ff8a3c", R: "#ff4d5e", W: "#ffffff",
+  B: "#2a1a10", C: "#45e3ff", P: "#c58cff", S: "#f2c29b", s: "#d9a273"
+};
+const OUTLINE = "#140f26";
+
+const ART = {
+  gg: [
+    "................",
+    ".PPPPPPPPPPPPPP.",
+    "PPPPPPPPPPPPPPPP",
+    "PPPPWWWPPPWWWPPP",
+    "PPPWPPPPPWPPPPPP",
+    "PPPWPWWPPWPWWPPP",
+    "PPPWPPWPPWPPWPPP",
+    "PPPPWWWPPPWWWPPP",
+    "PPPPPPPPPPPPPPPP",
+    ".PPPPPPPPPPPPPP.",
+    "...PPP..........",
+    "...PP...........",
+    "...P............",
+    "................",
+    "................",
+    "................"
+  ],
+  fire: [
+    ".......R........",
+    "......RR........",
+    "......RRR....R..",
+    ".....RRRR...RR..",
+    "....RRROR...RR..",
+    "...RRROORR.RRR..",
+    "..RRROOOORRRRR..",
+    "..RROOOOOORRRR..",
+    ".RROOOYOOOORRR..",
+    ".RROOYYYOOORRR..",
+    ".RROOYYYYOOORR..",
+    ".RROYYLLYYOORR..",
+    "..RROYLLLYOORR..",
+    "..RROYYLYYORR...",
+    "...RROOOOORR....",
+    "....RRRRRRR....."
+  ],
+  lol: [
+    "................",
+    ".....YYYYYY.....",
+    "...YYYYYYYYYY...",
+    "..YYYYYYYYYYYY..",
+    ".YYYYBYYYYBYYYY.",
+    ".YYYBYBYYBYBYYY.",
+    "CYYYYYYYYYYYYYYC",
+    "CYYBBBBBBBBBBYYC",
+    ".YYBWWWWWWWWBYY.",
+    ".YYBRRRRRRRRBYY.",
+    "..YYBRRRRRRBYY..",
+    "..YYYBBBBBBYYY..",
+    "...YYYYYYYYYY...",
+    ".....YYYYYY.....",
+    "................",
+    "................"
+  ],
+  wow: [
+    "................",
+    ".....YYYYYY.....",
+    "...YYYYYYYYYY...",
+    "..YYBYYYYYYBYY..",
+    ".YYBYYYYYYYYBYY.",
+    ".YYYWWYYYYWWYYY.",
+    ".YYYWBYYYYWBYYY.",
+    ".YYYWBYYYYWBYYY.",
+    ".YYYYYYYYYYYYYY.",
+    ".YYYYYYBBYYYYYY.",
+    "..YYYYBRRBYYYY..",
+    "..YYYYBRRBYYYY..",
+    "...YYYYBBYYYY...",
+    ".....YYYYYY.....",
+    "................",
+    "................"
+  ],
+  thumbs: [
+    "................",
+    "......SS........",
+    ".....SSS........",
+    ".....SSS........",
+    "....SSSS........",
+    "...SSSSSSSSSSS..",
+    "CCCSSSSSSSSSSs..",
+    "CCCSSSSSSSSSSS..",
+    "CCCSSSSSSSSSSs..",
+    "CCCSSSSSSSSSSS..",
+    "CCCSSSSSSSSSSs..",
+    "CCCSSSSSSSSSS...",
+    "CCC.SSSSSSSSS...",
+    "................",
+    "................",
+    "................"
+  ],
+  crown: [
+    "................",
+    "................",
+    "................",
+    ".Y.....YY.....Y.",
+    ".YY....YY....YY.",
+    ".YYY..YYYY..YYY.",
+    ".YYYYYYYYYYYYYY.",
+    ".YYYYYYYYYYYYYY.",
+    ".YYRYYYCCYYYRYY.",
+    ".YYYYYYYYYYYYYY.",
+    ".GGGGGGGGGGGGGG.",
+    ".GGGGGGGGGGGGGG.",
+    "................",
+    "................",
+    "................",
+    "................"
+  ]
+};
+
+const STICKER_IDS = Object.keys(ART);
+
+// The art with its outline, as an 18 x 18 grid of colours (or null).
+const grids = new Map();
+function gridOf(id) {
+  if (grids.has(id)) return grids.get(id);
+  const art = ART[id] || ART.gg;
+  const grid = Array.from({ length: 18 }, () => Array(18).fill(null));
+  art.forEach((row, y) => [...row].forEach((char, x) => { if (PALETTE[char]) grid[y + 1][x + 1] = PALETTE[char]; }));
+  const filled = grid.map(row => row.map(Boolean));
+  for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) {
+    if (filled[y][x]) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => filled[y + dy]?.[x + dx])) grid[y][x] = OUTLINE;
+  }
+  grids.set(id, grid);
+  return grid;
+}
+
+// A sticker as a canvas about `size` CSS pixels wide, on whole device pixels.
+function stickerCanvas(id, size = 36, className = "px-sticker") {
+  const ratio = Math.max(1, Math.round(window.devicePixelRatio || 1));
+  const scale = Math.max(1, Math.round((size * ratio) / 18));
+  const canvas = Object.assign(document.createElement("canvas"), { width: 18 * scale, height: 18 * scale, className });
+  canvas.style.width = canvas.style.height = `${(18 * scale) / ratio}px`;
+  const ctx = canvas.getContext("2d");
+  gridOf(id).forEach((row, y) => row.forEach((color, x) => {
+    if (!color) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x * scale, y * scale, scale, scale);
+  }));
+  return canvas;
+}
+
+return { STICKER_IDS, stickerCanvas };
+})();
+
 // ---- pill-menu.js
 __modules["pill-menu.js"] = (() => {
 // One menu, the same everywhere (13 December 2026, team request; mockups/menu-pattern/):
@@ -48619,6 +48803,7 @@ const { isClean } = __modules["profanity.js"];
 const { openLivePicker } = __modules["live-invite.js"];
 const { drawCampfire, drawFire } = __modules["camp-scene.js"];
 const { keyButton, pixelIcon } = __modules["pixel-icons.js"];
+const { stickerCanvas } = __modules["stickers.js"];
 const { closePillMenu, openPillMenu } = __modules["pill-menu.js"];
 const { openPlayerCard } = __modules["player-card.js"];
 const { getStreak, loadStreakStore, streakInput } = __modules["streak.js"];
@@ -48848,7 +49033,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const mine = got && campLayer.querySelector(".crew-tent.is-you");
     if (mine) {
       const bubble = element("div", "crew-bubble");
-      bubble.append(element("b", "", `${got.from_name}${got.sticker ? ` · ${STICKERS[got.sticker] || ""}` : ""}`));
+      bubble.append(element("b", "", got.from_name));
+      if (got.sticker) bubble.querySelector("b").append(" ", stickerOf(got.sticker, 16));
       if (got.message) bubble.append(got.message);
       bubble.style.left = mine.style.left;
       bubble.style.top = `${parseFloat(mine.style.top) - 118}px`;
@@ -49365,7 +49551,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       if (person.days.has(today)) {
         if (person.id !== me && iPlayed) {
           const sent = reactionsFrom(me).find(reaction => reaction.to_id === person.id);
-          const react = keyButton("btn-secondary crew-small-key", "chat", sent?.sticker ? STICKERS[sent.sticker] : t(sent ? "react.sent" : "react.button"), () => openReact(box, person));
+          const react = keyButton("btn-secondary crew-small-key", "chat", t(sent ? "react.sent" : "react.button"), () => openReact(box, person));
+          if (sent?.sticker) react.append(stickerOf(sent.sticker, 16));
           react.title = t("react.hint", { name: person.name });
           node.appendChild(react);
         }
@@ -49387,7 +49574,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       inbox.forEach(reaction => {
         const line = element("div", "crew-inbox-row");
         line.append(createHeadshot(reaction.from_look, 26, "crew-duel-head"), element("b", "", reaction.from_name));
-        if (reaction.sticker) line.appendChild(element("span", "crew-inbox-sticker", STICKERS[reaction.sticker]));
+        if (reaction.sticker) line.appendChild(stickerOf(reaction.sticker, 22, "crew-inbox-sticker"));
         if (reaction.message) line.appendChild(element("span", "crew-inbox-text", `“${reaction.message}”`));
         got.appendChild(line);
       });
@@ -50008,7 +50195,10 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   // Once you've played today: a sticker and/or a short message to a crewmate who finished
   // too. Only they see it. Messages are checked for profanity (profanity.js, and again on
   // the server, is_clean in supabase/social.sql).
-  const STICKERS = { fire: "🔥", clap: "👏", wow: "😮", lol: "😂", bullseye: "🎯", salute: "🫡" };
+  // The six reactions (their ids are what the server stores) drawn as the pixel stickers of
+  // Versus (15 December 2026, team request: no emoji, the same stickers as in the game).
+  const STICKERS = { fire: "fire", clap: "thumbs", wow: "wow", lol: "lol", bullseye: "gg", salute: "crown" };
+  const stickerOf = (key, size = 18, className = "crew-sticker") => (STICKERS[key] ? stickerCanvas(STICKERS[key], size, className) : document.createTextNode(""));
   let reactions = { day: null, list: [] };
   async function loadReactions(force = false) {
     if (!force && reactions.day === today) return;
@@ -50029,12 +50219,14 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const panel = element("div", "crew-react");
     panel.appendChild(element("span", "field-label", t("react.title", { name: person.name })));
     const stickers = element("div", "crew-react-stickers");
-    Object.entries(STICKERS).forEach(([key, glyph]) => {
-      const choice = button(`crew-react-sticker${key === sticker ? " is-active" : ""}`, glyph, () => {
+    Object.keys(STICKERS).forEach(key => {
+      const choice = button(`crew-react-sticker${key === sticker ? " is-active" : ""}`, "", () => {
         sticker = sticker === key ? null : key;
         stickers.querySelectorAll(".crew-react-sticker").forEach(node => node.classList.toggle("is-active", node === choice && sticker === key));
       });
+      choice.appendChild(stickerOf(key, 36, "px-sticker"));
       choice.setAttribute("aria-label", t(`react.${key}`));
+      choice.title = t(`react.${key}`);
       stickers.appendChild(choice);
     });
     const input = element("input", "crew-react-input");
@@ -50068,6 +50260,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     actions.append(count, cancel, send);
     panel.append(stickers, input, warn, actions);
     strip.appendChild(panel);
+    // In view inside the book (it opened under the list and was cut off at the bottom).
+    requestAnimationFrame(() => panel.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     input.focus({ preventScroll: true });
   }
 
@@ -50396,7 +50590,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const fresh = (await takeReactions()) || [];
       if (fresh.length === 1) {
         const [one] = fresh;
-        showToastNotice(t(one.message ? "react.gotText" : "react.got", { sticker: one.sticker ? `${STICKERS[one.sticker]} ` : "", name: one.display_name, text: one.message || "" }));
+        showToastNotice(t(one.message ? "react.gotText" : "react.got", { sticker: "", name: one.display_name, text: one.message || "" }));
       } else if (fresh.length) showToastNotice(t("react.gotMany", { n: fresh.length }));
       if (fresh.length) reactions.day = null;
     } catch { /* not set up yet */ }
@@ -50556,7 +50750,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       }));
       // Every crew's winner in one notice (they'd replace each other one by one).
       if (news.some(Boolean)) showToastNotice(news.filter(Boolean).join("  ·  "));
-      panelData = { kind: "crews", crews, reaction: got ? { sticker: got.sticker ? STICKERS[got.sticker] : "", name: got.from_name || got.display_name || "" } : null };
+      panelData = { kind: "crews", crews, reaction: got ? { sticker: "", name: got.from_name || got.display_name || "" } : null };
     } catch (error) {
       panelData = { kind: "error" };
     }
@@ -50867,166 +51061,6 @@ const GUESS_SHOWN = {
 };
 
 return { DUEL_CATEGORIES, CATEGORY_IDS, categoryOf, NO_GUESS, GUESS_SHOWN };
-})();
-
-// ---- stickers.js
-__modules["stickers.js"] = (() => {
-// Pixel stickers for reactions in Versus (30 November 2026, team request: no emoji in the
-// game). 16 x 16 art pixels each, with a dark outline added around them, drawn on a canvas at
-// a whole number of screen pixels per art pixel so they stay sharp. The ids are the ones the
-// referee accepts (DUEL_STICKERS in duel-rules.js).
-
-const PALETTE = {
-  Y: "#ffd45c", L: "#fff2a8", G: "#d9a441", O: "#ff8a3c", R: "#ff4d5e", W: "#ffffff",
-  B: "#2a1a10", C: "#45e3ff", P: "#c58cff", S: "#f2c29b", s: "#d9a273"
-};
-const OUTLINE = "#140f26";
-
-const ART = {
-  gg: [
-    "................",
-    ".PPPPPPPPPPPPPP.",
-    "PPPPPPPPPPPPPPPP",
-    "PPPPWWWPPPWWWPPP",
-    "PPPWPPPPPWPPPPPP",
-    "PPPWPWWPPWPWWPPP",
-    "PPPWPPWPPWPPWPPP",
-    "PPPPWWWPPPWWWPPP",
-    "PPPPPPPPPPPPPPPP",
-    ".PPPPPPPPPPPPPP.",
-    "...PPP..........",
-    "...PP...........",
-    "...P............",
-    "................",
-    "................",
-    "................"
-  ],
-  fire: [
-    ".......R........",
-    "......RR........",
-    "......RRR....R..",
-    ".....RRRR...RR..",
-    "....RRROR...RR..",
-    "...RRROORR.RRR..",
-    "..RRROOOORRRRR..",
-    "..RROOOOOORRRR..",
-    ".RROOOYOOOORRR..",
-    ".RROOYYYOOORRR..",
-    ".RROOYYYYOOORR..",
-    ".RROYYLLYYOORR..",
-    "..RROYLLLYOORR..",
-    "..RROYYLYYORR...",
-    "...RROOOOORR....",
-    "....RRRRRRR....."
-  ],
-  lol: [
-    "................",
-    ".....YYYYYY.....",
-    "...YYYYYYYYYY...",
-    "..YYYYYYYYYYYY..",
-    ".YYYYBYYYYBYYYY.",
-    ".YYYBYBYYBYBYYY.",
-    "CYYYYYYYYYYYYYYC",
-    "CYYBBBBBBBBBBYYC",
-    ".YYBWWWWWWWWBYY.",
-    ".YYBRRRRRRRRBYY.",
-    "..YYBRRRRRRBYY..",
-    "..YYYBBBBBBYYY..",
-    "...YYYYYYYYYY...",
-    ".....YYYYYY.....",
-    "................",
-    "................"
-  ],
-  wow: [
-    "................",
-    ".....YYYYYY.....",
-    "...YYYYYYYYYY...",
-    "..YYBYYYYYYBYY..",
-    ".YYBYYYYYYYYBYY.",
-    ".YYYWWYYYYWWYYY.",
-    ".YYYWBYYYYWBYYY.",
-    ".YYYWBYYYYWBYYY.",
-    ".YYYYYYYYYYYYYY.",
-    ".YYYYYYBBYYYYYY.",
-    "..YYYYBRRBYYYY..",
-    "..YYYYBRRBYYYY..",
-    "...YYYYBBYYYY...",
-    ".....YYYYYY.....",
-    "................",
-    "................"
-  ],
-  thumbs: [
-    "................",
-    "......SS........",
-    ".....SSS........",
-    ".....SSS........",
-    "....SSSS........",
-    "...SSSSSSSSSSS..",
-    "CCCSSSSSSSSSSs..",
-    "CCCSSSSSSSSSSS..",
-    "CCCSSSSSSSSSSs..",
-    "CCCSSSSSSSSSSS..",
-    "CCCSSSSSSSSSSs..",
-    "CCCSSSSSSSSSS...",
-    "CCC.SSSSSSSSS...",
-    "................",
-    "................",
-    "................"
-  ],
-  crown: [
-    "................",
-    "................",
-    "................",
-    ".Y.....YY.....Y.",
-    ".YY....YY....YY.",
-    ".YYY..YYYY..YYY.",
-    ".YYYYYYYYYYYYYY.",
-    ".YYYYYYYYYYYYYY.",
-    ".YYRYYYCCYYYRYY.",
-    ".YYYYYYYYYYYYYY.",
-    ".GGGGGGGGGGGGGG.",
-    ".GGGGGGGGGGGGGG.",
-    "................",
-    "................",
-    "................",
-    "................"
-  ]
-};
-
-const STICKER_IDS = Object.keys(ART);
-
-// The art with its outline, as an 18 x 18 grid of colours (or null).
-const grids = new Map();
-function gridOf(id) {
-  if (grids.has(id)) return grids.get(id);
-  const art = ART[id] || ART.gg;
-  const grid = Array.from({ length: 18 }, () => Array(18).fill(null));
-  art.forEach((row, y) => [...row].forEach((char, x) => { if (PALETTE[char]) grid[y + 1][x + 1] = PALETTE[char]; }));
-  const filled = grid.map(row => row.map(Boolean));
-  for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) {
-    if (filled[y][x]) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => filled[y + dy]?.[x + dx])) grid[y][x] = OUTLINE;
-  }
-  grids.set(id, grid);
-  return grid;
-}
-
-// A sticker as a canvas about `size` CSS pixels wide, on whole device pixels.
-function stickerCanvas(id, size = 36, className = "px-sticker") {
-  const ratio = Math.max(1, Math.round(window.devicePixelRatio || 1));
-  const scale = Math.max(1, Math.round((size * ratio) / 18));
-  const canvas = Object.assign(document.createElement("canvas"), { width: 18 * scale, height: 18 * scale, className });
-  canvas.style.width = canvas.style.height = `${(18 * scale) / ratio}px`;
-  const ctx = canvas.getContext("2d");
-  gridOf(id).forEach((row, y) => row.forEach((color, x) => {
-    if (!color) return;
-    ctx.fillStyle = color;
-    ctx.fillRect(x * scale, y * scale, scale, scale);
-  }));
-  return canvas;
-}
-
-return { STICKER_IDS, stickerCanvas };
 })();
 
 // ---- duel-view.js
