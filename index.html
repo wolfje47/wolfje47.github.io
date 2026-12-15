@@ -8713,6 +8713,18 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .crew-inbox-row { color: var(--nb-ink); background: #f3ead2; border: 2px solid rgba(42, 34, 56, 0.3); border-radius: 4px; }
 .crew-inbox-row b { color: var(--nb-ink); }
 .crew-inbox-text { color: #4a4152; font-style: italic; }
+/* The player card's emblem: the current streak, a flame with its count (from 30 days the badge). */
+.pcard-emblem.is-streak { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; width: 56px; flex: none; }
+.pcard-emblem.is-streak svg { width: 40px; height: auto; image-rendering: pixelated; }
+.pcard-emblem.is-streak.is-badge svg { width: 52px; }
+.pcard-emblem-n { color: #c2410c; font: 700 18px/1 var(--font-mono, "Space Mono", monospace); }
+.pcard-emblem.is-due .pcard-emblem-n { color: var(--nb-faint); }
+@media (max-width: 760px) {
+  .pcard-emblem.is-streak { width: 46px; }
+  .pcard-emblem.is-streak svg { width: 32px; }
+  .pcard-emblem.is-streak.is-badge svg { width: 42px; }
+  .pcard-emblem-n { font-size: 15px; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -48191,183 +48203,6 @@ function openPillMenu(anchor, groups, { align = "left" } = {}) {
 return { closePillMenu, openPillMenu };
 })();
 
-// ---- player-card.js
-__modules["player-card.js"] = (() => {
-// A player's calling card (2 December 2026, team request, mockups/crew-overhaul "PLAYER CARD"):
-// opens when you click a name or a tent in Crew, and (7 December 2026, team pick from
-// mockups/profile-card) your own card is what your name in the menu opens: My tent is gone.
-// One design for everyone, in the expedition notebook: on a computer an open notebook, the
-// left page an expedition passport (their camp as a taped-in photo, animated, then their
-// badge, crew tag, name and title, then a few lines: your base and account on your own card,
-// you against them on someone else's), the right page tabs DAILY and VERSUS with the figures
-// as ink lines with dot leaders, the streak badges and the buttons. On a phone it's one page
-// as a sheet, the buttons fixed at the bottom. No DOM is shared with the rest of Crew;
-// social.js hands in the words and figures.
-const { drawScene } = __modules["camp-art.js"];
-const { createEmptyBadge, createStreakBadge } = __modules["streak-badges.js"];
-
-const el = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-};
-const fill = (node, value) => {
-  if (value instanceof Node) node.appendChild(value);
-  else node.textContent = value;
-  return node;
-};
-
-let ticket = 0;
-// host: the element the card covers (Crew's modal, or document.body: then it covers the page).
-// card: {
-//   look, name, tag, title, tier (their best streak badge, a STREAK_TIERS entry, or null), closeLabel,
-//   passport: the words over the photo,
-//   rows: [[label, value, link?], …] lines on the left page (value and link a string or a node),
-//   versus: [[label, value], …] (you against them, or null), versusHead,
-//   tabs: [{ key, label, cells: [[label, value, link?], …], shields: [{ tier, label, got }] (the streak badges, unreached dark), shieldsLabel, note }],
-//   actions: [button nodes], below: optional node under the actions }
-function openPlayerCard(host, card) {
-  document.querySelectorAll(".pcard-wrap").forEach(node => node.remove());
-  const mine = ++ticket;
-  const wrap = el("div", "pcard-wrap");
-  if (host === document.body) wrap.classList.add("is-page");
-  const box = el("div", "pcard");
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-label", card.name);
-  const close = el("button", "pcard-close", "✕");
-  close.type = "button";
-  close.setAttribute("aria-label", card.closeLabel || "Close");
-  box.append(el("i", "pcard-handle"), close);
-
-  // The left page: the passport.
-  const left = el("div", "pcard-page pcard-left");
-  const pass = el("p", "pcard-pass");
-  pass.append(el("span", "", card.passport || "EXPEDITION PASSPORT"));
-  if (card.tag) pass.append(el("span", "pcard-tag", card.tag));
-  // Their camp, taped in, waving hello for a moment.
-  const photo = el("div", "pcard-photo");
-  const canvas = Object.assign(document.createElement("canvas"), { width: 312, height: 176 });
-  photo.appendChild(canvas);
-  const started = performance.now();
-  const frame = () => {
-    if (mine !== ticket || !canvas.isConnected) return;
-    const time = performance.now() - started;
-    drawScene(canvas.getContext("2d"), card.look, time, { pose: time < 1600 ? "wave" : "idle" });
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-  const plate = el("div", "pcard-plate");
-  const emblem = el("div", `pcard-emblem${card.tier ? "" : " is-empty"}`);
-  if (card.tier) emblem.appendChild(createStreakBadge(card.tier, 2));
-  else emblem.appendChild(createEmptyBadge(2));
-  const id = el("div", "pcard-id");
-  // Your own card: the title is a dropdown to pick your title (14 December 2026, team request:
-  // it only could be picked deep in Edit camp › Locker). onTitle(button, setText).
-  let titleNode = el("span", "pcard-title", card.title);
-  if (card.onTitle) {
-    titleNode = el("button", "pcard-title is-pick", "");
-    titleNode.type = "button";
-    titleNode.setAttribute("aria-haspopup", "menu");
-    titleNode.setAttribute("aria-expanded", "false");
-    const words = el("span", "", card.title);
-    titleNode.append(words, el("i", "pill-caret", ""));
-    titleNode.addEventListener("click", () => card.onTitle(titleNode, text => { words.textContent = text; }));
-  }
-  id.append(el("h2", "", card.name.toUpperCase()), titleNode);
-  plate.append(emblem, id);
-  left.append(pass, photo, plate);
-  const lines = [...(card.rows || [])];
-  if (card.versus?.length) {
-    const stamp = el("span", "pcard-vs");
-    stamp.textContent = card.versus.map(([label, value]) => `${label} ${value}`).join(" · ").toUpperCase();
-    lines.push([card.versusHead, stamp]);
-  }
-  if (lines.length) {
-    const rows = el("div", "pcard-rows");
-    lines.forEach(([label, value, link]) => {
-      const row = el("div", "pcard-row");
-      row.append(el("span", "pcard-lab", label), fill(el("span", "pcard-row-v"), value));
-      if (link) row.append(link);
-      rows.appendChild(row);
-    });
-    left.appendChild(rows);
-  }
-
-  // The right page: the tabs and the figures.
-  const right = el("div", "pcard-page pcard-right");
-  const tabs = el("div", "pcard-tabs");
-  tabs.setAttribute("role", "tablist");
-  const body = el("div", "pcard-stats");
-  const show = key => {
-    const tab = card.tabs.find(item => item.key === key) || card.tabs[0];
-    tabs.querySelectorAll("button").forEach(node => node.setAttribute("aria-selected", String(node.dataset.key === tab.key)));
-    body.replaceChildren(...tab.cells.map(([label, value, link]) => {
-      const cell = el("div", "pcard-cell");
-      cell.append(el("span", "pcard-lab", label), el("i"), fill(el("b"), value));
-      if (link) cell.append(link);
-      return cell;
-    }));
-    if (tab.shields?.length) {
-      const row = el("div", "pcard-shields");
-      if (tab.shieldsLabel) row.appendChild(el("span", "pcard-lab", tab.shieldsLabel));
-      tab.shields.forEach(({ tier, label, got }) => {
-        const icon = createStreakBadge(tier, 1, { dark: !got });
-        icon.classList.toggle("is-locked", !got);
-        const item = el("span");
-        item.title = label;
-        item.appendChild(icon);
-        row.appendChild(item);
-      });
-      body.appendChild(row);
-    }
-    if (tab.note) body.appendChild(el("p", "pcard-note", tab.note));
-  };
-  card.tabs.forEach(tab => {
-    const node = el("button", "", tab.label);
-    node.type = "button";
-    node.dataset.key = tab.key;
-    node.setAttribute("role", "tab");
-    node.addEventListener("click", () => show(tab.key));
-    tabs.appendChild(node);
-  });
-  right.append(tabs, body);
-  show(card.tabs[0].key);
-  if (card.below) right.appendChild(card.below);
-  if (card.actions?.length) {
-    const actions = el("div", "pcard-actions");
-    actions.append(...card.actions);
-    right.appendChild(actions);
-  }
-
-  const book = el("div", "pcard-book");
-  book.append(left, right);
-  box.appendChild(book);
-  wrap.appendChild(box);
-  const shut = () => {
-    ticket += mine === ticket ? 1 : 0;
-    wrap.remove();
-    document.removeEventListener("keydown", onKey, true);
-  };
-  const onKey = event => {
-    if (event.key !== "Escape" || !wrap.isConnected) return;
-    // A pop-up over the card (the streak road, a sheet) closes first.
-    if (document.getElementById("streakRoad")) return;
-    event.stopPropagation();
-    shut();
-  };
-  document.addEventListener("keydown", onKey, true);
-  wrap.addEventListener("click", event => { if (event.target === wrap) shut(); });
-  close.addEventListener("click", shut);
-  host.appendChild(wrap);
-  close.focus({ preventScroll: true });
-  return shut;
-}
-
-return { openPlayerCard };
-})();
-
 // ---- streak-view.js
 __modules["streak-view.js"] = (() => {
 // The streak on screen (mockups/streak, the team's pick A): the pixel flame after your name,
@@ -48584,6 +48419,198 @@ function createStreakBurst({ before, after, longest, days }) {
 }
 
 return { flameIcon, restoreDeadline, createStreakChip, openRestore, createStreakBurst };
+})();
+
+// ---- player-card.js
+__modules["player-card.js"] = (() => {
+// A player's calling card (2 December 2026, team request, mockups/crew-overhaul "PLAYER CARD"):
+// opens when you click a name or a tent in Crew, and (7 December 2026, team pick from
+// mockups/profile-card) your own card is what your name in the menu opens: My tent is gone.
+// One design for everyone, in the expedition notebook: on a computer an open notebook, the
+// left page an expedition passport (their camp as a taped-in photo, animated, then their
+// badge, crew tag, name and title, then a few lines: your base and account on your own card,
+// you against them on someone else's), the right page tabs DAILY and VERSUS with the figures
+// as ink lines with dot leaders, the streak badges and the buttons. On a phone it's one page
+// as a sheet, the buttons fixed at the bottom. No DOM is shared with the rest of Crew;
+// social.js hands in the words and figures.
+const { drawScene } = __modules["camp-art.js"];
+const { createEmptyBadge, createStreakBadge, tierFor } = __modules["streak-badges.js"];
+const { flameIcon } = __modules["streak-view.js"];
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const fill = (node, value) => {
+  if (value instanceof Node) node.appendChild(value);
+  else node.textContent = value;
+  return node;
+};
+
+let ticket = 0;
+// host: the element the card covers (Crew's modal, or document.body: then it covers the page).
+// card: {
+//   look, name, tag, title, tier (their best streak badge, a STREAK_TIERS entry, or null), closeLabel,
+//   passport: the words over the photo,
+//   rows: [[label, value, link?], …] lines on the left page (value and link a string or a node),
+//   versus: [[label, value], …] (you against them, or null), versusHead,
+//   tabs: [{ key, label, cells: [[label, value, link?], …], shields: [{ tier, label, got }] (the streak badges, unreached dark), shieldsLabel, note }],
+//   actions: [button nodes], below: optional node under the actions }
+function openPlayerCard(host, card) {
+  document.querySelectorAll(".pcard-wrap").forEach(node => node.remove());
+  const mine = ++ticket;
+  const wrap = el("div", "pcard-wrap");
+  if (host === document.body) wrap.classList.add("is-page");
+  const box = el("div", "pcard");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", card.name);
+  const close = el("button", "pcard-close", "✕");
+  close.type = "button";
+  close.setAttribute("aria-label", card.closeLabel || "Close");
+  box.append(el("i", "pcard-handle"), close);
+
+  // The left page: the passport.
+  const left = el("div", "pcard-page pcard-left");
+  const pass = el("p", "pcard-pass");
+  pass.append(el("span", "", card.passport || "EXPEDITION PASSPORT"));
+  if (card.tag) pass.append(el("span", "pcard-tag", card.tag));
+  // Their camp, taped in, waving hello for a moment.
+  const photo = el("div", "pcard-photo");
+  const canvas = Object.assign(document.createElement("canvas"), { width: 312, height: 176 });
+  photo.appendChild(canvas);
+  const started = performance.now();
+  const frame = () => {
+    if (mine !== ticket || !canvas.isConnected) return;
+    const time = performance.now() - started;
+    drawScene(canvas.getContext("2d"), card.look, time, { pose: time < 1600 ? "wave" : "idle" });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  const plate = el("div", "pcard-plate");
+  // The emblem is their current streak (15 December 2026, team request): a flame with the
+  // count, and from 30 days on the streak's badge (grey with the count while today is still
+  // open), like the chip by your name in the menu. Without a streak: the flame, grey, with 0.
+  let emblem;
+  if (card.streak) {
+    const { count = 0, status } = card.streak;
+    const due = status === "due" || count === 0;
+    const tier = tierFor(count);
+    emblem = el("div", `pcard-emblem is-streak${tier ? " is-badge" : " is-flame"}${due ? " is-due" : ""}`);
+    emblem.appendChild(tier ? createStreakBadge(tier, 2, { grey: status === "due" }) : flameIcon(due ? "due" : "hot", 2));
+    emblem.appendChild(el("b", "pcard-emblem-n", String(count)));
+    emblem.title = card.streakTip || "";
+  } else {
+    emblem = el("div", `pcard-emblem${card.tier ? "" : " is-empty"}`);
+    if (card.tier) emblem.appendChild(createStreakBadge(card.tier, 2));
+    else emblem.appendChild(createEmptyBadge(2));
+  }
+  const id = el("div", "pcard-id");
+  // Your own card: the title is a dropdown to pick your title (14 December 2026, team request:
+  // it only could be picked deep in Edit camp › Locker). onTitle(button, setText).
+  let titleNode = el("span", "pcard-title", card.title);
+  if (card.onTitle) {
+    titleNode = el("button", "pcard-title is-pick", "");
+    titleNode.type = "button";
+    titleNode.setAttribute("aria-haspopup", "menu");
+    titleNode.setAttribute("aria-expanded", "false");
+    const words = el("span", "", card.title);
+    titleNode.append(words, el("i", "pill-caret", ""));
+    titleNode.addEventListener("click", () => card.onTitle(titleNode, text => { words.textContent = text; }));
+  }
+  id.append(el("h2", "", card.name.toUpperCase()), titleNode);
+  plate.append(emblem, id);
+  left.append(pass, photo, plate);
+  const lines = [...(card.rows || [])];
+  if (card.versus?.length) {
+    const stamp = el("span", "pcard-vs");
+    stamp.textContent = card.versus.map(([label, value]) => `${label} ${value}`).join(" · ").toUpperCase();
+    lines.push([card.versusHead, stamp]);
+  }
+  if (lines.length) {
+    const rows = el("div", "pcard-rows");
+    lines.forEach(([label, value, link]) => {
+      const row = el("div", "pcard-row");
+      row.append(el("span", "pcard-lab", label), fill(el("span", "pcard-row-v"), value));
+      if (link) row.append(link);
+      rows.appendChild(row);
+    });
+    left.appendChild(rows);
+  }
+
+  // The right page: the tabs and the figures.
+  const right = el("div", "pcard-page pcard-right");
+  const tabs = el("div", "pcard-tabs");
+  tabs.setAttribute("role", "tablist");
+  const body = el("div", "pcard-stats");
+  const show = key => {
+    const tab = card.tabs.find(item => item.key === key) || card.tabs[0];
+    tabs.querySelectorAll("button").forEach(node => node.setAttribute("aria-selected", String(node.dataset.key === tab.key)));
+    body.replaceChildren(...tab.cells.map(([label, value, link]) => {
+      const cell = el("div", "pcard-cell");
+      cell.append(el("span", "pcard-lab", label), el("i"), fill(el("b"), value));
+      if (link) cell.append(link);
+      return cell;
+    }));
+    if (tab.shields?.length) {
+      const row = el("div", "pcard-shields");
+      if (tab.shieldsLabel) row.appendChild(el("span", "pcard-lab", tab.shieldsLabel));
+      tab.shields.forEach(({ tier, label, got }) => {
+        const icon = createStreakBadge(tier, 1, { dark: !got });
+        icon.classList.toggle("is-locked", !got);
+        const item = el("span");
+        item.title = label;
+        item.appendChild(icon);
+        row.appendChild(item);
+      });
+      body.appendChild(row);
+    }
+    if (tab.note) body.appendChild(el("p", "pcard-note", tab.note));
+  };
+  card.tabs.forEach(tab => {
+    const node = el("button", "", tab.label);
+    node.type = "button";
+    node.dataset.key = tab.key;
+    node.setAttribute("role", "tab");
+    node.addEventListener("click", () => show(tab.key));
+    tabs.appendChild(node);
+  });
+  right.append(tabs, body);
+  show(card.tabs[0].key);
+  if (card.below) right.appendChild(card.below);
+  if (card.actions?.length) {
+    const actions = el("div", "pcard-actions");
+    actions.append(...card.actions);
+    right.appendChild(actions);
+  }
+
+  const book = el("div", "pcard-book");
+  book.append(left, right);
+  box.appendChild(book);
+  wrap.appendChild(box);
+  const shut = () => {
+    ticket += mine === ticket ? 1 : 0;
+    wrap.remove();
+    document.removeEventListener("keydown", onKey, true);
+  };
+  const onKey = event => {
+    if (event.key !== "Escape" || !wrap.isConnected) return;
+    // A pop-up over the card (the streak road, a sheet) closes first.
+    if (document.getElementById("streakRoad")) return;
+    event.stopPropagation();
+    shut();
+  };
+  document.addEventListener("keydown", onKey, true);
+  wrap.addEventListener("click", event => { if (event.target === wrap) shut(); });
+  close.addEventListener("click", shut);
+  host.appendChild(wrap);
+  close.focus({ preventScroll: true });
+  return shut;
+}
+
+return { openPlayerCard };
 })();
 
 // ---- streak-road.js
@@ -49832,7 +49859,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       passport: t("card.passport"),
       // Left page: your base and account, or (someone else) their crew and place in it.
       rows: extras.rows || (group && !isMe ? [[t("card.crewName"), `${group.name}${entry ? ` · ${t("community.ordinal", { n: entry.place })}` : ""}`]] : null),
-      look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag: group ? `[${initials(group.name)}]` : "", tier,
+      look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag: group ? `[${initials(group.name)}]` : "", tier, streak, streakTip: t(streak.status === "due" ? "streak.dueTip" : "streak.tip", { n: streak.count }),
       title: `${titleWord.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`,
       onTitle: isMe && extras.pickTitle ? (button, setText) => extras.pickTitle(button, word => setText(`${word.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`)) : null,
       closeLabel: t("card.close"),
