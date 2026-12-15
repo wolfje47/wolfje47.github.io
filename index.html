@@ -42704,6 +42704,26 @@ async function saveTentColor(tentColor) {
   else if (data?.user) user = data.user;
 }
 
+// Every camp item your account ever unlocked (camp-items.js), on any device: no crate for
+// these anywhere else (15 December 2026, team request).
+async function saveCampOwned(campOwned) {
+  const supabase = await getClient();
+  const stored = user?.user_metadata?.campOwned;
+  if (!supabase || !user || (stored && JSON.stringify(stored) === JSON.stringify(campOwned))) return;
+  const { data, error } = await supabase.auth.updateUser({ data: { campOwned } });
+  if (error) console.warn("Couldn't save your camp items to your account.", error);
+  else if (data?.user) user = data.user;
+}
+// The supply crates you opened (camp-items.js), kept in the account (15 December 2026: kept
+// only in the browser, a new browser or device dropped the beta set again).
+async function saveCampDropped(campDropped) {
+  const supabase = await getClient();
+  const stored = user?.user_metadata?.campDropped;
+  if (!supabase || !user || (stored && JSON.stringify(stored) === JSON.stringify(campDropped))) return;
+  const { data, error } = await supabase.auth.updateUser({ data: { campDropped } });
+  if (error) console.warn("Couldn't save your opened crates to your account.", error);
+  else if (data?.user) user = data.user;
+}
 // Your streak's restores and dismissed offers (streak.js), kept in the account.
 async function saveStreak(streak) {
   const supabase = await getClient();
@@ -42933,7 +42953,7 @@ async function getPlaytestFeedback() {
 }
 
 
-return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, getFriendBook, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveCampOwned, saveCampDropped, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, getFriendBook, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
 })();
 
 // ---- profanity.js
@@ -46703,9 +46723,23 @@ const progressOf = (it, stats) => (it.earn ? { have: Math.min(it.earn.have(stats
 // Everything you own now: free items, everything earned before, and what your stats earn.
 // Returns { owned, fresh }: `fresh` are items earned just now (for a supply drop).
 // The first time in a browser only notes what you already have (no crates for old days).
+// What your account already unlocked on other devices (mergeOwned, on sign-in): you own it
+// here too, and it never comes as a crate here (you had it before). onOwnedSaved(fn) gets
+// the whole list whenever it grows, for the account.
+let accountOwned = new Set();
+let ownedElsewhere = new Set();
+let ownedSaved = null;
+let ownedSent = "";
+const onOwnedSaved = fn => { ownedSaved = fn; };
+function mergeOwned(list) {
+  accountOwned = new Set((Array.isArray(list) ? list : []).filter(key => typeof key === "string"));
+  const here = readUnlocked() || new Set();
+  ownedElsewhere = new Set([...accountOwned].filter(key => !here.has(key)));
+  ownedSent = JSON.stringify([...accountOwned].sort());
+}
 function refreshUnlocks(stats) {
   const stored = readUnlocked();
-  const earned = stored || new Set();
+  const earned = new Set([...(stored || []), ...accountOwned]);
   const owned = new Set();
   const sets = {};
   const pass = () => CATEGORIES.forEach(c => c.items.forEach(it => {
@@ -46716,6 +46750,8 @@ function refreshUnlocks(stats) {
   SETS.forEach(set => { sets[set.id] = set.items.every(([c, id]) => owned.has(itemKey(c, id))); });
   pass(); // items that need a set
   writeUnlocked(earned);
+  const all = JSON.stringify([...new Set([...earned, ...accountOwned])].sort());
+  if (all !== ownedSent) { ownedSent = all; ownedSaved?.(JSON.parse(all)); }
   return { owned, fresh: stored ? [...earned].filter(key => !stored.has(key)) : [] };
 }
 const ownsAll = (owned, keys) => keys.every(key => owned.has(key));
@@ -46724,16 +46760,48 @@ const ownsAll = (owned, keys) => keys.every(key => owned.has(key));
 // An item earned is dropped in a crate once (supply-drop.js). The first time in a browser,
 // everything already earned counts as opened (no crates for old days).
 const DROP_KEY = "daily-geography:camp-dropped:v1";
-function pendingDrops() {
+// What your camp already uses (a look from your account, perhaps set up on another device):
+// an item you wear or have set up is never dropped in a crate again (15 December 2026, bug:
+// the beta set dropped a second time while being worn).
+function wornKeys(look) {
+  const keys = new Set();
+  if (!look) return keys;
+  CATEGORIES.forEach(c => {
+    if (!c.target) return;
+    const value = c.target.split(".").reduce((node, part) => node?.[part], look);
+    if (typeof value === "string") keys.add(itemKey(c.id, value));
+  });
+  return keys;
+}
+// Opened crates are saved to the account too: onDropsSaved(fn) gets the whole list after each
+// change, and mergeDropped(list) takes in the account's (on sign-in).
+let dropsSaved = null;
+const onDropsSaved = fn => { dropsSaved = fn; };
+const droppedList = () => [...readDropped()];
+// The account's list is kept beside this browser's (readDropped joins them), so a fresh
+// browser still runs its "first time here" step for everything else.
+let accountDropped = new Set();
+function mergeDropped(list) {
+  accountDropped = new Set((Array.isArray(list) ? list : []).filter(key => typeof key === "string"));
+  let local = null;
+  try { local = localStorage.getItem(DROP_KEY); } catch { /* storage off */ }
+  if (local !== null) try { localStorage.setItem(DROP_KEY, JSON.stringify([...readDropped()])); } catch { /* storage off */ }
+  return [...readDropped()];
+}
+function pendingDrops(look = null) {
   const earned = readUnlocked() || new Set();
   let dropped;
-  try { const raw = localStorage.getItem(DROP_KEY); dropped = raw === null ? null : new Set(JSON.parse(raw)); } catch { dropped = null; }
-  if (!dropped) { dropped = new Set([...earned].filter(key => !isBetaKey(key))); try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ } }
+  try { const raw = localStorage.getItem(DROP_KEY); dropped = raw === null ? null : new Set([...JSON.parse(raw), ...accountDropped]); } catch { dropped = null; }
+  if (!dropped) { dropped = new Set([...[...earned].filter(key => !isBetaKey(key)), ...accountDropped]); try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ } }
   const order = ["seasonal", "common", "rare", "epic", "legendary", "beta"];
   const rarityOf = key => { const [c, id] = key.split(":"); return CAT[c]?.items.find(it => it.id === id)?.rarity || "common"; };
+  // Already yours: in use by your look, or unlocked on another device of this account. Counts
+  // as opened, no crate.
+  const worn = [...new Set([...wornKeys(look), ...ownedElsewhere])].filter(key => earned.has(key) && !dropped.has(key));
+  if (worn.length) { worn.forEach(key => dropped.add(key)); try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ } dropsSaved?.([...dropped]); }
   return [...earned].filter(key => !dropped.has(key)).sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
 }
-const readDropped = () => { try { return new Set(JSON.parse(localStorage.getItem(DROP_KEY) || "[]")); } catch { return new Set(); } };
+const readDropped = () => { let mine = []; try { mine = JSON.parse(localStorage.getItem(DROP_KEY) || "[]"); } catch { /* storage off */ } return new Set([...mine, ...accountDropped]); };
 // Whether this item's crate was already opened (checked again right before each crate, so an
 // item is never dropped twice, even if two drops were started at once).
 const isDropped = key => readDropped().has(key);
@@ -46741,6 +46809,7 @@ function markDropped(key) {
   const dropped = readDropped();
   dropped.add(key);
   try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ }
+  dropsSaved?.([...dropped]);
 }
 
 // Count every crate still waiting as opened, without showing it: for items that came with
@@ -46750,6 +46819,7 @@ function absorbDrops() {
   const dropped = readDropped();
   (readUnlocked() || new Set()).forEach(key => { if (!isBetaKey(key)) dropped.add(key); });
   try { localStorage.setItem(DROP_KEY, JSON.stringify([...dropped])); } catch { /* storage off */ }
+  dropsSaved?.([...dropped]);
 }
 
 // The words for how to earn an item (`fmt` formats numbers in the player's language), and a
@@ -46776,7 +46846,7 @@ function ownedTitles(stats) {
   return ["rookie", ...done, ...(stats?.beta ? ["beta"] : [])];
 }
 
-return { RARITY, BETA_UNTIL, isBetaTester, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, isBetaKey, collectStats, versusStats, itemKey, progressOf, refreshUnlocks, ownsAll, pendingDrops, isDropped, markDropped, absorbDrops, ruleParams, titleText, streakRewards, ownedTitles };
+return { RARITY, BETA_UNTIL, isBetaTester, FRIEND_DAILY_CAP, CATEGORIES, OWN_COLOURS, colourApplies, CAT, SETS, TITLES, isBetaKey, collectStats, versusStats, itemKey, progressOf, onOwnedSaved, mergeOwned, refreshUnlocks, ownsAll, wornKeys, onDropsSaved, droppedList, mergeDropped, pendingDrops, isDropped, markDropped, absorbDrops, ruleParams, titleText, streakRewards, ownedTitles };
 })();
 
 // ---- capital-data.js
@@ -56098,7 +56168,7 @@ const { setJourneyLook } = __modules["journey-explorer.js"];
 const { getAccountUnits, getDuelHistory, saveUnits } = __modules["auth.js"];
 const { DUEL_ROUNDS, PARTY_MIN_START, matchIceberg, normalizeAnswer, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings, countsAsMatch, playedToTheEnd } = __modules["duel-rules.js"];
 const { askForName } = __modules["name-prompt.js"];
-const { getAccountLanguage, getProfile, getUser, hasChosenName, initAuth, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
+const { getAccountLanguage, getProfile, getUser, hasChosenName, initAuth, saveCampDropped, saveCampOwned, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
 const { initPlaytest } = __modules["playtest.js"];
 const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
 const { ROUND_PICTURES } = __modules["round-pictures.js"];
@@ -56118,7 +56188,7 @@ const { createHeadshot, createLoadout } = __modules["camp-art.js"];
 const { createMenuCamp } = __modules["menu-camp.js"];
 const { TITLE_IDS, cleanLook } = __modules["look-parts.js"];
 const { pixelIcon } = __modules["pixel-icons.js"];
-const { absorbDrops, collectStats, isBetaKey, isBetaTester, ownedTitles, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
+const { absorbDrops, collectStats, droppedList, isBetaKey, isBetaTester, mergeDropped, mergeOwned, onDropsSaved, onOwnedSaved, ownedTitles, pendingDrops, refreshUnlocks, titleText } = __modules["camp-items.js"];
 const { showSupplyDrops } = __modules["supply-drop.js"];
 const { createLocker } = __modules["camp-locker.js"];
 const { shouldOfferFirstPitch, showFirstPitch } = __modules["first-pitch.js"];
@@ -62019,6 +62089,27 @@ function storeStreak(next) {
   if (!document.getElementById("victoryModal").classList.contains("hidden")) try { renderEndStreak(true); } catch {}
 }
 // Signed in: the account's restores and the browser's together.
+// Opened supply crates: in the account too, merged on sign-in (15 December 2026, bug: on a new
+// browser or device the beta set dropped again while it was being worn).
+let dropsSaveTimer = 0;
+onDropsSaved(list => {
+  if (!getUser()) return;
+  clearTimeout(dropsSaveTimer);
+  dropsSaveTimer = setTimeout(() => saveCampDropped(list), 600);
+});
+let ownedSaveTimer = 0;
+onOwnedSaved(list => {
+  if (!getUser()) return;
+  clearTimeout(ownedSaveTimer);
+  ownedSaveTimer = setTimeout(() => saveCampOwned(list), 600);
+});
+function syncCampDropped(account) {
+  // First what the account already unlocked (no crates for it here), then the opened crates.
+  mergeOwned(account?.user_metadata?.campOwned);
+  const fromAccount = account?.user_metadata?.campDropped;
+  const merged = mergeDropped(fromAccount);
+  if (merged.length && JSON.stringify(merged) !== JSON.stringify(fromAccount || null)) saveCampDropped(merged);
+}
 function syncStreak(account) {
   const merged = mergeStreakStores(streakStore, account?.user_metadata?.streak);
   streakStore = merged;
@@ -62358,6 +62449,7 @@ initAuth(account => {
   if (account) {
     syncBase(account);
     syncStreak(account);
+    syncCampDropped(account);
     setGuest(false);
     const accountLanguage = getAccountLanguage(account);
     if (accountLanguage) setLang(accountLanguage);
@@ -62368,7 +62460,7 @@ initAuth(account => {
     else if (getUnits() !== "metric") saveUnits(getUnits());
     renderSettings();
   }
-  if (!account) setGuest(true);
+  if (!account) { setGuest(true); mergeOwned([]); mergeDropped([]); }
   renderAccount(account);
   if (account) mergeAccountDays().then(() => setTimeout(offerBetaDrop, 3000));
   // A name first (your sign-in name is private), then the first pitch.
@@ -62511,7 +62603,7 @@ const campStats = () => collectStats(mode => archive.loadDays(mode), { today, ve
 function offerBetaDrop() {
   if (!getUser() || isGameViewVisible) return;
   refreshUnlocks(campStats());
-  if (pendingDrops().some(isBetaKey)) checkSupplyDrop();
+  if (pendingDrops(getTentLook({ own: true })).some(isBetaKey)) checkSupplyDrop();
 }
 const locker = createLocker({ getStats: campStats });
 const tentCreator = createCampCreator({ getStats: campStats, openLocker: options => locker.open(options), isGuest: () => !getUser() });
@@ -62605,11 +62697,11 @@ async function checkSupplyDrop() {
   try {
     if (getUser()) await loadVersusHistory().catch(() => {});
     refreshUnlocks(campStats());
-    if (!pendingDrops().length) return false;
+    if (!pendingDrops(getTentLook({ own: true })).length) return false;
     await new Promise(resolve => setTimeout(resolve, 1400)); // once the globe has settled
     const menuShown = !document.getElementById("mainMenu").classList.contains("hidden");
     if (!menuShown || document.querySelector(".modal-overlay:not(.hidden), .base-overlay, .camp-creator:not(.hidden)")) return false;
-    const keys = pendingDrops(); // again: only what is still unopened now
+    const keys = pendingDrops(getTentLook({ own: true })); // again: only what is still unopened now
     if (!keys.length) return false;
     await showSupplyDrops(keys);
     return true;
