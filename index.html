@@ -49784,6 +49784,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     // Your own card from the crew's board when there is one (the same days the table uses).
     if (isMe && person.isSelf) person = people.find(item => item.id === me) || person;
     const tier = tierOf(person);
+    const titleLine = word => [word, tier?.name].filter(Boolean).join(" · ").toUpperCase();
     const month = today.slice(0, 7);
     const scores = [...person.days.values()];
     const best = scores.length ? Math.max(...scores) : null;
@@ -49860,8 +49861,10 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       // Left page: your base and account, or (someone else) their crew and place in it.
       rows: extras.rows || (group && !isMe ? [[t("card.crewName"), `${group.name}${entry ? ` · ${t("community.ordinal", { n: entry.place })}` : ""}`]] : null),
       look, name: isMe ? state.profile?.display_name || t("crew.you") : person.name, tag: group ? `[${initials(group.name)}]` : "", tier, streak, streakTip: t(streak.status === "due" ? "streak.dueTip" : "streak.tip", { n: streak.count }),
-      title: `${titleWord.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`,
-      onTitle: isMe && extras.pickTitle ? (button, setText) => extras.pickTitle(button, word => setText(`${word.toUpperCase()} · ${(tier?.name || t("crew.noShield")).toUpperCase()}`)) : null,
+      // Their title, and their best streak badge once they have one (15 December 2026: no more
+      // "NO BADGE YET", the emblem shows the streak).
+      title: titleLine(titleWord),
+      onTitle: isMe && extras.pickTitle ? (button, setText) => extras.pickTitle(button, word => setText(titleLine(word))) : null,
       closeLabel: t("card.close"),
       versusHead: t("card.vsHead", { name: person.name.toUpperCase() }),
       // Under the banner: only your head-to-head in Versus.
