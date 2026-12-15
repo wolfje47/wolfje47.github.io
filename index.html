@@ -8682,6 +8682,14 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
   .fbook-foot { gap: 6px; padding: 8px 10px; margin-bottom: 10px; }
 }
 
+/* The weekly crew league (15 December 2026): a square per day of the week, days still to
+   come faint; LAST WEEK's head line and the dates under each week in WINNERS. */
+.crew-form { gap: 2px; }
+.crew-form i.is-ahead { box-shadow: inset 0 0 0 1px currentColor; opacity: 0.3; }
+.crew-panel .crew-form i.is-missed { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, 0.4); }
+.crew-last-head { padding: 8px 6px 6px; font: 9px var(--font-display); letter-spacing: var(--ls-pixel); line-height: 1.6; }
+.community-podium-range { color: var(--faint); font-size: 12px; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10737,8 +10745,8 @@ const EN = {
   "log.empty": "Play your first expedition to start your log.",
   "log.open": "Today's expedition is still open.",
   "crew.title": "YOUR CREW",
-  "crew.place": "THIS SEASON",
-  "crew.score": "SEASON SCORE",
+  "crew.place": "THIS WEEK",
+  "crew.score": "WEEK SCORE",
   "crew.days": "DAYS PLAYED",
   "crew.duel": "Duel this week",
   "crew.duelVs": "vs {name} · ",
@@ -11044,7 +11052,7 @@ const EN = {
   "community.postHour": "Time of the daily post",
   "community.postOn": "Posting to {service} (…{hint}) every day at {time}.",
   "community.postOnWork": "Posting to {service} (…{hint}) every workday at {time}.",
-  "community.postOff": "No channel yet. Paste a link to post the group's day and season once a day.",
+  "community.postOff": "No channel yet. Paste a link to post the group's day and week once a day.",
   "community.postNeedLink": "Paste the channel's incoming-webhook link first.",
   "community.postSaved": "Saved. The group's day gets posted at that time.",
   "community.postTest": "SEND TEST",
@@ -11054,8 +11062,8 @@ const EN = {
   "community.postRemoveConfirm": "Stop the daily post to this channel?",
   "community.postHelp": "Slack: add the Incoming Webhooks app to the channel. Teams: in the channel, Workflows › \"Post to a channel when a webhook request is received\". Only scores are posted, never answers.",
   "community.workTag": "WORK",
-  "community.seasonLineWork": "{month} season · Mon–Fri · {n} workdays left",
-  "community.seasonRuleWork": "A work league: Monday to Friday, weekends don't count. Your average workday this season; 3 missed workdays are free, after that a missed one counts as half your average. Workdays before you joined count as ¾.",
+  "community.seasonLineWork": "Week {week} \u00b7 Mon\u2013Fri \u00b7 {n} workdays left",
+  "community.seasonRuleWork": "A work league: Monday to Friday, weekends don't count. Your score is the total of your workdays this week. The winner is fixed when Friday's day ends (Saturday 00:00 UTC).",
   "community.weekend": "WEEKEND · THE WORK LEAGUE IS OFF TODAY",
   "community.kindHead": "KIND OF GROUP",
   "community.kindFriends": "FRIENDS",
@@ -11159,7 +11167,7 @@ const EN = {
   "crew.dayEmpty": "Nobody in your crew has played today yet.",
   "crew.empty": "Nobody in your crew has played this round yet.",
   "crew.inviteTitle": "PLAY WITH YOUR CREW",
-  "crew.inviteText": "Make a group with friends or colleagues: see each other's picks after every round and race for the month.",
+  "crew.inviteText": "Make a group with friends or colleagues: see each other's picks after every round and race for the week.",
   "crew.makeOne": "MAKE A CREW ›",
   "crew.signIn": "SIGN IN FOR A CREW ›",
   "challenge.button": "CHALLENGE A FRIEND",
@@ -11179,8 +11187,8 @@ const EN = {
   "challenge.scores": "You {you} · {name} {them}",
   "challenge.add": "+ ADD {name} AS A FRIEND",
   "challenge.signInAdd": "SIGN IN TO ADD {name}",
-  "community.season": "SEASON",
-  "community.seasonLine": "{month} season · {n} days left",
+  "community.season": "WEEK {n}",
+  "community.seasonLine": "Week {week} \u00b7 {n} days left",
   "community.ordinal": p => `${p.n}${p.n % 100 >= 11 && p.n % 100 <= 13 ? "TH" : ["TH", "ST", "ND", "RD"][p.n % 10] || "TH"}`,
   "community.behind": "{n} behind {name}",
   "community.ahead": "{n} ahead of {name}",
@@ -11189,7 +11197,7 @@ const EN = {
   "community.todayHead": "TODAY · {n} OF {total} PLAYED",
   "community.lateStart": "LATE START −{n}%",
   "community.freeMissesLeft": p => `${p.n} free ${plural(p.n, "miss", "misses")} left this season`,
-  "community.seasonRule": "Your average day this season. 3 missed days are free; after that a missed day counts as half your average. Days before you joined count as ¾.",
+  "community.seasonRule": "Your score is the total of your days this week, Monday to Sunday: every day you play counts. The winner is fixed when Sunday's day ends (Monday 00:00 UTC).",
   "community.more": "+{n}",
   "community.playedToday": "{name} played today",
   "community.notToday": "{name} hasn't played today",
@@ -11210,7 +11218,17 @@ const EN = {
   "community.day": "DAY",
   "community.week": "THIS WEEK",
   "community.month": "THIS MONTH",
-  "community.history": "HISTORY",
+  "community.history": "WINNERS",
+  "card.weeksWonValue": p => `${p.n}× ${plural(p.n, "WEEK", "WEEKS")}`,
+  "card.weeksWon": "WEEKS WON",
+  "crew.crown": "\ud83d\udc51 WEEK {n}",
+  "community.weekWinner": "\ud83d\udc51 {names} won week {n} in {group}.",
+  "community.wonWeekShared": "\ud83d\udc51 You won week {n} in {group}, together with {names}!",
+  "community.wonWeek": "\ud83d\udc51 You won week {n} in {group}!",
+  "community.weekN": "WEEK {n}",
+  "community.lastWeekHead": "Week {n} \u00b7 {range} \u00b7 \ud83d\udc51 {names}",
+  "community.noLastWeek": "Nobody in this crew played last week.",
+  "community.lastWeek": "LAST WEEK",
   "community.dayAria": "Day",
   "community.today": " (today)",
   "community.perDay": "{range} · average score per day played",
@@ -11218,7 +11236,7 @@ const EN = {
   "community.badgeMonth": "{name} this month",
   "community.notPlayed": "not played",
   "community.nobody": "Nobody here yet.",
-  "community.podiumLater": "The podium of {month} shows up here once the month is over.",
+  "community.podiumLater": "Every week's winner shows up here once the week is over. Week {n} ends on Sunday.",
 
   // Base Camp (social.js) and Atlas, its guide (atlas.js).
   "base.title": "YOUR BASE",
@@ -11972,12 +11990,12 @@ const EN = {
   "crew.aloneNote": "No crew yet",
   "crew.aloneScene": "Camping alone tonight. Pitch a crew around this fire.",
   "crew.aloneHead": "NO CREW YET",
-  "crew.aloneText": "A crew is a few friends around one fire. Every month you race for the top of the season table, and you can see how you do against each of them in Versus.",
+  "crew.aloneText": "A crew is a few friends around one fire. Every week you race for the top of the crew table, and you can see how you do against each of them in Versus.",
   "crew.start": "START A CREW",
   "crew.joinPlaceholder": "Crew or friend code",
   "crew.join": "JOIN",
   "crew.yourCode": "YOUR CODE",
-  "crew.whySeason": "Season · who has the best average day this month",
+  "crew.whySeason": "Week \u00b7 who scores the most points this week",
   "crew.whyDuels": "Duels · one rival a week, best of the week's days",
   "crew.whyNudge": "Nudges & reactions · keep each other playing",
   "crew.signedOutHead": "SIGN IN FOR A CREW",
@@ -12075,8 +12093,8 @@ const EN = {
   "card.versusNoneYou": "No live matches yet.",
   "card.versusTheirs": "Your live matches against each other.",
   "card.crewName": "CREW",
-  "card.place": "THIS SEASON",
-  "card.seasonScore": "SEASON SCORE",
+  "card.place": "THIS WEEK",
+  "card.seasonScore": "WEEK SCORE",
   "card.seasonDays": "DAYS THIS SEASON",
   "card.duels": "DUELS",
   "card.podiums": "PODIUMS",
@@ -12124,10 +12142,10 @@ const EN = {
   "menu.crewLocked": "sign in first",
   "menu.signInChip": "SIGN IN ›",
   "crew.lockedRibbon": "LOCKED",
-  "crew.lockedText": "Crews need an account. Sign in to set up your tent and battle your friends every month.",
+  "crew.lockedText": "Crews need an account. Sign in to set up your tent and battle your friends every week.",
   "crew.lockedHint": "Sign in to join a crew",
   "crew.notNow": "NOT NOW",
-  "crew.perkSeason": "MONTHLY SEASON TABLE",
+  "crew.perkSeason": "WEEKLY CREW TABLE",
   "crew.perkDuels": "WEEKLY DUELS",
   "crew.perkNudges": "NUDGES",
   "account.setupHead": "LOG IN AND SET UP YOUR TENT",
@@ -12213,8 +12231,8 @@ const EN = {
   "menu.ov.duelSub": "Make a match and send the link",
   "menu.ov.record": "YOUR RECORD",
   "menu.ov.crewKicker": "YOUR CREW",
-  "menu.ov.crewRibbon": "{month} · {n} DAYS LEFT",
-  "menu.ov.place": "this season",
+  "menu.ov.crewRibbon": "WEEK {week} \u00b7 {n} DAYS LEFT",
+  "menu.ov.place": "this week",
   "menu.ov.today": "TODAY",
   "menu.ov.you": "You",
   "menu.ov.notYet": "not yet",
@@ -13109,8 +13127,8 @@ const NL = {
   "log.empty": "Speel je eerste expeditie om je logboek te beginnen.",
   "log.open": "De expeditie van vandaag staat nog open.",
   "crew.title": "JOUW CREW",
-  "crew.place": "DIT SEIZOEN",
-  "crew.score": "SEIZOENSCORE",
+  "crew.place": "DEZE WEEK",
+  "crew.score": "WEEKSCORE",
   "crew.days": "DAGEN GESPEELD",
   "crew.duel": "Duel deze week",
   "crew.duelVs": "tegen {name} · ",
@@ -13416,7 +13434,7 @@ const NL = {
   "community.postHour": "Tijd van het dagelijkse bericht",
   "community.postOn": "Bericht in {service} (…{hint}) elke dag om {time}.",
   "community.postOnWork": "Bericht in {service} (…{hint}) elke werkdag om {time}.",
-  "community.postOff": "Nog geen kanaal. Plak een link om de dag en het seizoen van de groep één keer per dag te posten.",
+  "community.postOff": "Nog geen kanaal. Plak een link om de dag en de week van de groep \u00e9\u00e9n keer per dag te posten.",
   "community.postNeedLink": "Plak eerst de webhooklink van het kanaal.",
   "community.postSaved": "Bewaard. De dag van de groep wordt op dat uur gepost.",
   "community.postTest": "TEST STUREN",
@@ -13426,8 +13444,8 @@ const NL = {
   "community.postRemoveConfirm": "Het dagelijkse bericht in dit kanaal stoppen?",
   "community.postHelp": "Slack: voeg de app Incoming Webhooks toe aan het kanaal. Teams: in het kanaal Workflows › \"Post to a channel when a webhook request is received\". Alleen scores worden gepost, nooit antwoorden.",
   "community.workTag": "WERK",
-  "community.seasonLineWork": "seizoen {month} · ma–vr · nog {n} werkdagen",
-  "community.seasonRuleWork": "Een werkcompetitie: maandag tot vrijdag, weekends tellen niet. Je gemiddelde werkdag dit seizoen; 3 gemiste werkdagen zijn gratis, daarna telt een gemiste als de helft van je gemiddelde. Werkdagen voordat je erbij kwam tellen als ¾.",
+  "community.seasonLineWork": "Week {week} \u00b7 ma\u2013vr \u00b7 nog {n} werkdagen",
+  "community.seasonRuleWork": "Een werkcompetitie: maandag tot vrijdag, weekends tellen niet. Je score is het totaal van je werkdagen deze week. De winnaar staat vast als de dag van vrijdag voorbij is (zaterdag 00:00 UTC).",
   "community.weekend": "WEEKEND · DE WERKCOMPETITIE LIGT VANDAAG STIL",
   "community.kindHead": "SOORT GROEP",
   "community.kindFriends": "VRIENDEN",
@@ -13531,7 +13549,7 @@ const NL = {
   "crew.dayEmpty": "Nog niemand van je crew speelde vandaag.",
   "crew.empty": "Nog niemand van je crew speelde deze ronde.",
   "crew.inviteTitle": "SPEEL MET JE CREW",
-  "crew.inviteText": "Maak een groep met vrienden of collega's: zie na elke ronde elkaars keuzes en strijd om de maand.",
+  "crew.inviteText": "Maak een groep met vrienden of collega's: zie na elke ronde elkaars keuzes en strijd om de week.",
   "crew.makeOne": "MAAK EEN CREW ›",
   "crew.signIn": "LOG IN VOOR EEN CREW ›",
   "challenge.button": "DAAG EEN VRIEND UIT",
@@ -13551,8 +13569,8 @@ const NL = {
   "challenge.scores": "Jij {you} · {name} {them}",
   "challenge.add": "+ {name} ALS VRIEND",
   "challenge.signInAdd": "LOG IN OM {name} TOE TE VOEGEN",
-  "community.season": "SEIZOEN",
-  "community.seasonLine": "seizoen {month} · nog {n} dagen",
+  "community.season": "WEEK {n}",
+  "community.seasonLine": "Week {week} \u00b7 nog {n} dagen",
   "community.ordinal": p => `${p.n}E`,
   "community.behind": "{n} achter {name}",
   "community.ahead": "{n} voor op {name}",
@@ -13561,7 +13579,7 @@ const NL = {
   "community.todayHead": "VANDAAG · {n} VAN {total} GESPEELD",
   "community.lateStart": "LATE INSTAP −{n}%",
   "community.freeMissesLeft": p => `Nog ${p.n} ${plural(p.n, "vrije misser", "vrije missers")} dit seizoen`,
-  "community.seasonRule": "Je gemiddelde dag dit seizoen. 3 gemiste dagen zijn gratis; daarna telt een gemiste dag als de helft van je gemiddelde. Dagen voordat je erbij kwam tellen als ¾.",
+  "community.seasonRule": "Je score is het totaal van je dagen deze week, maandag tot zondag: elke dag die je speelt telt. De winnaar staat vast als de dag van zondag voorbij is (maandag 00:00 UTC).",
   "community.more": "+{n}",
   "community.playedToday": "{name} heeft vandaag gespeeld",
   "community.notToday": "{name} heeft vandaag nog niet gespeeld",
@@ -13582,7 +13600,17 @@ const NL = {
   "community.day": "DAG",
   "community.week": "DEZE WEEK",
   "community.month": "DEZE MAAND",
-  "community.history": "GESCHIEDENIS",
+  "community.history": "WINNAARS",
+  "card.weeksWonValue": p => `${p.n}× ${plural(p.n, "WEEK", "WEKEN")}`,
+  "card.weeksWon": "WEKEN GEWONNEN",
+  "crew.crown": "\ud83d\udc51 WEEK {n}",
+  "community.weekWinner": "\ud83d\udc51 {names} won week {n} in {group}.",
+  "community.wonWeekShared": "\ud83d\udc51 Je won week {n} in {group}, samen met {names}!",
+  "community.wonWeek": "\ud83d\udc51 Je won week {n} in {group}!",
+  "community.weekN": "WEEK {n}",
+  "community.lastWeekHead": "Week {n} \u00b7 {range} \u00b7 \ud83d\udc51 {names}",
+  "community.noLastWeek": "Niemand in deze crew speelde vorige week.",
+  "community.lastWeek": "VORIGE WEEK",
   "community.dayAria": "Dag",
   "community.today": " (vandaag)",
   "community.perDay": "{range} · gemiddelde score per gespeelde dag",
@@ -13590,7 +13618,7 @@ const NL = {
   "community.badgeMonth": "{name} deze maand",
   "community.notPlayed": "niet gespeeld",
   "community.nobody": "Nog niemand hier.",
-  "community.podiumLater": "Het podium van {month} verschijnt hier als de maand voorbij is.",
+  "community.podiumLater": "De winnaar van elke week verschijnt hier als de week voorbij is. Week {n} eindigt zondag.",
 
   // Basiskamp (social.js) en Atlas, de gids (atlas.js).
   "base.title": "JOUW BASIS",
@@ -14371,12 +14399,12 @@ const NL = {
   "crew.aloneNote": "Nog geen crew",
   "crew.aloneScene": "Vannacht alleen op kamp. Verzamel een crew rond dit vuur.",
   "crew.aloneHead": "NOG GEEN CREW",
-  "crew.aloneText": "Een crew is een paar vrienden rond één vuur. Elke maand strijd je om de top van de seizoenstabel, en je ziet hoe je het tegen elk van hen doet in Versus.",
+  "crew.aloneText": "Een crew is een paar vrienden rond \u00e9\u00e9n vuur. Elke week strijd je om de top van de crewtabel, en je ziet hoe je het tegen elk van hen doet in Versus.",
   "crew.start": "START EEN CREW",
   "crew.joinPlaceholder": "Crew- of vriendcode",
   "crew.join": "DOE MEE",
   "crew.yourCode": "JOUW CODE",
-  "crew.whySeason": "Seizoen · wie heeft deze maand de beste gemiddelde dag",
+  "crew.whySeason": "Week \u00b7 wie haalt deze week de meeste punten",
   "crew.whyDuels": "Duels · elke week één rivaal, de meeste gewonnen dagen",
   "crew.whyNudge": "Porren & reacties · hou elkaar aan het spelen",
   "crew.signedOutHead": "LOG IN VOOR EEN CREW",
@@ -14474,8 +14502,8 @@ const NL = {
   "card.versusNoneYou": "Nog geen live matchen.",
   "card.versusTheirs": "Jullie live matchen tegen elkaar.",
   "card.crewName": "CREW",
-  "card.place": "DIT SEIZOEN",
-  "card.seasonScore": "SEIZOENSSCORE",
+  "card.place": "DEZE WEEK",
+  "card.seasonScore": "WEEKSCORE",
   "card.seasonDays": "DAGEN DIT SEIZOEN",
   "card.duels": "DUELS",
   "card.podiums": "PODIUMS",
@@ -14523,10 +14551,10 @@ const NL = {
   "menu.crewLocked": "eerst inloggen",
   "menu.signInChip": "INLOGGEN ›",
   "crew.lockedRibbon": "OP SLOT",
-  "crew.lockedText": "Voor een crew heb je een account nodig. Log in, zet je tent op en strijd elke maand tegen je vrienden.",
+  "crew.lockedText": "Voor een crew heb je een account nodig. Log in, zet je tent op en strijd elke week tegen je vrienden.",
   "crew.lockedHint": "Log in om bij een crew te gaan",
   "crew.notNow": "NU NIET",
-  "crew.perkSeason": "SEIZOENSTABEL PER MAAND",
+  "crew.perkSeason": "WEEKTABEL VAN JE CREW",
   "crew.perkDuels": "WEKELIJKSE DUELS",
   "crew.perkNudges": "PORREN",
   "account.setupHead": "LOG IN EN ZET JE TENT OP",
@@ -14612,8 +14640,8 @@ const NL = {
   "menu.ov.duelSub": "Maak een match en stuur de link",
   "menu.ov.record": "JOUW RECORD",
   "menu.ov.crewKicker": "JOUW CREW",
-  "menu.ov.crewRibbon": "{month} · NOG {n} DAGEN",
-  "menu.ov.place": "dit seizoen",
+  "menu.ov.crewRibbon": "WEEK {week} \u00b7 NOG {n} DAGEN",
+  "menu.ov.place": "deze week",
   "menu.ov.today": "VANDAAG",
   "menu.ov.you": "Jij",
   "menu.ov.notYet": "nog niet",
@@ -47231,20 +47259,14 @@ return { TENT_COLORS, getTentColor, setTentLevelSource, isGuestLook, setGuest, f
 
 // ---- crew-league.js
 __modules["crew-league.js"] = (() => {
-// The league of a Crew group (24 November 2026, team decision): a season is a calendar
-// month, and your season score is your average day, with two rules on top.
-//  - Free misses: the first 3 days you miss in a season cost nothing (left out).
-//  - Every missed day after that counts as half your season average.
-//  - A late start: days of the season before you joined count as missed days too, but
-//    milder, at ¾ of your average. The free misses go to ordinary misses first (they cost
-//    more), then to the days before you joined. Joining on day 20 ≈ ×0.85, on day 5 ≈ ×0.98.
-// Today only counts once you've played it (the day isn't over). A work group (`weekdays`)
-// plays Monday to Friday: weekends don't count at all, played or not. No DOM, no imports,
-// so a test can run it in Node.
-
-const FREE_MISSES = 3;
-const MISS_SHARE = 0.5; // a missed day after the free ones
-const LATE_SHARE = 0.75; // a day of the season before you joined
+// The league of a Crew group. Since 15 December 2026 (team request: a month was too long,
+// on day 30 nobody remembered day 1) a season is one week, Monday to Sunday, and your
+// score is the total of your Daily scores that week (team choice: playing every day counts
+// most; no free misses, no late-start factor). The winner is fixed 24 hours after the
+// week's last day opens: Monday 00:00 UTC, when the next week starts. A work group
+// (`weekdays`) plays Monday to Friday: weekends don't count, and its week is over on
+// Saturday 00:00 UTC. Equal totals share a place (and a win). No DOM, no imports, so a test
+// can run it in Node (a copy lives in supabase/functions/crew-post/).
 
 const toKey = date => date.toISOString().slice(0, 10);
 const nextDay = dateKey => {
@@ -47253,57 +47275,66 @@ const nextDay = dateKey => {
   return toKey(date);
 };
 const isWeekend = dateKey => [0, 6].includes(new Date(`${dateKey}T00:00:00Z`).getUTCDay());
-const monthEnd = month => {
-  const date = new Date(`${month}-01T00:00:00Z`);
-  date.setUTCMonth(date.getUTCMonth() + 1, 0);
-  return toKey(date);
-};
 
-// One member's season. person: { days: Map(dateKey → score), joined: dateKey | null }.
-// firstDay: the game's first day (Day 1); today: the current puzzle date.
-function seasonOf(person, month, today, firstDay = `${month}-01`, { weekdays = false } = {}) {
-  const start = [`${month}-01`, firstDay].sort().at(-1);
-  const end = [monthEnd(month), today].sort()[0];
-  const joined = person.joined && person.joined > start ? person.joined : start;
-  let played = 0, total = 0, missed = 0, late = 0;
-  for (let day = start; day <= end; day = nextDay(day)) {
-    if (weekdays && isWeekend(day)) continue;
-    const score = person.days.get(day);
-    if (score !== undefined && score !== null) { played += 1; total += score; continue; }
-    if (day === today) continue; // still open
-    if (day < joined) late += 1;
-    else missed += 1;
-  }
-  if (!played) return { played, missed, late, freeLeft: Math.max(0, FREE_MISSES - missed - late), score: null, average: null, factor: 1 };
-  const average = total / played;
-  let free = FREE_MISSES;
-  const paidMisses = Math.max(0, missed - free);
-  free = Math.max(0, free - missed);
-  const paidLate = Math.max(0, late - free);
-  free = Math.max(0, free - late);
-  const score = (total + paidMisses * MISS_SHARE * average + paidLate * LATE_SHARE * average) / (played + paidMisses + paidLate);
-  return { played, missed, late, freeLeft: free, paidMisses, paidLate, average: Math.round(average), score: Math.round(score), factor: score / average };
+// The ISO week number of a date (week 1 holds the year's first Thursday).
+function weekNumber(dateKey) {
+  const date = new Date(`${dateKey}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 3 - ((date.getUTCDay() + 6) % 7));
+  const first = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((date - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
 }
 
-// Everyone's season, best first (more days played breaks a tie), with shared places.
-function seasonTable(people, month, today, firstDay, options = {}) {
-  const rows = people.map(person => ({ person, ...seasonOf(person, month, today, firstDay, options) }))
+// The last day of a league week: Sunday, or Friday for a work group.
+const weekEnd = (monday, { weekdays = false } = {}) => addDays(monday, weekdays ? 4 : 6);
+// A week is over (its winner fixed) once its last day is no longer today.
+const weekOver = (monday, today, options = {}) => today > weekEnd(monday, options);
+
+// One member's week. person: { days: Map(dateKey → score) }. firstDay: the game's Day 1.
+function weekOf(person, monday, today, firstDay = monday, options = {}) {
+  const end = [weekEnd(monday, options), today].sort()[0];
+  let played = 0, total = 0;
+  for (let day = [monday, firstDay].sort().at(-1); day <= end; day = nextDay(day)) {
+    if (options.weekdays && isWeekend(day)) continue;
+    const score = person.days.get(day);
+    if (score === undefined || score === null) continue;
+    played += 1;
+    total += score;
+  }
+  return { played, score: played ? total : null };
+}
+
+// Everyone's week, best first, with shared places for equal totals.
+function weekTable(people, monday, today, firstDay, options = {}) {
+  const rows = people.map(person => ({ person, ...weekOf(person, monday, today, firstDay, options) }))
     .filter(row => row.score !== null)
-    .sort((a, b) => b.score - a.score || b.played - a.played);
+    .sort((a, b) => b.score - a.score);
   let place = 0;
   return rows.map((row, index) => {
-    const previous = rows[index - 1];
-    if (!previous || previous.score !== row.score || previous.played !== row.played) place = index + 1;
+    if (!index || rows[index - 1].score !== row.score) place = index + 1;
     return { ...row, place };
   });
 }
 
-// Days left in a season, today included.
-function daysLeft(month, today, { weekdays = false } = {}) {
+// League days left in the week, today included.
+function daysLeft(monday, today, options = {}) {
   let left = 0;
-  for (let day = today; day <= monthEnd(month); day = nextDay(day)) if (!weekdays || !isWeekend(day)) left += 1;
+  for (let day = today; day <= weekEnd(monday, options); day = nextDay(day)) if (!options.weekdays || !isWeekend(day)) left += 1;
   return left;
 }
+
+// Every finished week since Day 1, newest first: { monday, number, table } (table: the
+// final standings; weeks nobody played are left out).
+function pastWeeks(people, firstDay, today, options = {}) {
+  const weeks = [];
+  for (let monday = mondayOf(firstDay); weekOver(monday, today, options); monday = addDays(monday, 7)) {
+    const table = weekTable(people, monday, today, firstDay, options);
+    if (table.length) weeks.unshift({ monday, number: weekNumber(monday), table });
+  }
+  return weeks;
+}
+
+// The weeks someone won (shared first places count).
+const winsOf = (weeks, id) => weeks.filter(week => week.table.some(row => row.place === 1 && row.person.id === id)).length;
 
 // Head-to-head duels (24 November 2026, team request): each week the crew is paired off,
 // one rival each (round robin, so over the weeks you meet everyone). Every day of the week
@@ -47421,7 +47452,7 @@ function duelTable(people, seed, month, today, firstDay, options = {}) {
   return { table, weeks };
 }
 
-return { FREE_MISSES, MISS_SHARE, LATE_SHARE, isWeekend, monthEnd, seasonOf, seasonTable, daysLeft, weekIndexOf, mondayOf, duelists, weekPairs, duelOf, weekDuels, duelTable };
+return { isWeekend, weekNumber, weekEnd, weekOver, weekOf, weekTable, daysLeft, pastWeeks, winsOf, weekIndexOf, mondayOf, duelists, weekPairs, duelOf, weekDuels, duelTable };
 })();
 
 // ---- live-invite.js
@@ -48580,10 +48611,9 @@ const { addFriend, addToGroup, createGroup, getFriends, getFriendBook, getGroupB
 const { createAtlasSprite, isAtlasQuiet } = __modules["atlas.js"];
 const { createMedal, getGroupMedal } = __modules["badges.js"];
 const { createBaseLine, getTent, getTentLook } = __modules["base.js"];
-const { FREE_MISSES, daysLeft, isWeekend, monthEnd, seasonTable } = __modules["crew-league.js"];
+const { daysLeft, isWeekend, pastWeeks, weekEnd, weekNumber, weekOver, weekTable, winsOf } = __modules["crew-league.js"];
 const { cleanColor, cleanLook } = __modules["look-parts.js"];
 const { formatTopPercent, getDayStats, getMonthBadge, getTopPercent } = __modules["community.js"];
-const { isPreseasonMonth } = __modules["daily.js"];
 const { showToastNotice } = __modules["ui.js"];
 const { isClean } = __modules["profanity.js"];
 const { openLivePicker } = __modules["live-invite.js"];
@@ -48757,7 +48787,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const you = board.people.find(person => person.id === me);
     if (you && !shown.includes(you)) shown = [...shown.slice(0, room - 1), you];
     shown.sort((a, b) => placeOf(a) - placeOf(b));
-    return { shown, rest: board.people.length - shown.length, leader: season.length > 1 ? season[0].person : null };
+    // The crown: last week's winner(s) wear it all this week (15 December 2026).
+    const last = lastWeekOf(group, board.people);
+    return { shown, rest: board.people.length - shown.length, crowned: last ? last.table.filter(row => row.place === 1).map(row => row.person) : [], crownWeek: last?.number };
   }
 
   function placeTents(g) {
@@ -48792,7 +48824,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
         campLayer.appendChild(pitch);
         return;
       }
-      campLayer.appendChild(createTent(item.person, item, { me, solo, leader: crew?.leader, small: g.small }));
+      campLayer.appendChild(createTent(item.person, item, { me, solo, crowned: crew?.crowned || [], crownWeek: crew?.crownWeek, small: g.small }));
     });
     // A name cut short shows the first name instead ("ALI" rather than "ALI U…").
     campLayer.querySelectorAll(".crew-tent-label").forEach(label => {
@@ -48826,13 +48858,13 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     campLayer.appendChild(fireCanvas);
   }
 
-  function createTent(person, { x, y, big, room }, { me, solo, leader, small }) {
+  function createTent(person, { x, y, big, room }, { me, solo, crowned = [], crownWeek, small }) {
     const isMe = person.id === me || person.isSelf;
     const played = person.days.has(today);
     const tent = element("div", `crew-tent${isMe ? " is-you" : ""}${played || solo ? "" : " is-asleep"}`);
     tent.style.left = `${x}px`;
     tent.style.top = `${y}px`;
-    if (!solo && leader === person) tent.appendChild(element("span", "crew-tent-leader", `★ ${t("crew.leader")}`));
+    if (!solo && crowned.includes(person)) tent.appendChild(element("span", "crew-tent-leader", t("crew.crown", { n: crownWeek })));
     if (played) tent.appendChild(element("span", "crew-tent-score", person.days.get(today).toLocaleString(locale())));
     else if (!isMe && !solo && !weekendOff()) {
       const poke = button("crew-tent-nudge", t(nudged.has(person.id) ? "community.nudgeSent" : "community.nudge"), event => {
@@ -49004,7 +49036,19 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
 
   const currentGroup = () => (crewShown() ? state.groups.find(group => group.id === state.groupId) || null : null);
   const weekendOff = () => leagueOptions(currentGroup()).weekdays && isWeekend(today);
-  const seasonOf = (group, people) => seasonTable(people, today.slice(0, 7), today, getDays()[0]?.dateKey || today, leagueOptions(group));
+  // The crew league is weekly (crew-league.js, 15 December 2026): this week's table, and
+  // last week's final one (its winner fixed since Monday 00:00 UTC; Saturday for a work crew).
+  const firstDayOf = () => getDays()[0]?.dateKey || today;
+  const thisMonday = () => mondayOf(today);
+  const seasonOf = (group, people) => weekTable(people, thisMonday(), today, firstDayOf(), leagueOptions(group));
+  const lastWeekOf = (group, people) => {
+    const monday = addDays(thisMonday(), -7);
+    const options = leagueOptions(group);
+    if (!weekOver(monday, today, options) || weekEnd(monday, options) < firstDayOf()) return null;
+    const table = weekTable(people, monday, today, firstDayOf(), options);
+    return table.length ? { monday, number: weekNumber(monday), table } : null;
+  };
+  const weekLine = group => t(leagueOptions(group).weekdays ? "community.seasonLineWork" : "community.seasonLine", { week: weekNumber(today), n: daysLeft(thisMonday(), today, leagueOptions(group)) });
   // You as a camper when you have no crew (or are signed out): your own days.
   function selfPerson() {
     const days = new Map(getDays().filter(day => day.completed && !day.noGame).map(day => [day.dateKey, day.score]));
@@ -49079,7 +49123,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const people = group ? state.boards.get(group.id)?.people || [] : [];
     const played = people.filter(person => person.days.has(today)).length;
     text.append(name, element("small", "", group
-      ? (phone.matches ? t("crew.playedLine", { n: played, total: people.length }) : `${t("community.members", { n: people.length })} · ${t(leagueOptions(group).weekdays ? "community.seasonLineWork" : "community.seasonLine", { month: monthName(today.slice(0, 7)), n: daysLeft(today.slice(0, 7), today, leagueOptions(group)) })}`)
+      ? (phone.matches ? t("crew.playedLine", { n: played, total: people.length }) : `${t("community.members", { n: people.length })} · ${weekLine(group)}`)
       : t("crew.aloneNote")));
     pick.append(crest, text);
     pick.disabled = !signedIn() || Boolean(state.error);
@@ -49188,38 +49232,40 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return form;
   }
 
-  // The board: SEASON first (your place as its caption), then THIS WEEK, TODAY, DUELS and
-  // HISTORY. Every row opens that player's card.
+  // The board (weekly since 15 December 2026): WEEK first (your place as its caption), then
+  // LAST WEEK (the final table and its winner), TODAY and WINNERS (every finished week).
+  // Every row opens that player's card.
   function createBoard(group, people) {
     const card = element("div", "crew-card crew-board");
     const me = getUser().id;
     const options = leagueOptions(group);
-    const firstDay = getDays()[0]?.dateKey || today;
+    const firstDay = firstDayOf();
     const tabs = element("div", "crew-tabs");
     tabs.setAttribute("role", "tablist");
-    [["season", t("community.season")], ["week", t("community.week")], ["day", t("crew.today")], ["history", t("community.history")]].forEach(([key, label]) => {
+    if (!["season", "last", "day", "history"].includes(state.view)) state.view = "season";
+    [["season", t("community.season", { n: weekNumber(today) })], ["last", t("community.lastWeek")], ["day", t("crew.today")], ["history", t("community.history")]].forEach(([key, label]) => {
       const tab = button(`crew-tab${state.view === key ? " is-active" : ""}`, label, () => { state.view = key; renderPanel(); });
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-selected", String(state.view === key));
       tabs.appendChild(tab);
     });
     const content = element("div", "crew-board-body");
+    card.appendChild(tabs);
     if (state.view === "season") {
       const season = seasonOf(group, people);
-      card.appendChild(tabs);
       card.appendChild(createCaption(season, me, options));
       const invite = button("crew-invite-row", "", () => openSheet("invite"));
       invite.append(pixelIcon("plus"), element("span", "", t("crew.inviteRow", { name: group.name })), element("b", "", t("crew.inviteRowGo")));
-      content.append(createSeasonRows(season, people, me), invite, element("p", "crew-rule", t(options.weekdays ? "community.seasonRuleWork" : "community.seasonRule")));
-    } else {
-      card.appendChild(tabs);
-      if (state.view === "week") {
-        const weekStart = mondayOf(today);
-        const weekEnd = addDays(weekStart, options.weekdays ? 4 : 6);
-        content.append(element("p", "crew-rule", t("community.perDay", { range: formatRange(weekStart, weekEnd) })), createRanking(standings(people, weekStart, weekEnd), people, me, { perDay: true }));
-      } else if (state.view === "day") content.appendChild(createDayView(people, me, options));
-      else content.appendChild(createHistory(people, firstDay, me, options));
-    }
+      content.append(createSeasonRows(season, people, me, thisMonday(), options), invite, element("p", "crew-rule", t(options.weekdays ? "community.seasonRuleWork" : "community.seasonRule")));
+    } else if (state.view === "last") {
+      const last = lastWeekOf(group, people);
+      if (!last) content.appendChild(element("p", "community-empty", t("community.noLastWeek")));
+      else {
+        const winners = last.table.filter(row => row.place === 1).map(row => row.person.id === me ? t("crew.you") : row.person.name);
+        content.append(element("p", "crew-last-head", t("community.lastWeekHead", { n: last.number, range: formatRange(last.monday, weekEnd(last.monday, options)), names: winners.join(" & ") })), createSeasonRows(last.table, people, me, last.monday, options));
+      }
+    } else if (state.view === "day") content.appendChild(createDayView(people, me, options));
+    else content.appendChild(createHistory(people, firstDay, me, options));
     // Rows in the older lists (week, a past day, duels) open the card too.
     content.querySelectorAll("[data-person]").forEach(row => row.addEventListener("click", () => {
       const person = people.find(item => item.id === row.dataset.person);
@@ -49240,12 +49286,12 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const gap = (other, key) => t(key, { n: Math.abs(you.score - other.score).toLocaleString(locale()), name: other.person.name });
       place.append(element("b", "", t("community.ordinal", { n: you.place })), element("small", "", index > 0 ? gap(season[index - 1], "community.behind") : season[1] ? gap(season[1], "community.ahead") : t("community.alone")));
     }
-    caption.append(place, element("span", "crew-caption-left", t("crew.daysLeft", { n: daysLeft(today.slice(0, 7), today, options) })));
+    caption.append(place, element("span", "crew-caption-left", t("crew.daysLeft", { n: daysLeft(thisMonday(), today, options) })));
     return caption;
   }
 
   // The season table: place, explorer, name with shield, the last five days, season score.
-  function createSeasonRows(season, people, me) {
+  function createSeasonRows(season, people, me, monday, options) {
     const list = element("ol", "crew-rows");
     const row = (person, entry) => {
       const item = element("li");
@@ -49257,10 +49303,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const top = element("b");
       top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16), ...flameOf(person));
       const sub = entry ? [tierOf(person)?.name || t("crew.noShield"), t("common.days", { n: entry.played })] : [t("community.notPlayed")];
-      if (entry?.paidLate) sub.push(t("community.lateStart", { n: Math.round((1 - entry.factor) * 100) }));
       name.append(top, element("small", "", sub.join(" · ")));
       node.appendChild(name);
-      node.appendChild(formOf(person));
+      node.appendChild(formOf(person, monday, options));
       node.appendChild(element("span", "crew-row-score", entry ? entry.score.toLocaleString(locale()) : "—"));
       item.appendChild(node);
       return item;
@@ -49270,17 +49315,16 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return list;
   }
 
-  // The last five days as squares in the colour of each day's score (empty: not played).
-  function formOf(person) {
+  // The days of the week as squares in the colour of each day's score (empty: not played,
+  // faint: still to come).
+  function formOf(person, monday, options = {}) {
     const form = element("span", "crew-form");
-    for (let back = 4; back >= 0; back -= 1) {
-      const dateKey = addDays(today, -back);
-      const score = person.days.get(dateKey);
-      const square = element("i", score == null ? "is-missed" : "");
-      if (score != null) {
-        square.style.background = scoreColor(score, DAY_MAX);
-        square.title = `${dayLabel(dateKey)} · ${score.toLocaleString(locale())}`;
-      }
+    for (let day = monday; day <= weekEnd(monday, options); day = addDays(day, 1)) {
+      if (options.weekdays && isWeekend(day)) continue;
+      const score = person.days.get(day);
+      const square = element("i", score == null ? (day > today || (day === today) ? "is-ahead" : "is-missed") : "");
+      if (score != null) square.style.background = scoreColor(score, DAY_MAX);
+      square.title = `${dayLabel(day)}${score != null ? ` · ${score.toLocaleString(locale())}` : ""}`;
       form.appendChild(square);
     }
     return form;
@@ -49545,10 +49589,12 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       cells.push([t("card.nextBadge"), ahead ? t("card.nextBadgeValue", { name: ahead.name, n: ahead.day - streak.count }) : "—"]);
     } else cells.push([t("card.streak"), t("card.streakValue", { n: streak.count, longest: streak.longest })]);
     if (group) {
+      // The crew's weekly league (15 December 2026): this week, and how many weeks they won.
       cells.push([t("card.place"), entry ? t("card.placeOf", { place: t("community.ordinal", { n: entry.place }), n: people.length }) : "—"]);
       cells.push([t("card.seasonScore"), entry ? entry.score.toLocaleString(locale()) : "—"]);
-    }
-    cells.push([t("card.seasonDays"), String([...person.days.keys()].filter(dateKey => dateKey.startsWith(month)).length)]);
+      const won = winsOf(pastWeeks(people, firstDayOf(), today, leagueOptions(group)), person.id);
+      cells.push([t("card.weeksWon"), won ? t("card.weeksWonValue", { n: won }) : "—"]);
+    } else cells.push([t("card.seasonDays"), String([...person.days.keys()].filter(dateKey => dateKey.startsWith(month)).length)]);
     cells.push([t("card.avg"), scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length).toLocaleString(locale()) : "—"]);
     cells.push([t("card.best"), best === null ? "—" : best.toLocaleString(locale())]);
     // Your own card: everything from My tent (your base and account on the left page, all
@@ -50232,16 +50278,15 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     return list;
   }
 
-  // Every month that has ended, newest first, with its winner and podium.
+  // WINNERS: every finished week, newest first, with its winner and podium.
   function createHistory(people, firstDay, me, options = {}) {
     const history = element("div", "community-history");
-    const months = [];
-    for (let month = firstDay.slice(0, 7); month < today.slice(0, 7); month = addDays(`${month}-28`, 7).slice(0, 7)) months.unshift(month);
-    months.filter(month => !isPreseasonMonth(month)).forEach(month => {
-      const podium = seasonTable(people, month, monthEnd(month), firstDay, options).filter(entry => entry.place <= 3);
-      if (!podium.length) return;
+    pastWeeks(people, firstDay, today, options).forEach(week => {
+      const podium = week.table.filter(entry => entry.place <= 3);
+      const winners = podium.filter(entry => entry.place === 1).map(entry => entry.person.id === me ? t("crew.you") : entry.person.name);
       const block = element("section", "community-podium");
-      block.appendChild(element("h3", "", `${monthName(month)} · 👑 ${podium[0].person.name}`));
+      block.appendChild(element("h3", "", `${t("community.weekN", { n: week.number })} · 👑 ${winners.join(" & ")}`));
+      block.appendChild(element("small", "community-podium-range", formatRange(week.monday, weekEnd(week.monday, options))));
       const list = element("ol", "board-list community-board");
       podium.forEach(entry => {
         const row = element("li", "board-row");
@@ -50258,12 +50303,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       block.appendChild(list);
       history.appendChild(block);
     });
-    if (!history.children.length) history.appendChild(element("p", "community-empty", t("community.podiumLater", { month: monthName(today.slice(0, 7)) })));
+    if (!history.children.length) history.appendChild(element("p", "community-empty", t("community.podiumLater", { n: weekNumber(today) })));
     return history;
-  }
-
-  function monthName(month) {
-    return new Date(`${month}-01T00:00:00Z`).toLocaleDateString(locale(), { month: "long", year: "numeric", timeZone: "UTC" });
   }
 
   function formatRange(from, to) {
@@ -50311,6 +50352,24 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     renderGlance(data);
     checkNudges();
     checkReactions();
+  }
+
+  // Once per crew and week, after the week is over (15 December 2026, team request): "Mila
+  // won week 50 in The Lowlanders". Remembered per crew in the browser.
+  const WINNER_SEEN_KEY = "daily-geography:crew-week-seen:v1";
+  function announceWinner(group, week, me) {
+    if (!week || week.monday !== addDays(thisMonday(), -7)) return null;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(WINNER_SEEN_KEY) || "{}"); } catch { /* fresh */ }
+    if (seen[group.id] === week.monday) return null;
+    seen[group.id] = week.monday;
+    try { localStorage.setItem(WINNER_SEEN_KEY, JSON.stringify(seen)); } catch { /* private mode */ }
+    const winners = week.table.filter(row => row.place === 1);
+    const youWon = winners.some(row => row.person.id === me);
+    const others = winners.filter(row => row.person.id !== me).map(row => row.person.name);
+    return (youWon
+      ? t(others.length ? "community.wonWeekShared" : "community.wonWeek", { n: week.number, group: group.name, names: others.join(" & ") })
+      : t("community.weekWinner", { n: week.number, group: group.name, names: others.join(" & "), count: others.length }));
   }
 
   // Nudges for today, shown once when the menu appears (and only if today's game isn't
@@ -50375,7 +50434,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       note = t("glance.noteNoGroup");
     } else {
       const monday = mondayOf(today);
-      const ranked = withPlaces(standings(data.people, monday, addDays(monday, 6)));
+      const ranked = weekTable(data.people, monday, today, firstDayOf(), leagueOptions(data.group));
       const me = getUser().id;
       open.appendChild(element("span", "glance-group", data.group.name));
       const list = element("ol", "glance-board");
@@ -50415,7 +50474,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     const parts = [];
     if (signedIn() && data?.group && !data.error) {
       const monday = mondayOf(today);
-      const ranked = withPlaces(standings(data.people, monday, addDays(monday, 6)));
+      const ranked = weekTable(data.people, monday, today, firstDayOf(), leagueOptions(data.group));
       const me = getUser().id;
       const mine = ranked.find(entry => entry.person.id === me);
       const shown = ranked.slice(0, 3);
@@ -50451,7 +50510,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   const open_ = () => open();
 
   // The CREW panel next to the menu card (26 November 2026, the team's pick A from
-  // mockups/side-panels): per crew you're in, your place and score this season, days played,
+  // mockups/side-panels): per crew you're in, your place and score this week, days played,
   // this week's duel, your duel record, the gap to the one above (or your lead), who played
   // today; and the last reaction you got today. Loaded at most once a minute.
   let panelData = null, panelAt = 0;
@@ -50463,13 +50522,17 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       if (!groups.length) { panelData = { kind: "none" }; panelAt = Date.now(); return panelData; }
       const firstDay = getDays()[0]?.dateKey || today;
       const me = getUser().id;
-      const month = today.slice(0, 7);
       await loadReactions();
       const got = reactionsTo(me).at(-1);
+      const news = [];
       const crews = await Promise.all(groups.map(async group => {
         const people = membersOf(await getGroupBoard(group.id, firstDay, today));
         const options = leagueOptions(group);
-        const season = seasonTable(people, month, today, firstDay, options);
+        const season = weekTable(people, thisMonday(), today, firstDay, options);
+        const weeks = pastWeeks(people, firstDay, today, options);
+        news.push(announceWinner(group, weeks[0], me));
+        const lastMonday = addDays(thisMonday(), -7);
+        const lastWinners = new Set(weeks[0]?.monday === lastMonday ? weeks[0].table.filter(row => row.place === 1).map(row => row.person.id) : []);
         const index = season.findIndex(row => row.person.id === me);
         const you = season[index] || null;
         const other = you ? (index > 0 ? season[index - 1] : season[1]) : null;
@@ -50482,14 +50545,17 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           days: you?.played || 0,
           gap: other ? { ahead: index === 0, n: Math.abs(you.score - other.score), name: other.person.name } : null,
           today: weekend ? null : { played: people.filter(person => person.days.has(today)).length, total: people.length, waiting: people.filter(person => person.id !== me && !person.days.has(today)) },
-          daysLeft: daysLeft(month, today, options),
+          daysLeft: daysLeft(thisMonday(), today, options),
+          week: weekNumber(today),
           work: options.weekdays,
           // For the menu's crew scene (menu-camp.js): everyone in season order (then who
           // hasn't scored this season), with their look and today's score.
           members: [...season.map(row => row.person), ...people.filter(person => !season.some(row => row.person.id === person.id))]
-            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, streak: streakOf(person), lead: season[0]?.person.id === person.id && season[0]?.place === 1, you: person.id === me }))
+            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, streak: streakOf(person), lead: season[0]?.person.id === person.id && season[0]?.place === 1, crown: lastWinners.has(person.id), you: person.id === me }))
         };
       }));
+      // Every crew's winner in one notice (they'd replace each other one by one).
+      if (news.some(Boolean)) showToastNotice(news.filter(Boolean).join("  ·  "));
       panelData = { kind: "crews", crews, reaction: got ? { sticker: got.sticker ? STICKERS[got.sticker] : "", name: got.from_name || got.display_name || "" } : null };
     } catch (error) {
       panelData = { kind: "error" };
@@ -54006,6 +54072,19 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     ctx.fillText(text, Math.round(x - w / 2), Math.round(y - pad));
     return { x: x - w / 2 - pad, y: y - h, w: w + pad * 2, h };
   }
+  // Last week's crew winner wears a pixel crown above their score (15 December 2026).
+  const CROWN = ["1..1..1", "11.1.11", "1111111", "1111111"];
+  function crown(x, bottom) {
+    const u = Math.max(2, Math.round(3 * layout.ch / 900));
+    const left = Math.round(x - (CROWN[0].length * u) / 2), top = Math.round(bottom - CROWN.length * u - u);
+    ctx.fillStyle = "#3a2400";
+    ctx.fillRect(left - u, top - u, (CROWN[0].length + 2) * u, (CROWN.length + 2) * u);
+    CROWN.forEach((row, y) => [...row].forEach((c, i) => {
+      if (c !== "1") return;
+      ctx.fillStyle = y === 0 ? "#fff1a8" : "#ffd45c";
+      ctx.fillRect(left + i * u, top + y * u, u, u);
+    }));
+  }
   // A sprite straight onto the screen at K CSS px per art pixel, feet at `feet`.
   function big(sprite, x, feet, K, { flip = false, dark = false } = {}) {
     const box = sprite.bounds(), source = spriteCanvas(sprite, dark);
@@ -54071,14 +54150,15 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     const words = scene.words;
     for (const { person, x, top } of slots) {
       const px = layout.ox + x * k;
-      label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      const score = label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      if (person.crown) crown(px, score.y);
       const tag = label((person.lead ? "#1 " : "") + (person.you ? words.you : person.name).toUpperCase(), px, nameY, { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
       boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
     }
     if (scene.more > 0) boxes.push({ id: "more", screen: true, ...label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" }) });
   }
 
-  // CREW on a phone: the season's top 3 in columns, the leader just left of the fire; if you
+  // CREW on a phone: this week's top 3 in columns, the leader just left of the fire; if you
   // aren't in the top 3, you stand small at the back on the right. Names are first names,
   // cut to their column so no tag runs into the next; +N MORE sits under the header.
   function drawCrewPhone(look, scene, now, oy, [x0, x1], nameY) {
@@ -54124,7 +54204,8 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     const room = col * k - Math.round(16 * z) - 4;
     for (const { person, x, top: t, rank } of slots) {
       const px = layout.ox + x * k;
-      label(person.today === null ? words.notYet : person.today, px, oy + t * k - Math.round(6 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      const score = label(person.today === null ? words.notYet : person.today, px, oy + t * k - Math.round(6 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      if (person.crown) crown(px, score.y);
       const first = person.you ? words.you : String(person.name).trim().split(/\s+/)[0];
       const tag = label(fit(`#${rank} ${first.toUpperCase()}`, room), px, nameY, { color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
       boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
@@ -54135,6 +54216,7 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
       const sprite = explorerSprite(me.look.explorer, { pose: "wave", frame: Math.floor(now / 400), blink: false });
       const px = layout.ox + (x0 + w * meAt) * k, feet = oy + 136 * k;
       const body = big(sprite, px, feet, K);
+      if (me.crown) crown(px, body.top - 4);
       const place = all.indexOf(me) + 1;
       const tag = label(fit(`#${place} ${words.you}`, room), px, nameY, { color: "#12060a", plate: "#ffd45c" });
       boxes.push({ id: `member:${me.id}`, screen: true, ...tag }, { id: `member:${me.id}`, screen: true, x: body.left, y: body.top, w: body.right - body.left, h: feet - body.top });
@@ -59926,9 +60008,8 @@ function menuScene() {
     // them if you're not in it).
     scene = { kind: "crew", inCrew: crewOpen, members: shown, all: members, more: members.length - shown.length, words: { ...words, more: t("menu.scene.more", { n: members.length - shown.length }), moreN: n => t("menu.scene.more", { n }) } };
     if (crew) {
-      const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
       title = crew.name.toUpperCase();
-      text = t(crew.work ? "community.seasonLineWork" : "community.seasonLine", { month, n: crew.daysLeft }) + (crew.today ? ` · ${t("crew.todayValue", { n: crew.today.played, total: crew.today.total })}` : "");
+      text = t(crew.work ? "community.seasonLineWork" : "community.seasonLine", { week: crew.week, n: crew.daysLeft }) + (crew.today ? ` · ${t("crew.todayValue", { n: crew.today.played, total: crew.today.total })}` : "");
     }
   } else if (kind === "versus") {
     const userId = getUser()?.id;
@@ -60484,8 +60565,7 @@ function renderOverview(card, { key, state, date }) {
   const crew = key === "camp" && getUser() && crewPanelData?.kind === "crews" ? crewPanelData.crews[Math.min(crewPanelAt, crewPanelData.crews.length - 1)] : null;
   if (crew) {
     card.classList.add("is-overview");
-    const month = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
-    setText("heroRibbon", t("menu.ov.crewRibbon", { month: month.toUpperCase(), n: crew.daysLeft }));
+    setText("heroRibbon", t("menu.ov.crewRibbon", { week: crew.week, n: crew.daysLeft }));
     document.getElementById("heroRibbon").hidden = false;
     // The crew menu (13 December 2026, mockups/menu-pattern/) replaces ‹ 1 / 3 ›, GO TO CAMP
     // and FRIENDS ›; OPEN CREW is the one button. On a computer the dropdown is the crew's name under the slogan (#menuSceneTitle); a phone
