@@ -8725,6 +8725,13 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
   .pcard-emblem.is-streak.is-badge svg { width: 42px; }
   .pcard-emblem-n { font-size: 15px; }
 }
+/* Crew: no grey shield next to names without a badge (15 December 2026, team request); the
+   flame after the name says the streak. */
+.crew-shield.is-locked { display: none; }
+/* The end screen: straight to your crew. */
+.crew-day-open { width: 100%; margin-top: 10px; }
+/* Crew opened from a game or its end screen comes over it (the end screen is 300). */
+#communityModal.is-over-game { z-index: 305; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -10780,6 +10787,8 @@ const EN = {
   "log.shieldRange": "{name} · {range}",
   "log.empty": "Play your first expedition to start your log.",
   "log.open": "Today's expedition is still open.",
+  "crew.openCrew": "OPEN CREW ›",
+  "crew.openCrews": "OPEN YOUR CREWS ›",
   "crew.title": "YOUR CREW",
   "crew.place": "THIS WEEK",
   "crew.score": "WEEK SCORE",
@@ -13162,6 +13171,8 @@ const NL = {
   "log.shieldRange": "{name} · {range}",
   "log.empty": "Speel je eerste expeditie om je logboek te beginnen.",
   "log.open": "De expeditie van vandaag staat nog open.",
+  "crew.openCrew": "OPEN CREW ›",
+  "crew.openCrews": "OPEN JE CREWS ›",
   "crew.title": "JOUW CREW",
   "crew.place": "DEZE WEEK",
   "crew.score": "WEEKSCORE",
@@ -49204,7 +49215,9 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
 
   // ----- Opening and closing -----
 
-  async function open() {
+  // groupId: open on that crew (the end screen's OPEN CREW, for the crew chosen there).
+  async function open(groupId = null) {
+    if (typeof groupId === "string" && groupId) state.groupId = groupId;
     if (!modal.classList.contains("hidden")) return;
     document.getElementById("archiveModal")?.classList.add("hidden");
     const fromMenu = !menu.classList.contains("hidden") && globe.mode === "menu";
@@ -49515,7 +49528,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
       const name = element("span", "crew-row-name");
       const top = element("b");
       top.append(person.id === me ? t("crew.you") : person.name, shieldOf(person, 16), ...flameOf(person));
-      const sub = entry ? [tierOf(person)?.name || t("crew.noShield"), t("common.days", { n: entry.played })] : [t("community.notPlayed")];
+      const sub = entry ? [tierOf(person)?.name, t("common.days", { n: entry.played })].filter(Boolean) : [t("community.notPlayed")];
       name.append(top, element("small", "", sub.join(" · ")));
       node.appendChild(name);
       node.appendChild(formOf(person, monday, options));
@@ -53568,6 +53581,12 @@ function initCrewCard({ syncDay, openCrew, myLook }) {
     } else {
       parts.push(element("p", "crew-card-note", t("crew.dayEmpty")));
     }
+    // Straight to your crew from the end screen (15 December 2026, team request): Crew opens
+    // on the crew chosen above (with ALL CREWS, the first one).
+    const go = element("button", "btn btn-secondary crew-day-open", t(myGroups.length > 1 && choice === "all" ? "crew.openCrews" : "crew.openCrew"));
+    go.type = "button";
+    go.addEventListener("click", () => { sounds.playClick(); openCrew(choice !== "all" ? choice : null); });
+    parts.push(go);
     box.className = "crew-card crew-day";
     box.replaceChildren(...parts);
     box.hidden = false;
@@ -62784,7 +62803,7 @@ let duelDoneSeen = null;
 // Your tent changed (My tent) while you wait: the others get the new one.
 onBaseChange(() => { if (duel.inLobby()) { renderHero(); setTimeout(() => duel.refreshTent(), 1500); } });
 // Challenge links (challenge.js): made on the end screen, taken from ?challenge=CODE.
-crewCard = initCrewCard({ syncDay: syncDayToAccount, openCrew: () => community?.open(), myLook: getTentLook });
+crewCard = initCrewCard({ syncDay: syncDayToAccount, openCrew: groupId => community?.open(groupId), myLook: getTentLook });
 challenges = initChallenges({
   mainMode: MAIN_MODE,
   dayName: dateKey => t("common.day", { n: getPuzzleNumber(dateKey) }),
