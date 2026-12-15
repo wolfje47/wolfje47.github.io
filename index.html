@@ -59939,7 +59939,9 @@ function menuScene() {
   if (key !== sceneShown) {
     sceneShown = key;
     document.getElementById("mainMenu").dataset.scene = kind;
-    document.getElementById("menuScene").hidden = !title;
+    // No crew heading under the slogan any more (15 December 2026, team request): the menu
+    // card's title says the crew (and is its dropdown), its stamp the season.
+    document.getElementById("menuScene").hidden = true;
     // The crew's name under the slogan is its dropdown (14 December 2026, team request: the
     // dark pill on the card looked odd next to your profile pill): the same crew menu.
     document.getElementById("menuSceneTitle").replaceChildren(title, ...(title ? [Object.assign(document.createElement("i"), { className: "pill-caret" })] : []));
