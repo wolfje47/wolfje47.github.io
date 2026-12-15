@@ -8671,6 +8671,16 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .pcard-wrap .pcard-title.is-pick:hover, .pcard-wrap .pcard-title.is-pick:focus-visible { outline: none; background: rgba(255, 212, 92, 0.35); }
 .pcard-wrap .pcard-title.is-pick.is-menu-open { outline: none; background: rgba(255, 212, 92, 0.35); }
 .pcard-wrap .pcard-title.is-pick .pill-caret { border-width: 5px 4px 0; opacity: 0.8; }
+/* The friend book never runs off a short screen (15 December 2026, bug on a laptop): its grid
+   row grew to the book's content; now the book is at most the screen minus the margin, and the
+   list scrolls inside it. */
+.fbook-wrap { grid-template-rows: minmax(0, 1fr); }
+.fbook { min-height: 0; max-height: calc(100dvh - 64px); }
+@media (max-height: 640px) {
+  .fbook-wrap { padding: 16px; }
+  .fbook { max-height: calc(100dvh - 32px); }
+  .fbook-foot { gap: 6px; padding: 8px 10px; margin-bottom: 10px; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
