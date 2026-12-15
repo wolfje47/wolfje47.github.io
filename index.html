@@ -8658,10 +8658,12 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .main-menu #heroCard .hero-crew-name { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .main-menu #heroCard .hero-crew-name .pill-caret { color: var(--nb-ink); opacity: 0.8; }
 .main-menu #heroCard .hero-crew-name.is-menu-open { outline: none; text-decoration: underline 2px; text-underline-offset: 4px; }
-@media (min-width: 1000px) {
-  .main-menu #heroCard .hero-crew-name { pointer-events: none; }
-  .main-menu #heroCard .hero-crew-name .pill-caret { display: none; }
-}
+/* The dropdown is the card's title on every screen (15 December 2026, team request); the crew
+   name under the slogan is a plain heading. */
+.main-menu #menuScene #menuSceneTitle { pointer-events: none; cursor: default; }
+.main-menu #menuScene #menuSceneTitle .pill-caret { display: none; }
+.main-menu #heroCard .hero-crew-name .pill-caret { border-width: 7px 6px 0; }
+.main-menu #heroCard .hero-crew-name:hover, .main-menu #heroCard .hero-crew-name:focus-visible { outline: none; text-decoration: underline 2px; text-underline-offset: 4px; }
 .main-menu #menuScene #menuSceneTitle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; color: var(--scene, var(--cyan)); font: 20px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: none; text-shadow: 0 3px 0 #000; }
 .main-menu #menuScene #menuSceneTitle .pill-caret { border-width: 9px 7px 0; border-style: solid; border-color: currentColor transparent transparent; opacity: 1; }
 /* Your own card: the title is a dropdown (pick your title). */
@@ -8700,7 +8702,7 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
           <p class="menu-tagline" data-i18n="menu.tagline">How well do you know the world?</p>
           <!-- On a computer, CREW and VERSUS put their own heading under the slogan (engine.js
                renderMenuScene): your crew's name and season, nothing for a stare-down. -->
-          <div class="menu-scene" id="menuScene" hidden><button class="menu-scene-title" id="menuSceneTitle" type="button" aria-haspopup="menu" aria-expanded="false"></button><small id="menuSceneText"></small></div>
+          <div class="menu-scene" id="menuScene" hidden><button class="menu-scene-title" id="menuSceneTitle" type="button" tabindex="-1" aria-hidden="true"></button><small id="menuSceneText"></small></div>
         </div>
         <button class="menu-profile" id="menuAccountButton" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-attr="aria-label:menu.account">
           <span class="menu-profile-tent" id="menuTentIcon" aria-hidden="true"></span>
@@ -59886,8 +59888,8 @@ let sceneShown = "";
 // The crew the scene shows: with Crew open, the crew picked there (11 December 2026, team
 // report: switching to another crew still showed the first one's tents); otherwise the crew
 // the menu card is paged to.
-// The crew menu from the menu (the crew's name under the slogan, or on a phone the card's
-// title); switching crew pages the card and the scene to it.
+// The crew menu from the menu card's title (15 December 2026: on the card itself, not on the
+// crew's name under the slogan); switching crew pages the card and the scene to it.
 function openCardCrewMenu(anchor, crewId) {
   sounds.playClick();
   community?.openCrewMenu(anchor, crewId, { onSwitch: id => {
@@ -59899,10 +59901,6 @@ function openCardCrewMenu(anchor, crewId) {
     renderCrewPanel();
   } });
 }
-document.getElementById("menuSceneTitle").addEventListener("click", event => {
-  const crew = sceneCrew();
-  if (crew) openCardCrewMenu(event.currentTarget, crew.id);
-});
 function sceneCrew() {
   const crews = crewPanelData?.kind === "crews" ? crewPanelData.crews : [];
   const crewOpen = !document.getElementById("communityModal")?.classList.contains("hidden");
