@@ -50272,6 +50272,12 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   }
   const reactionsTo = me => reactions.list.filter(reaction => reaction.to_id === me);
   const reactionsFrom = me => reactions.list.filter(reaction => reaction.from_id === me);
+  // What a crewmate said to you today (their last reaction), for a speech bubble over their head
+  // in the crew scene (menu-camp.js): the pixel sticker's id and the message.
+  const saidTo = (me, from) => {
+    const reaction = reactions.list.filter(r => r.to_id === me && r.from_id === from).at(-1);
+    return reaction ? { sticker: STICKERS[reaction.sticker] || "", message: reaction.message || "" } : null;
+  };
 
   function openReact(strip, person) {
     strip.querySelector(".crew-react")?.remove();
@@ -50807,7 +50813,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
           // For the menu's crew scene (menu-camp.js): everyone in season order (then who
           // hasn't scored this season), with their look and today's score.
           members: [...season.map(row => row.person), ...people.filter(person => !season.some(row => row.person.id === person.id))]
-            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, streak: streakOf(person), lead: season[0]?.person.id === person.id && season[0]?.place === 1, crown: lastWinners.has(person.id), you: person.id === me }))
+            .map(person => ({ id: person.id, name: person.name, look: person.look, today: person.days.has(today) ? person.days.get(today) : null, days: person.days, streak: streakOf(person), lead: season[0]?.person.id === person.id && season[0]?.place === 1, crown: lastWinners.has(person.id), you: person.id === me, said: saidTo(me, person.id) }))
         };
       }));
       // Every crew's winner in one notice (they'd replace each other one by one).
@@ -54046,6 +54052,7 @@ __modules["menu-camp.js"] = (() => {
 const { H, SPOTS, drawScene, tentSprite, explorerSprite, flagSprite, fireSprite, petSprite, propSprite } = __modules["camp-art.js"];
 const { BIOMES } = __modules["camp-pixels.js"];
 const { cleanLook } = __modules["look-parts.js"];
+const { stickerCanvas } = __modules["stickers.js"];
 
 const FRAME_MS = 110;
 // drawScene paints its background from x −36 to 348 (art pixels): the menu uses all of it.
@@ -54193,6 +54200,35 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
       ctx.fillRect(left + i * u, top + y * u, u, u);
     }));
   }
+  // A speech bubble on paper, centred on x, its tail's tip at y (CSS px): a pixel sticker and/or
+  // a short message (a crewmate's reaction to your day). Returns its box.
+  const stickerArt = new Map();
+  function bubble(said, x, y) {
+    const z = layout.ch / 900, pad = Math.round(7 * z), fs = Math.max(11, Math.round(13 * z)), s = Math.max(16, Math.round(20 * z));
+    let text = said.message || "";
+    if (text.length > 24) text = `${text.slice(0, 23).trimEnd()}…`;
+    ctx.font = `700 ${fs}px 'Space Grotesk', sans-serif`;
+    const tw = text ? ctx.measureText(text).width : 0, icon = said.sticker ? s : 0;
+    const w = Math.round(pad * 2 + icon + (icon && tw ? pad * 0.8 : 0) + tw), h = Math.round(pad * 2 + Math.max(icon, fs));
+    const tail = Math.round(7 * z), left = Math.round(x - w / 2), top = Math.round(y - tail - h);
+    ctx.fillStyle = "#2a2238";
+    ctx.fillRect(left - 2, top - 2, w + 4, h + 4);
+    ctx.beginPath(); ctx.moveTo(x - tail - 2, top + h); ctx.lineTo(x, y + 2); ctx.lineTo(x + tail + 2, top + h); ctx.fill();
+    ctx.fillStyle = "#f4ead2";
+    ctx.fillRect(left, top, w, h);
+    ctx.beginPath(); ctx.moveTo(x - tail, top + h - 1); ctx.lineTo(x, y - 1); ctx.lineTo(x + tail, top + h - 1); ctx.fill();
+    if (icon) {
+      if (!stickerArt.has(said.sticker)) stickerArt.set(said.sticker, stickerCanvas(said.sticker, 36));
+      ctx.drawImage(stickerArt.get(said.sticker), left + pad, Math.round(top + (h - icon) / 2), icon, icon);
+    }
+    if (text) {
+      ctx.fillStyle = "#2a2238"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.fillText(text, left + pad + icon + (icon ? pad * 0.8 : 0), top + h / 2 + 1);
+    }
+    return { x: left - 2, y: top - 2, w: w + 4, h: h + tail + 4 };
+  }
+  const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
   // A sprite straight onto the screen at K CSS px per art pixel, feet at `feet`.
   function big(sprite, x, feet, K, { flip = false, dark = false } = {}) {
     const box = sprite.bounds(), source = spriteCanvas(sprite, dark);
@@ -54309,13 +54345,41 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     boxes = [...slots].reverse().map(({ person, x, top, bottom, w: bw }) => ({ id: `member:${person.id}`, x: x - bw / 2 - 2, y: top - 12, w: bw + 4, h: bottom - top + 12 }));
     blit(art, look, oy, now);
     const words = scene.words;
-    for (const { person, x, top, bottom } of slots) {
+    // Name tags: first names, cut to 9 letters; one that would touch a tag already placed (left
+    // to right) drops a row, so neighbours never run into each other (15 December 2026, team).
+    ctx.font = `${Math.max(8, Math.round(8 * z))}px ${PIXEL_FONT}`;
+    const tags = [], scores = [];
+    for (const slot of [...slots].sort((p, q) => p.x - q.x)) {
+      const { person, x, bottom } = slot;
+      const first = (person.you ? words.you : String(person.name || "").trim().split(/\s+/)[0]).toUpperCase();
+      const text = (person.lead ? "#1 " : "") + (first.length > 9 ? `${first.slice(0, 8)}…` : first);
+      const px = layout.ox + x * k, pad = Math.round(6 * z), fs = Math.max(8, Math.round(8 * z));
+      const w = ctx.measureText(text).width + pad * 2 + Math.round(6 * z), h = fs + pad * 2 + Math.round(4 * z);
+      let y = oy + bottom * k + Math.round(26 * z);
+      for (let row = 0; row < 3 && tags.some(t => overlaps(t, { x: px - w / 2, y: y - h, w, h })); row++) y += h;
+      tags.push({ x: px - w / 2, y: y - h, w, h });
+      slot.tag = { text, px, y };
+    }
+    for (const { person, x, top, tag: t } of slots) {
       const px = layout.ox + x * k;
       const score = label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      scores.push({ person, px, score });
       if (person.crown) crown(px, score.y);
-      const name = (person.you ? words.you : person.name).toUpperCase();
-      const tag = label((person.lead ? "#1 " : "") + (name.length > 11 ? `${name.slice(0, 10)}…` : name), px, oy + bottom * k + Math.round(26 * z), { size: 8, color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+      const tag = label(t.text, t.px, t.y, { size: 8, color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
       boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
+    }
+    // What a crewmate said to you today, as a speech bubble over their head (nearest the fire
+    // first; one that would cover another's bubble or score is left out).
+    const taken = scores.map(({ score }) => score);
+    for (const { person, px, score } of [...scores].reverse()) {
+      if (!person.said || person.you) continue;
+      const lift = person.crown ? Math.round(18 * layout.ch / 900) : 0;
+      const at = { ...person.said };
+      ctx.save(); ctx.globalAlpha = 0;
+      const box = bubble(at, px, score.y - 4 - lift);
+      ctx.restore();
+      if (box.y < 0 || taken.some(other => other !== score && overlaps(box, other))) continue;
+      taken.push(bubble(at, px, score.y - 4 - lift));
     }
     const rest = (scene.all?.length || 0) - all.length;
     if (rest > 0) label(words.moreN ? words.moreN(rest) : words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" });
