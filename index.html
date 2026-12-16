@@ -3272,7 +3272,6 @@ h1, h2, h3 { font-weight: normal; }
    behind it; over a game the screen gets a dark backdrop of its own. Below the modal
    windows (300), so signing in opens on top of it. */
 .base-camp { position: fixed; inset: 0; z-index: 290; overflow: hidden; }
-.main-menu.is-camp .menu-cabinet,
 .main-menu.is-camp .menu-community-card { opacity: 0; pointer-events: none; }
 
 .camp-page {
@@ -8750,6 +8749,34 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
   #gameView .side-right .sheet-handle { background: var(--paper); }
   #gameView .side-right .sheet-handle span { background: rgba(42, 34, 56, 0.35); }
   #gameView .side-right .give-up { color: var(--muted); }
+}
+
+/* CREW is the Crew screen (16 December 2026, team request: no CREW card with OPEN CREW in
+   between). Crew opened from the menu keeps the DAILY / VERSUS / CREW tabs on top of it, at
+   their own place: the menu's cabinet comes above Crew (below the modal windows at 300) with
+   everything in it hidden but the tabs, and Crew's panel takes the notebook's place. */
+.main-menu.is-camp .menu-cabinet { z-index: 295; pointer-events: none; background: none; }
+.main-menu.is-camp .menu-cabinet::before,
+.main-menu.is-camp .menu-bottom::before,
+.main-menu.is-camp .menu-bottom::after { display: none; }
+.main-menu.is-camp .menu-cabinet > :not(.menu-bottom),
+.main-menu.is-camp .menu-bottom > :not(.menu-dock) { visibility: hidden; }
+.main-menu.is-camp .menu-bottom { background: none !important; box-shadow: none !important; pointer-events: none; }
+.main-menu.is-camp .menu-dock { visibility: visible; pointer-events: auto; }
+/* A player card, a sheet or the friend book over Crew: the tabs step aside. */
+body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .main-menu.is-camp .menu-cabinet { visibility: hidden; }
+body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .main-menu.is-camp .menu-dock { visibility: hidden; }
+/* The tabs are the way out: no ✕ for Crew opened from the menu (Escape still closes it). */
+.main-menu.is-camp ~ #communityModal .crew-close { display: none; }
+@media (min-width: 1000px) {
+  body:has(#mainMenu.is-camp) .crew-panel { top: max(136px, var(--book-top, 0px)); right: 56px; bottom: 32px; }
+}
+@media (min-width: 1000px) and (max-height: 760px) {
+  body:has(#mainMenu.is-camp) .crew-panel { top: max(116px, var(--book-top, 0px)); bottom: 20px; }
+}
+@media (max-width: 999px) {
+  /* On a phone the strap stays at the bottom; Crew's page ends above it. */
+  body:has(#mainMenu.is-camp) .crew-panel { bottom: var(--crew-dock, 84px); }
 }
 
 </style>
@@ -49255,14 +49282,17 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     }
     // Instant, like the other screens (16 November 2026, team request).
     modal.classList.add("is-open");
+    document.dispatchEvent(new CustomEvent("crew-screen", { detail: { open: true, fromMenu } }));
     startFire();
     await rendering;
   }
 
   // Closing: instant, the menu is back with the globe where it was (no fade, no flight).
   // The globe is put back first, so the menu never shows Crew for a frame.
-  async function close() {
+  // quiet: another menu tab is taking over (it picks its own card).
+  async function close({ quiet = false } = {}) {
     if (modal.classList.contains("hidden")) return;
+    const fromMenu = menu.classList.contains("is-camp");
     if (dove) {
       dove = false;
       await globe.riseToMenu(0);
@@ -49274,6 +49304,7 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
     modal.classList.remove("is-open");
     modal.classList.add("hidden");
     menu.classList.remove("is-camp");
+    document.dispatchEvent(new CustomEvent("crew-screen", { detail: { open: false, fromMenu, quiet } }));
     refreshGlance();
   }
 
@@ -61615,14 +61646,40 @@ onLangChange(renderHero);
 // Settings opens the settings window. Only a click moves the camera: pointing at a button
 // doesn't (13 November 2026, team request).
 const dock = document.getElementById("menuDock");
-dock.querySelectorAll("[data-select]").forEach(item => item.addEventListener("click", () => {
+// CREW is the Crew screen itself (16 December 2026, team request: a CREW card with OPEN CREW
+// was a second click for the same thing). Signed in, the tab opens Crew at once, with the
+// three tabs kept on top of it (CSS .main-menu.is-camp); DAILY or VERSUS closes it again.
+// Signed out, CREW still shows the locked card.
+const crewScreenOpen = () => !document.getElementById("communityModal")?.classList.contains("hidden");
+dock.querySelectorAll("[data-select]").forEach(item => item.addEventListener("click", async () => {
   const key = item.dataset.select;
-  // MY TENT and Crew: a second click opens them, like the button on their card.
   if (key === "camp" && !getUser() && hero.key === "camp") return; // locked: never opens Crew
-  if (key === hero.key && (key === "tent" || key === "camp")) { document.getElementById("heroGo").click(); return; }
+  if (key === "tent" && hero.key === "tent") { document.getElementById("heroGo").click(); return; }
+  if (key === "camp" && getUser()) {
+    if (crewScreenOpen()) return;
+    sounds.playClick();
+    selectHero("camp");
+    selectMenuCountry(null);
+    community?.open();
+    return;
+  }
   sounds.playClick();
+  if (crewScreenOpen()) await community?.close({ quiet: true });
   selectHero(key);
 }));
+// Crew opened from the menu some other way (the menu's pill, a crewmate in the scene) is
+// the CREW tab too; closing it (✕, Escape) goes back to DAILY, so the old CREW card with
+// OPEN CREW never shows for a signed-in player.
+document.addEventListener("crew-screen", event => {
+  if (!event.detail?.fromMenu) return;
+  if (event.detail.open && hero.key !== "camp") selectHero("camp");
+  // On a phone Crew's page ends above the strap (and its buckle).
+  if (event.detail.open) requestAnimationFrame(() => {
+    const top = document.getElementById("menuDock").getBoundingClientRect().top;
+    if (top > 0) document.documentElement.style.setProperty("--crew-dock", `${Math.round(window.innerHeight - top + 22)}px`);
+  });
+  if (!event.detail.open && !event.detail.quiet && hero.key === "camp") selectHero("daily");
+});
 
 // Settings: My Tent, your stats, how to play, language and sound. Opened over the menu;
 // the windows it opens come on top of it, and closing them comes back here.
