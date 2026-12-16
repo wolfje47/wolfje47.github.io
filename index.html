@@ -8740,6 +8740,17 @@ select.pick-native { position: absolute !important; width: 1px !important; heigh
 .crew-day-open.is-foot { display: none; }
 #endCrewPage .crew-day-open.is-head { display: none; }
 #endCrewPage .crew-day-open.is-foot { display: block; }
+/* A phone: the bars stuck to the bottom of the round card (the answer field, Pinpoint and
+   Highs & Lows' pick, Rank 'Em's buttons) were still the old dark navy, with ink text on it
+   (16 December 2026, team screenshot). Now plain paper, a soft shadow above. */
+@media (max-width: 760px) {
+  #gameView .side-right .round-view > .guess-entry,
+  #gameView .side-right .pinpoint-pick,
+  #gameView .side-right .rank-actions { background: var(--paper) !important; box-shadow: 0 -10px 12px -6px rgba(60, 40, 15, 0.28) !important; border-top: 1px dashed rgba(42, 34, 56, 0.28) !important; }
+  #gameView .side-right .sheet-handle { background: var(--paper); }
+  #gameView .side-right .sheet-handle span { background: rgba(42, 34, 56, 0.35); }
+  #gameView .side-right .give-up { color: var(--muted); }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -54255,6 +54266,61 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     if (scene.more > 0) boxes.push({ id: "more", screen: true, ...label(words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" }) });
   }
 
+  // Crew open on a computer (15 December 2026, team request: the old screen with everyone round
+  // the fire, but better): the whole crew, up to 8, in an arc round one fire in your background.
+  // The ones nearest the fire stand in front and lowest, the outer ones further back; you just
+  // right of the fire, the others in table order filling outwards, left and right in turn.
+  // Each has their tent behind them, today's score (or NOT YET) over their head and their name
+  // under their feet; the leader gets #1, last week's winner a crown.
+  function drawCrewAll(look, scene, now, oy, [x0, x1]) {
+    const { k, ch } = layout, z = ch / 900;
+    const w = x1 - x0, mid = x0 + w / 2;
+    const frame = Math.floor(now / 160), slow = Math.floor(now / 500) % 2;
+    const all = (scene.all?.length ? scene.all : scene.members).slice(0, 8);
+    const you = all.find(person => person.you), others = all.filter(person => !person.you);
+    const n = all.length, reach = Math.min(0.46, 0.13 + n * 0.045);
+    const steps = Math.max(1, Math.ceil(n / 2));
+    const at = j => 0.1 + (reach - 0.1) * (steps > 1 ? j / (steps - 1) : 0);
+    const placed = [];
+    // Right of the fire: you first, then every other one; left: the rest.
+    const right = you ? [you] : [], left = [];
+    others.forEach((person, i) => ((i % 2 === (you ? 0 : 1)) ? left : right).push(person));
+    right.forEach((person, j) => placed.push({ person, at: at(j) }));
+    left.forEach((person, j) => placed.push({ person, at: -at(j) }));
+    const a = background(art, look, now);
+    // Tents behind, spread over the row in the same left-to-right order as their owners.
+    [...placed].sort((p, q) => p.at - q.at).forEach(({ person, at: where }) => {
+      const sprite = tentSprite(person.look, frame), box = sprite.bounds();
+      put(a, sprite, Math.round(mid + w * where * 1.05 - box.x - box.w / 2), 126 - Math.round(Math.abs(where) * 14));
+    });
+    const fire = fireSprite(frame), fireBox = fire.bounds();
+    const slots = placed.sort((p, q) => Math.abs(q.at) - Math.abs(p.at)).map(({ person, at: where }) => {
+      const x = mid + w * where, bottom = 163 - Math.round(Math.abs(where) * 22);
+      const sprite = explorerSprite(person.look.explorer, { pose: person.you ? "wave" : "idle", frame: Math.floor(now / 400), blink: (Math.floor(now / 100 + x) % 34) === 0 });
+      const box = sprite.bounds(), ex0 = Math.round(x - box.x - box.w / 2);
+      if (hasPet(person.look)) {
+        const pet = petSprite(person.look.pet, slow), pb = pet.bounds(), outside = where < 0;
+        put(a, pet, outside ? ex0 + box.x - pb.w + 4 - pb.x : ex0 + box.x + box.w - 4 - pb.x, bottom, !outside);
+      }
+      put(a, sprite, ex0, bottom);
+      return { person, x, top: bottom - sprite.h + 2 + box.y, bottom, w: box.w };
+    });
+    put(a, fire, Math.round(mid - fireBox.x - fireBox.w / 2), 165);
+    boxes = [...slots].reverse().map(({ person, x, top, bottom, w: bw }) => ({ id: `member:${person.id}`, x: x - bw / 2 - 2, y: top - 12, w: bw + 4, h: bottom - top + 12 }));
+    blit(art, look, oy, now);
+    const words = scene.words;
+    for (const { person, x, top, bottom } of slots) {
+      const px = layout.ox + x * k;
+      const score = label(person.today === null ? words.notYet : person.today, px, oy + top * k - Math.round(8 * z), { color: person.you ? "#ffd45c" : person.today === null ? "#b9c2dd" : "#ffffff" });
+      if (person.crown) crown(px, score.y);
+      const name = (person.you ? words.you : person.name).toUpperCase();
+      const tag = label((person.lead ? "#1 " : "") + (name.length > 11 ? `${name.slice(0, 10)}…` : name), px, oy + bottom * k + Math.round(26 * z), { size: 8, color: person.you ? "#12060a" : "#ffffff", plate: person.you ? "#ffd45c" : "rgba(8, 10, 24, 0.85)" });
+      boxes.push({ id: `member:${person.id}`, screen: true, ...tag });
+    }
+    const rest = (scene.all?.length || 0) - all.length;
+    if (rest > 0) label(words.moreN ? words.moreN(rest) : words.more, layout.ox + (x1 - 20) * k, oy + 52 * k, { size: 8, color: "#b9c2dd" });
+  }
+
   // CREW on a phone: this week's top 3 in columns, the leader just left of the fire; if you
   // aren't in the top 3, you stand small at the back on the right. Names are first names,
   // cut to their column so no tag runs into the next; +N MORE sits under the header.
@@ -54449,7 +54515,7 @@ function createMenuCamp(canvas, { getLook, feetY, topY = () => 64, campRight = (
     // Items stay on the drawing itself (past it they were cut off on a wide screen).
     const view = [Math.ceil(36 * (ch / 900) / k), Math.min(AW - LEFT - 4, Math.floor(right / k))];
     const scene = getScene();
-    if (scene.kind === "crew" && scene.members?.length) drawCrew(look, scene, now, oy, view);
+    if (scene.kind === "crew" && scene.members?.length) (scene.inCrew ? drawCrewAll : drawCrew)(look, scene, now, oy, view);
     else if (scene.kind === "versus") drawVersus(look, scene, now, oy, view, right, feet);
     else drawCamp(look, now, oy, view);
   }
@@ -62817,7 +62883,15 @@ let duelDoneSeen = null;
 // Your tent changed (My tent) while you wait: the others get the new one.
 onBaseChange(() => { if (duel.inLobby()) { renderHero(); setTimeout(() => duel.refreshTent(), 1500); } });
 // Challenge links (challenge.js): made on the end screen, taken from ?challenge=CODE.
-crewCard = initCrewCard({ syncDay: syncDayToAccount, openCrew: groupId => community?.open(groupId), myLook: getTentLook });
+// From the end screen, Crew opens from the menu (home first), so it has the camp scene with
+// the whole crew round the fire behind it (15 December 2026, team request).
+crewCard = initCrewCard({ syncDay: syncDayToAccount, myLook: getTentLook, openCrew: groupId => {
+  const end = document.getElementById("victoryModal");
+  if (end && !end.classList.contains("hidden")) {
+    end.querySelector(".home-button")?.click();
+    setTimeout(() => community?.open(groupId), 450);
+  } else community?.open(groupId);
+} });
 challenges = initChallenges({
   mainMode: MAIN_MODE,
   dayName: dateKey => t("common.day", { n: getPuzzleNumber(dateKey) }),
