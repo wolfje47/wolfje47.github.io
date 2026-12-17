@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.EXPEDITION_SITE = "game";</script>
+<script>window.EXPEDITION_SITE = "game"; window.EXPEDITION_BUILD = "12650a3-mxrn71h5";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -56832,14 +56832,34 @@ const today = toUtcDateKey(new Date());
 // A page left open past midnight UTC (phones keep tabs for days) would still play, save and
 // count the streak for yesterday. Outside a game the page reloads on the new date; in a game
 // it reloads when you're back in the menu (`showMenuGlobe` calls `dateMovedOn`).
+// The same for a newer version of the game online (17 December 2026: the team played a duel
+// on a page loaded before a release and saw none of it; GitHub Pages lets browsers keep the
+// page 10 minutes, and phones keep tabs open for days). The published page knows its build
+// (window.EXPEDITION_BUILD, set by tools/publish-share.mjs) and asks version.json, past every
+// cache, which build is online: on coming back to the tab, every 5 minutes and right away.
+// Never in a game, a Versus match or a lobby.
+let newerBuild = false;
+async function checkForUpdate() {
+  const mine = window.EXPEDITION_BUILD;
+  if (!mine || newerBuild) return;
+  try {
+    const response = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const { build } = await response.json();
+    if (build && build !== mine) { newerBuild = true; dateMovedOn(); }
+  } catch {}
+}
 function dateMovedOn() {
-  if (toUtcDateKey(new Date()) === today) return false;
+  if (toUtcDateKey(new Date()) === today && !newerBuild) return false;
   if (isGameViewVisible) return false;
+  if (duel?.isOpen?.() || duel?.inLobby?.()) return false;
   location.reload();
   return true;
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) dateMovedOn(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { dateMovedOn(); checkForUpdate(); } });
 setInterval(dateMovedOn, 60 * 1000);
+setInterval(checkForUpdate, 5 * 60 * 1000);
+setTimeout(checkForUpdate, 4000);
 // The playtest (playtest.js), set up once the menu and archive exist; null when it's off.
 let playtest = null;
 
