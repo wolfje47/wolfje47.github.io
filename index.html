@@ -1841,7 +1841,7 @@ h1, h2, h3 { font-weight: normal; }
 /* Archive calendar: a row per week (Monday to Sunday) and its stamp, under month headers. */
 .archive-calendar { min-height: 0; padding-right: 0.25rem; overflow-y: auto; scrollbar-width: thin; }
 .calendar { display: grid; gap: 6px; max-width: 520px; }
-.calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 5px; }
+.calendar-week { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; gap: 5px; }
 .calendar-weekdays span { color: var(--faint); font: 9px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: uppercase; text-align: center; }
 
 .calendar-month { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-top: 0.5rem; padding: 0.55rem 0.7rem; border: 1px solid var(--glass-line-soft); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
@@ -8803,10 +8803,17 @@ body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .ma
 .duel-pin-away { color: var(--nb-ink-soft, #4f4558); font: 700 30px/1.1 var(--font-mono, "Space Mono", monospace); }
 .duel-pin-show.is-landed .duel-pin-away { color: var(--ink-acc, #6a34b8); }
 @media (max-width: 760px) { .duel-pin-away { font-size: 24px; } }
-/* Seven reaction stickers since the crying face (17 December 2026): one row, also on a phone. */
-.crew-react-stickers { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); }
+/* Eight reaction stickers since the crying face and thumbs down (17 December 2026): one row, also on a phone. */
+.crew-react-stickers { display: grid; grid-template-columns: repeat(8, minmax(0, 52px)); }
 .crew-react-sticker { width: auto; aspect-ratio: 1; }
-@media (max-width: 760px) { .crew-react-stickers { gap: 5px; grid-template-columns: repeat(7, minmax(0, 1fr)); } .crew-react-sticker { height: auto; } .crew-react-sticker canvas { width: 70% !important; height: auto !important; } }
+@media (max-width: 760px) { .crew-react-stickers { gap: 5px; grid-template-columns: repeat(8, minmax(0, 1fr)); } .crew-react-sticker { height: auto; } .crew-react-sticker canvas { width: 70% !important; height: auto !important; } }
+/* Eight Versus stickers since the thumbs down (17 December 2026): on a phone they share the
+   row evenly instead of running wider than the sheet. */
+@media (max-width: 760px) {
+  .duel-stickers:not(.is-tray) { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .duel-stickers:not(.is-tray) .duel-sticker { width: auto; height: auto; aspect-ratio: 1; }
+  .duel-stickers:not(.is-tray) .duel-sticker canvas { width: 72% !important; height: auto !important; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -11252,6 +11259,7 @@ const EN = {
   "react.bullseye": "GG",
   "react.salute": "Crown",
   "react.cry": "So sad",
+  "react.down": "Thumbs down",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels start once your crew has two people: one rival a week.",
   "duels.resting": "You rest this week (an odd number in the crew). Next week you get a rival.",
@@ -11847,6 +11855,7 @@ const EN = {
   "duel.tuckHide": "SEE THE GLOBE",
   "duel.tuckShow": "SHOW THE ROUND",
   "duel.sticker.thumbs": "Nice one",
+  "duel.sticker.down": "Nope",
   "duel.sticker.crown": "Bow down",
   "duel.less": "Less",
   "duel.unknownCountry": "That isn't one of the game's countries.",
@@ -13643,6 +13652,7 @@ const NL = {
   "react.bullseye": "GG",
   "react.salute": "Kroon",
   "react.cry": "Zo jammer",
+  "react.down": "Duim omlaag",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels beginnen zodra je crew twee mensen heeft: elke week één rivaal.",
   "duels.resting": "Je rust deze week (een oneven aantal in de crew). Volgende week krijg je een rivaal.",
@@ -14268,6 +14278,7 @@ const NL = {
   "duel.tuckHide": "ZIE DE GLOBE",
   "duel.tuckShow": "TOON DE RONDE",
   "duel.sticker.thumbs": "Mooi zo",
+  "duel.sticker.down": "Nee hoor",
   "duel.sticker.crown": "Buig maar",
   "duel.less": "Minder",
   "duel.unknownCountry": "Dat is geen van de landen in het spel.",
@@ -29918,7 +29929,7 @@ const DUEL_ROUNDS = ["highs", "pin", "bid", "guess", "iceberg"];
 // Reactions (30 November 2026, team request): pixel stickers players send each other during a
 // round's result and on the end screen. At most EMOTE_LIMIT per player per round (and on the
 // end screen), and not two within EMOTE_GAP_MS; the last EMOTE_KEEP stay in the state.
-const DUEL_STICKERS = ["gg", "fire", "lol", "wow", "cry", "thumbs", "crown"];
+const DUEL_STICKERS = ["gg", "fire", "lol", "wow", "cry", "thumbs", "down", "crown"];
 const EMOTE_LIMIT = 4;
 const EMOTE_GAP_MS = 1200;
 const EMOTE_KEEP = 24;
@@ -48077,7 +48088,8 @@ __modules["stickers.js"] = (() => {
 // game). 16 x 16 art pixels each, with a dark outline added around them, drawn on a canvas at
 // a whole number of screen pixels per art pixel so they stay sharp. The ids are the ones the
 // referee accepts (DUEL_STICKERS in duel-rules.js). The crying face came on 17 December
-// 2026 (team request), in Versus and in Crew's reactions.
+// 2026 (team request), in Versus and in Crew's reactions; the thumbs down (down) the
+// same day, next to the thumbs up.
 
 const PALETTE = {
   Y: "#ffd45c", L: "#fff2a8", G: "#d9a441", O: "#ff8a3c", R: "#ff4d5e", W: "#ffffff",
@@ -48191,6 +48203,24 @@ const ART = {
     "..YCCBYYYYBCCY..",
     "...CCYYYYYYCC...",
     "...CC.YYYY.CC...",
+    "................",
+    "................"
+  ],
+  down: [
+    "................",
+    "................",
+    "CCC.SSSSSSSSS...",
+    "CCCSSSSSSSSSS...",
+    "CCCSSSSSSSSSSs..",
+    "CCCSSSSSSSSSSS..",
+    "CCCSSSSSSSSSSs..",
+    "CCCSSSSSSSSSSS..",
+    "CCCSSSSSSSSSSs..",
+    "...SSSSSSSSSSS..",
+    "....SSSS........",
+    ".....SSS........",
+    ".....SSS........",
+    "......SS........",
     "................",
     "................"
   ],
@@ -50369,8 +50399,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   // the server, is_clean in supabase/social.sql).
   // The six reactions (their ids are what the server stores) drawn as the pixel stickers of
   // Versus (15 December 2026, team request: no emoji, the same stickers as in the game).
-  // The crying face (cry) came on 17 December 2026 (team request).
-  const STICKERS = { fire: "fire", clap: "thumbs", wow: "wow", lol: "lol", cry: "cry", bullseye: "gg", salute: "crown" };
+  // The crying face (cry) and the thumbs down (down) came on 17 December 2026 (team request).
+  const STICKERS = { fire: "fire", clap: "thumbs", down: "down", wow: "wow", lol: "lol", cry: "cry", bullseye: "gg", salute: "crown" };
   const stickerOf = (key, size = 18, className = "crew-sticker") => (STICKERS[key] ? stickerCanvas(STICKERS[key], size, className) : document.createTextNode(""));
   let reactions = { day: null, list: [] };
   async function loadReactions(force = false) {
