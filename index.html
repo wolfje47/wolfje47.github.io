@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.EXPEDITION_SITE = "game"; window.EXPEDITION_BUILD = "12650a3-mxrn71h5";</script>
+<script>window.EXPEDITION_SITE = "game"; window.EXPEDITION_BUILD = "ae1fa81-mxrn93qr";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -56846,14 +56846,22 @@ async function checkForUpdate() {
     const response = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) return;
     const { build } = await response.json();
-    if (build && build !== mine) { newerBuild = true; dateMovedOn(); }
+    // Once per release: a cache that still hands out the old page must not reload it forever.
+    if (build && build !== mine && sessionStorage.getItem(RELOADED_FOR) !== build) { newerBuild = build; dateMovedOn(); }
   } catch {}
 }
+const RELOADED_FOR = "daily-geography:reloaded-for:v1";
 function dateMovedOn() {
   if (toUtcDateKey(new Date()) === today && !newerBuild) return false;
   if (isGameViewVisible) return false;
   if (duel?.isOpen?.() || duel?.inLobby?.()) return false;
-  location.reload();
+  if (newerBuild) {
+    // A new address (?v=…) so no cache can hand back the old page; the rest of the address stays.
+    try { sessionStorage.setItem(RELOADED_FOR, newerBuild); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set("v", newerBuild);
+    location.replace(url);
+  } else location.reload();
   return true;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { dateMovedOn(); checkForUpdate(); } });
