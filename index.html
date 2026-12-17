@@ -8779,6 +8779,35 @@ body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .ma
   body:has(#mainMenu.is-camp) .crew-panel { bottom: var(--crew-dock, 84px); }
 }
 
+/* Versus on a phone: the sheet drops down (17 December 2026, team request: with the sheet
+   up the globe was hard to see in Highs & Lows, Drop a Pin and Bid It). A handle at the top
+   of the sheet (tap or swipe it); dropped down, only the handle, the main button and what
+   is marked duel-keep stay (duel-view.js setTucked). */
+.duel-tuck { display: none; }
+@media (max-width: 760px) {
+  .duel-view[data-globe="on"]:is([data-phase="play"], [data-phase="name"], [data-phase="reveal"]) .duel-panel > .duel-tuck {
+    display: grid; justify-items: center; gap: 6px; margin: -10px -16px -2px; padding: 4px 16px 6px;
+    border: 0; background: none; box-shadow: none; color: var(--ink-acc, #6a34b8);
+    font: 9px/1.2 "Press Start 2P", monospace; letter-spacing: var(--ls-pixel); cursor: pointer; touch-action: none;
+  }
+  .duel-tuck-grip { display: block; width: 44px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.45; }
+  .duel-tuck-label::after { content: ""; display: inline-block; margin-left: 8px; vertical-align: 1px; border: 5px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+  .duel-view.is-tucked .duel-tuck-label::after { border-top-width: 0; border-bottom: 5px solid currentColor; vertical-align: 2px; }
+  .duel-view.is-tucked .duel-panel > :not(.duel-tuck):not(.duel-go):not(.duel-keep) { display: none !important; }
+  .duel-view.is-tucked .duel-panel { gap: 8px; }
+}
+
+/* Versus, Drop a Pin: the place drawn in like Daily's reveal (17 December 2026). */
+.duel-pin-show { display: grid; justify-items: center; gap: 6px; padding: 12px 14px 14px; border: 2px solid var(--nb-ink, #2a2238); border-radius: 4px; background: #efe4c6; box-shadow: 3px 3px 0 var(--nb-ink, #2a2238); text-align: center; }
+.duel-pin-place { color: var(--nb-ink, #2a2238); font: 700 18px/1.3 var(--font-body, "Space Grotesk", sans-serif); }
+.duel-pin-away { color: var(--nb-ink-soft, #4f4558); font: 700 30px/1.1 var(--font-mono, "Space Mono", monospace); }
+.duel-pin-show.is-landed .duel-pin-away { color: var(--ink-acc, #6a34b8); }
+@media (max-width: 760px) { .duel-pin-away { font-size: 24px; } }
+/* Seven reaction stickers since the crying face (17 December 2026): one row, also on a phone. */
+.crew-react-stickers { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); }
+.crew-react-sticker { width: auto; aspect-ratio: 1; }
+@media (max-width: 760px) { .crew-react-stickers { gap: 5px; grid-template-columns: repeat(7, minmax(0, 1fr)); } .crew-react-sticker { height: auto; } .crew-react-sticker canvas { width: 70% !important; height: auto !important; } }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -11222,6 +11251,7 @@ const EN = {
   "react.lol": "Ha!",
   "react.bullseye": "GG",
   "react.salute": "Crown",
+  "react.cry": "So sad",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels start once your crew has two people: one rival a week.",
   "duels.resting": "You rest this week (an odd number in the crew). Next week you get a rival.",
@@ -11813,6 +11843,9 @@ const EN = {
   "duel.sticker.fire": "On fire",
   "duel.sticker.lol": "Ha!",
   "duel.sticker.wow": "Wow",
+  "duel.sticker.cry": "So sad",
+  "duel.tuckHide": "SEE THE GLOBE",
+  "duel.tuckShow": "SHOW THE ROUND",
   "duel.sticker.thumbs": "Nice one",
   "duel.sticker.crown": "Bow down",
   "duel.less": "Less",
@@ -11836,6 +11869,9 @@ const EN = {
   "duel.pinPeek": "Everyone's pins",
   "duel.pinPlaced": "Pin placed",
   "duel.showPlace": "SHOW THE PLACE ›",
+  "duel.pinPlace": "Here it is",
+  "duel.skip": "SKIP",
+  "duel.seeScores": "SEE THE SCORES ›",
   "duel.noAnswer": "No answer",
   "duel.km": "{km} {unit} away",
   "duel.guessed": n => `Guessed ${n.value}: ${n.n} ${Number(n.n) === 1 ? "country" : "countries"} in between`,
@@ -13606,6 +13642,7 @@ const NL = {
   "react.lol": "Haha!",
   "react.bullseye": "GG",
   "react.salute": "Kroon",
+  "react.cry": "Zo jammer",
   "duels.tab": "DUELS",
   "duels.needTwo": "Duels beginnen zodra je crew twee mensen heeft: elke week één rivaal.",
   "duels.resting": "Je rust deze week (een oneven aantal in de crew). Volgende week krijg je een rivaal.",
@@ -14227,6 +14264,9 @@ const NL = {
   "duel.sticker.fire": "In vuur en vlam",
   "duel.sticker.lol": "Haha!",
   "duel.sticker.wow": "Wauw",
+  "duel.sticker.cry": "Zo jammer",
+  "duel.tuckHide": "ZIE DE GLOBE",
+  "duel.tuckShow": "TOON DE RONDE",
   "duel.sticker.thumbs": "Mooi zo",
   "duel.sticker.crown": "Buig maar",
   "duel.less": "Minder",
@@ -14250,6 +14290,9 @@ const NL = {
   "duel.pinPeek": "Ieders speld",
   "duel.pinPlaced": "Speld gezet",
   "duel.showPlace": "TOON DE PLEK ›",
+  "duel.pinPlace": "Hier is het",
+  "duel.skip": "OVERSLAAN",
+  "duel.seeScores": "BEKIJK DE SCORES ›",
   "duel.noAnswer": "Geen antwoord",
   "duel.km": "{km} {unit} ernaast",
   "duel.guessed": n => `Gok ${n.value}: ${n.n} ${Number(n.n) === 1 ? "land" : "landen"} ertussen`,
@@ -29875,7 +29918,7 @@ const DUEL_ROUNDS = ["highs", "pin", "bid", "guess", "iceberg"];
 // Reactions (30 November 2026, team request): pixel stickers players send each other during a
 // round's result and on the end screen. At most EMOTE_LIMIT per player per round (and on the
 // end screen), and not two within EMOTE_GAP_MS; the last EMOTE_KEEP stay in the state.
-const DUEL_STICKERS = ["gg", "fire", "lol", "wow", "thumbs", "crown"];
+const DUEL_STICKERS = ["gg", "fire", "lol", "wow", "cry", "thumbs", "crown"];
 const EMOTE_LIMIT = 4;
 const EMOTE_GAP_MS = 1200;
 const EMOTE_KEEP = 24;
@@ -39060,26 +39103,42 @@ class PixelGlobe {
     this.requestRender();
   }
 
-  // `upTo` (0–1) draws only the first part of the line, for drawing it in.
-  setGuessPath(points, { upTo = 1 } = {}) {
-    if (upTo < 1 && points.length === 2) {
-      const a = this.latLonToVector3(points[0].lat, points[0].lon).normalize();
-      const b = this.latLonToVector3(points[1].lat, points[1].lon).normalize();
-      const angle = Math.acos(THREE.MathUtils.clamp(a.dot(b), -1, 1));
-      const end = angle < 1e-4 ? b : a.clone().multiplyScalar(Math.sin((1 - upTo) * angle) / Math.sin(angle)).addScaledVector(b, Math.sin(upTo * angle) / Math.sin(angle));
-      points = [points[0], this.vectorToLatLon(end)];
-    }
+  // `upTo` (0–1) draws only the first part of the line, for drawing it in. With `pairs`
+  // the points are pairs [from, to, from, to, …], each its own line (Versus: a line from
+  // every pin to the place, all drawing in at once).
+  setGuessPath(points, { upTo = 1, pairs = false } = {}) {
     this.guessPathPoints = points;
+    this.guessPathOptions = { upTo, pairs };
     this.guessPathZoom = this.getZoomFactor();
     if (this.guessPath) {
       this.globeGroup.remove(this.guessPath);
-      this.guessPath.geometry.dispose();
-      this.guessPath.material.dispose();
+      this.guessPath.traverse(node => { node.geometry?.dispose(); node.material?.dispose(); });
       this.guessPath = null;
     }
     this.requestRender();
     if (points.length < 2) return;
+    const partway = (from, to) => {
+      if (upTo >= 1) return to;
+      const a = this.latLonToVector3(from.lat, from.lon).normalize();
+      const b = this.latLonToVector3(to.lat, to.lon).normalize();
+      const angle = Math.acos(THREE.MathUtils.clamp(a.dot(b), -1, 1));
+      if (angle < 1e-4) return to;
+      const end = a.clone().multiplyScalar(Math.sin((1 - upTo) * angle) / Math.sin(angle)).addScaledVector(b, Math.sin(upTo * angle) / Math.sin(angle));
+      return this.vectorToLatLon(end);
+    };
+    let chains;
+    if (pairs) {
+      chains = [];
+      for (let i = 0; i + 1 < points.length; i += 2) chains.push([points[i], partway(points[i], points[i + 1])]);
+    } else chains = [upTo < 1 && points.length === 2 ? [points[0], partway(points[0], points[1])] : points];
+    const group = new THREE.Group();
+    chains.forEach(chain => { const mesh = this.pathMesh(chain); if (mesh) group.add(mesh); });
+    this.guessPath = group;
+    this.globeGroup.add(group);
+  }
 
+  // One yellow tube along great circles through `points`.
+  pathMesh(points) {
     const radius = PATH_RADIUS;
     const vectors = points.map(point => this.latLonToVector3(point.lat, point.lon, radius).normalize());
     const vertices = [];
@@ -39103,6 +39162,7 @@ class PixelGlobe {
         vertices.push(point.normalize().multiplyScalar(radius));
       }
     }
+    if (vertices.length < 2) return null;
 
     const curve = new THREE.CatmullRomCurve3(vertices);
     // Thinner when zoomed in, so the path keeps about the same width on screen.
@@ -39113,9 +39173,9 @@ class PixelGlobe {
       transparent: true,
       opacity: 0.98
     });
-    this.guessPath = new THREE.Mesh(geometry, material);
-    this.guessPath.renderOrder = 3;
-    this.globeGroup.add(this.guessPath);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.renderOrder = 3;
+    return mesh;
   }
 
   rotateTo(lat, lon, duration = 1200) {
@@ -39285,7 +39345,7 @@ class PixelGlobe {
     // changed by more than 15% since they were last built.
     const zoom = this.getZoomFactor();
     const isStale = builtAt => Math.abs(zoom - builtAt) / builtAt > 0.15;
-    if (this.guessPathPoints?.length > 1 && isStale(this.guessPathZoom)) this.setGuessPath(this.guessPathPoints);
+    if (this.guessPathPoints?.length > 1 && isStale(this.guessPathZoom)) this.setGuessPath(this.guessPathPoints, this.guessPathOptions);
     if (this.highlights.length && isStale(this.highlightZoom)) this.setHighlights(this.highlights);
     this.detailTiles.update(performance.now());
     const tilesFading = this.detailTiles.animate();
@@ -48016,7 +48076,8 @@ __modules["stickers.js"] = (() => {
 // Pixel stickers for reactions in Versus (30 November 2026, team request: no emoji in the
 // game). 16 x 16 art pixels each, with a dark outline added around them, drawn on a canvas at
 // a whole number of screen pixels per art pixel so they stay sharp. The ids are the ones the
-// referee accepts (DUEL_STICKERS in duel-rules.js).
+// referee accepts (DUEL_STICKERS in duel-rules.js). The crying face came on 17 December
+// 2026 (team request), in Versus and in Crew's reactions.
 
 const PALETTE = {
   Y: "#ffd45c", L: "#fff2a8", G: "#d9a441", O: "#ff8a3c", R: "#ff4d5e", W: "#ffffff",
@@ -48112,6 +48173,24 @@ const ART = {
     "CCCSSSSSSSSSS...",
     "CCC.SSSSSSSSS...",
     "................",
+    "................",
+    "................"
+  ],
+  cry: [
+    "................",
+    ".....YYYYYY.....",
+    "...YYYYYYYYYY...",
+    "..YYYYYYYYYYYY..",
+    ".YYYYYBYYBYYYYY.",
+    ".YYYBBYYYYBBYYY.",
+    ".YYBBBYYYYBBBYY.",
+    ".YYCCYYYYYYCCYY.",
+    ".YYCCYYYYYYCCYY.",
+    ".YYCCYYBBYYCCYY.",
+    "..YCCYBYYBYCCY..",
+    "..YCCBYYYYBCCY..",
+    "...CCYYYYYYCC...",
+    "...CC.YYYY.CC...",
     "................",
     "................"
   ],
@@ -50290,7 +50369,8 @@ function initializeCommunity({ globe, getDays, today, dayLabel, getOrigin = null
   // the server, is_clean in supabase/social.sql).
   // The six reactions (their ids are what the server stores) drawn as the pixel stickers of
   // Versus (15 December 2026, team request: no emoji, the same stickers as in the game).
-  const STICKERS = { fire: "fire", clap: "thumbs", wow: "wow", lol: "lol", bullseye: "gg", salute: "crown" };
+  // The crying face (cry) came on 17 December 2026 (team request).
+  const STICKERS = { fire: "fire", clap: "thumbs", wow: "wow", lol: "lol", cry: "cry", bullseye: "gg", salute: "crown" };
   const stickerOf = (key, size = 18, className = "crew-sticker") => (STICKERS[key] ? stickerCanvas(STICKERS[key], size, className) : document.createTextNode(""));
   let reactions = { day: null, list: [] };
   async function loadReactions(force = false) {
@@ -51910,6 +51990,13 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   function fillPanel(...parts) {
     // During a match the round always ends with the way out.
     if (match && ["pick", "intro", "play", "bid", "name", "reveal"].includes(state()?.phase) && parts.length) parts = [...parts, leaveRow()];
+    // On a phone, a round on the globe starts with the handle that drops the sheet down.
+    if (tuckable() && parts.length) {
+      const s = state();
+      const key = `${match.id}:${s.round}:${s.phase}`;
+      if (tuckedFor !== key) { tuckedFor = key; if (tucked) setTucked(false); }
+      parts = [tuck, ...parts];
+    } else if (tucked) setTucked(false);
     const focused = document.activeElement;
     const keep = focused && focused !== document.body && parts.find(part => part.parentNode === panel && part.contains(focused));
     if (!keep) { panel.replaceChildren(...parts); return; }
@@ -51918,6 +52005,39 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     keep.before(...parts.slice(0, at));
     keep.after(...parts.slice(at + 1));
   }
+  // The sheet on a phone drops down to a strip (17 December 2026, team request: with the
+  // sheet up you could hardly see the globe in Highs & Lows, Drop a Pin and Bid It). The
+  // strip keeps its handle, the round's main button and what is marked duel-keep (your pick,
+  // the naming box). Tap or swipe the handle; a new round or phase brings the sheet back up.
+  let tucked = false;
+  let tuckedFor = null;
+  const tuck = el("button", "duel-tuck");
+  tuck.type = "button";
+  const tuckable = () => match && view.dataset.globe === "on" && ["play", "name", "reveal"].includes(state()?.phase);
+  function setTucked(on) {
+    tucked = on;
+    view.classList.toggle("is-tucked", on);
+    tuck.setAttribute("aria-expanded", String(!on));
+    tuck.replaceChildren(el("i", "duel-tuck-grip"), el("span", "duel-tuck-label", t(on ? "duel.tuckShow" : "duel.tuckHide")));
+    requestAnimationFrame(frameGlobe);
+  }
+  setTucked(false);
+  let tuckY = null, tuckSwiped = false;
+  tuck.addEventListener("pointerdown", event => { tuckY = event.clientY; tuckSwiped = false; });
+  tuck.addEventListener("pointermove", event => {
+    if (tuckY == null || tuckSwiped) return;
+    const dy = event.clientY - tuckY;
+    if (Math.abs(dy) < 24) return;
+    tuckSwiped = true;
+    if ((dy > 0) !== tucked) { sounds.playClick(); setTucked(dy > 0); }
+  });
+  ["pointerup", "pointercancel"].forEach(type => tuck.addEventListener(type, () => { tuckY = null; }));
+  tuck.addEventListener("click", () => {
+    if (tuckSwiped) { tuckSwiped = false; return; }
+    sounds.playClick();
+    setTucked(!tucked);
+  });
+
   function render() {
     if (!open) return;
     renderTop();
@@ -52361,7 +52481,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     const locked = s.locked[me()];
     const parts = [head(roundKicker(), t(`duel.task.${round.style}`)), questionBlock(round)];
     if (locked) {
-      parts.push(lockedNote());
+      parts.push(keep(lockedNote()));
       fillPanel(...parts);
       return;
     }
@@ -52416,6 +52536,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       const picked = local.iso && COUNTRY.get(local.iso);
       const chips = el("div", "duel-chips");
       if (picked) chips.append(chip(picked, "is-start"));
+      keep(chips);
       go.disabled = !local.iso || !ready;
       parts.push(el("p", "duel-hint", t(picked ? "duel.highsPicked" : "duel.highsHint")), chips, countryEntry(country => pickHighs(country), t("duel.orType"), !ready, () => lockIn()), go);
     } else if (round.style === "iceberg") {
@@ -52433,6 +52554,9 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     parts.push(el("p", "duel-fine is-last-counts", t("duel.lastCounts")));
     fillPanel(...parts);
   }
+
+  // Stays in view when the sheet is dropped down on a phone.
+  function keep(node) { node.classList.add("duel-keep"); return node; }
 
   function chip(country, className = "") {
     const node = el("span", `duel-chip ${className}`.trim());
@@ -52795,8 +52919,8 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
     parts.push(hero);
     if (mine) {
       parts.push(el("p", "duel-hint", t("duel.nameHint", { n: BID_STRIKES })));
-      parts.push(countryEntry(nameCountry, t("duel.typeName"), !ready));
-    } else parts.push(el("p", "duel-wait", t("duel.watchNaming")));
+      parts.push(keep(countryEntry(nameCountry, t("duel.typeName"), !ready)));
+    } else parts.push(keep(el("p", "duel-wait", t("duel.watchNaming"))));
     fillPanel(...parts);
   }
 
@@ -53070,6 +53194,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   }
 
   let pinStage = null;
+  let pinShown = null; // the round whose finished pins and lines are drawn
   let pinTimer = 0;
   const PIN_PEEK_MS = 2600;
   function showPinPlace() {
@@ -53083,7 +53208,78 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
   function pinPeeking() {
     const s = state();
     if (s?.phase !== "reveal" || s.rounds[s.round]?.style !== "pin") return false;
-    return revealPlayed !== `${match.id}:${s.round}` || pinStage === "pins";
+    return revealPlayed !== `${match.id}:${s.round}` || ["pins", "place", "drawing"].includes(pinStage);
+  }
+
+  // Drop a Pin's place, played like Daily's reveal (17 December 2026, team request): the
+  // green pin lands, the globe frames every pin and the place, a line draws from each pin to
+  // it while your distance counts up, then (a tap, or by itself after PIN_LANDED_MS) the
+  // scores. The card is kept across live redraws.
+  let pinShow = null;
+  const PIN_LINE_MS = 1100, PIN_LANDED_MS = 2600;
+  function stopPinShow() {
+    if (!pinShow) return;
+    cancelAnimationFrame(pinShow.frame);
+    clearTimeout(pinShow.timer);
+    pinShow = null;
+  }
+  function startPinShow(round) {
+    stopPinShow();
+    const s = state();
+    const r = round.result;
+    const key = `${match.id}:${s.round}`;
+    const pins = [me(), ...others()].filter(who => r[who]?.pin);
+    const target = { lat: r.answer.lat, lon: r.answer.lon };
+    const path = pins.flatMap(who => [r[who].pin, target]);
+    const mine = r[me()];
+    const away = mine?.pin ? distance(mine.km) : null;
+    const source = Array.isArray(r.source) ? r.source[0] : r.source;
+    const card = el("div", "duel-pin-show");
+    const awayText = el("strong", "duel-pin-away", away ? t("pin.away", { n: num(0), unit: away.unit }) : t("duel.noAnswer"));
+    card.append(el("span", "duel-kicker", t("pin.result")), el("strong", "duel-pin-place", source?.article || round.question.text || ""), awayText);
+    const show = { key, card, frame: 0, timer: 0, landed: false };
+    const still = () => pinShow === show && state()?.phase === "reveal" && `${match.id}:${state().round}` === key;
+    const finish = () => {
+      if (pinShow !== show) return;
+      const current = still();
+      stopPinShow();
+      pinStage = "done";
+      if (current) render();
+    };
+    const land = () => {
+      if (show.landed || !still()) return;
+      show.landed = true;
+      cancelAnimationFrame(show.frame);
+      clearTimeout(show.timer);
+      globe.setGuessPath(path, { pairs: true });
+      if (away) awayText.textContent = t("pin.away", { n: num(Math.round(away.value)), unit: away.unit });
+      card.classList.add("is-landed");
+      if (r.winner === me()) sounds.playGuess(); else if (r.winner) sounds.playError(); else sounds.playReveal("match", 1);
+      go.textContent = t("duel.seeScores");
+      show.timer = setTimeout(finish, PIN_LANDED_MS);
+    };
+    const go = button(t("duel.skip"), "duel-go", () => (show.landed ? finish() : land()));
+    show.go = go;
+    pinShow = show;
+    pinStage = "drawing";
+    globe.addMarker(target.lat, target.lon, COLORS.answer, t("duel.answer"), "✓", { pin: true });
+    globe.showAll([...pins.map(who => r[who].pin), target], 800);
+    if (!pins.length) { land(); return; }
+    show.timer = setTimeout(() => {
+      if (!still()) return;
+      const begin = performance.now();
+      sounds.playFlyTo();
+      const step = now => {
+        if (!still()) return;
+        const p = Math.min(1, (now - begin) / PIN_LINE_MS);
+        const eased = 1 - (1 - p) ** 3;
+        globe.setGuessPath(path, { upTo: eased, pairs: true });
+        if (away) awayText.textContent = t("pin.away", { n: num(Math.round(away.value * eased)), unit: away.unit });
+        if (p < 1) show.frame = requestAnimationFrame(step);
+        else land();
+      };
+      show.frame = requestAnimationFrame(step);
+    }, 850);
   }
   function renderReveal() {
     const s = state();
@@ -53094,6 +53290,7 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       revealPlayed = key;
       paintView = null;
       clearTimeout(pinTimer);
+      stopPinShow();
       pinStage = round.style === "pin" ? "pins" : null;
       drawReveal(round);
       if (pinStage) pinTimer = setTimeout(showPinPlace, PIN_PEEK_MS);
@@ -53114,10 +53311,14 @@ function createDuel({ globe, onExit, onSignIn, onMatchStart = () => {}, notice =
       fillPanel(head(roundKicker(), t("duel.pinPeek")), pinCols, button(t("duel.showPlace"), "duel-go", showPinPlace));
       return;
     }
-    if (pinStage === "place") {
-      pinStage = "done";
+    if (pinStage === "place") startPinShow(round);
+    if (pinStage === "drawing" && pinShow) {
+      fillPanel(head(roundKicker(), t("duel.pinPlace")), pinShow.card, pinShow.go);
+      return;
+    }
+    if (pinStage === "done" && pinShown !== revealPlayed) {
+      pinShown = revealPlayed;
       drawReveal(round);
-      if (r.winner === me()) sounds.playGuess(); else if (r.winner) sounds.playError();
     }
     // Everyone, best first in a Party (you first in a 1v1).
     const order = isParty() ? [...seats()].sort((x, y) => (r[y]?.points || 0) - (r[x]?.points || 0)) : [me(), them()];
