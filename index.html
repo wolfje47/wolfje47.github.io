@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.EXPEDITION_SITE = "game"; window.EXPEDITION_BUILD = "ae1fa81-mxrn93qr";</script>
+<script>window.EXPEDITION_SITE = "game"; window.EXPEDITION_BUILD = "1cd3dc7-mxt2vl4c";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -8814,6 +8814,53 @@ body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .ma
   .duel-stickers:not(.is-tray) .duel-sticker { width: auto; height: auto; aspect-ratio: 1; }
   .duel-stickers:not(.is-tray) .duel-sticker canvas { width: 72% !important; height: auto !important; }
 }
+
+/* ---------- Mystery Country and Pinpoint guesses as logbook lines (18 December 2026, option A
+   from mockups/guess-box) ----------
+   On the side notebook a guess is one ruled line: number, flag, name and its warm/cold as a
+   crooked ink stamp. Opened, the line is marked as with a highlighter and its facts are
+   written underneath as notes in two columns (✓ green, ✗ faded, arrows in ink). On a phone the
+   flags in the head are little stamps edged in their temperature, and the opened guess sits
+   on a paper slip under the head. */
+#gameView .side [data-temp] { --temp-ink: #2b6f9e; }
+#gameView .side [data-temp="temp-cool"] { --temp-ink: #3550b5; }
+#gameView .side [data-temp="temp-warm"] { --temp-ink: #9a6c00; }
+#gameView .side [data-temp="temp-hot"] { --temp-ink: #c0521a; }
+#gameView .side [data-temp="temp-very-hot"] { --temp-ink: #b8231f; }
+#gameView .side [data-temp="temp-correct"] { --temp-ink: #1f7a44; }
+#gameView .side .guess-row { min-height: 44px; margin: 0; padding: 0 4px !important; column-gap: 8px; row-gap: 0; border: 0; border-bottom: 1px dashed rgba(42, 34, 56, 0.28); border-radius: 0; background: none; color: var(--nb-ink); box-shadow: none; }
+#gameView .side .guess-row:hover, #gameView .side .guess-row.guess-highlighted { background: linear-gradient(transparent 9px, rgba(255, 212, 92, 0.28) 9px 35px, transparent 35px) 0 0 / 100% 44px no-repeat; }
+#gameView .side .guess-row.is-open { background: linear-gradient(transparent 8px, rgba(255, 212, 92, 0.6) 8px 36px, transparent 36px) 0 0 / 100% 44px no-repeat; }
+#gameView .side .guess-row > :not(.guess-facts) { align-self: start; margin-top: 11px; }
+#gameView .side .guess-row .guess-number { margin-top: 13px; color: var(--nb-faint); }
+#gameView .side .guess-row .guess-flag { width: 26px; height: 18px; margin-top: 13px; border: 2px solid var(--nb-ink); border-radius: 0; }
+#gameView .side .guess-row .guess-name { color: var(--nb-ink); font: 700 15px/22px var(--font-body); }
+#gameView .side .guess-row .temp-badge { min-width: 0; margin-top: 10px; padding: 4px 5px 3px; border: 2px solid var(--temp-ink); border-radius: 0; background: color-mix(in srgb, var(--temp-ink) 8%, transparent); color: var(--temp-ink); font-size: 8px; filter: none; transform: rotate(-2deg); }
+#gameView .side .guess-row:nth-child(even) .temp-badge { transform: rotate(1.5deg); }
+#gameView .side .guess-row .guess-toggle { margin-top: 11px; color: var(--nb-ink-soft); line-height: 22px; }
+#gameView .side .guess-row.is-open .guess-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; padding: 0 0 10px; }
+#gameView .side .guess-facts .fact { gap: 5px; padding: 0; border: 0; background: none; font: 500 13px/22px var(--font-body); white-space: normal; filter: none; }
+#gameView .side .guess-facts .fact b { font: 700 12px/22px var(--font-mono); }
+#gameView .side .guess-facts .fact-match { color: #1f7a44; }
+#gameView .side .guess-facts .fact-hint { color: #2a4f9a; }
+#gameView .side .guess-facts .fact-miss { color: var(--nb-faint); }
+#gameView .side .guess-facts .fact-miss::before { content: "✗"; font: 700 12px/22px var(--font-mono); }
+#gameView .side .guess-facts .fact-direction { color: var(--nb-ink); font-weight: 700; }
+@media (max-width: 760px) {
+  #gameView .side .guess-rail { gap: 6px; padding: 2px 2px 4px; }
+  #gameView .side .rail-chip { width: 34px; height: 26px; padding: 3px; border: 2px solid var(--temp-ink); border-radius: 0; background: color-mix(in srgb, var(--temp-ink) 12%, #efe6cc); transform: rotate(-3deg); }
+  #gameView .side .rail-chip:nth-child(3n + 2) { transform: rotate(2deg); }
+  #gameView .side .rail-chip:nth-child(3n) { transform: rotate(-1deg); }
+  #gameView .side .rail-chip.is-open { outline: 0; box-shadow: 0 0 0 2px var(--nb-ink); transform: rotate(0); }
+  #gameView .side .rail-flag { border: 1px solid var(--nb-ink); border-radius: 0; }
+  #gameView .side .rail-detail:not(.hidden) { margin: 2px 10px 4px; padding: 0 8px; border: 2px solid var(--nb-ink); background: #efe6cc; box-shadow: 3px 3px 0 var(--nb-ink); }
+  #gameView .side .rail-detail .guess-row { border-bottom: 0; }
+}
+/* What we know under them: the same inks, as outlined tags */
+#gameView .side .known-chips > .fact { padding: 0 6px; border: 2px solid currentColor; border-radius: 3px; background: none; font: 600 12px/18px var(--font-body); filter: none; }
+#gameView .side .known-chips > .fact-match { color: #1f7a44; }
+#gameView .side .known-chips > .fact-hint, #gameView .side .known-chips > .fact-direction { color: #2a4f9a; }
+#gameView .side .known-chips > .fact-miss { color: var(--nb-faint); border-style: dashed; }
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -45667,6 +45714,7 @@ function createGuessRow(guess, index, onHover = null) {
   row.className = "guess-row";
   row.dataset.guessIndex = String(index);
   row.style.setProperty("--temp", guess.color);
+  row.dataset.temp = guess.temperatureClass;
 
   const number = document.createElement("span");
   number.className = "guess-number";
@@ -58721,6 +58769,7 @@ function renderGuessRail(round, guesses) {
   rail.replaceChildren(...guesses.map((guess, index) => {
     const chip = Object.assign(document.createElement("button"), { type: "button", className: `rail-chip${guess.isCorrect ? " is-right" : ""}${railOpen[round] === guess.country.iso ? " is-open" : ""}`, title: `${countryName(guess.country)}: ${guess.temperature}` });
     chip.style.setProperty("--temp", guess.color);
+    chip.dataset.temp = guess.temperatureClass;
     chip.setAttribute("aria-label", chip.title);
     chip.append(createFlagImage(guess.country, "rail-flag"));
     chip.addEventListener("click", () => {
