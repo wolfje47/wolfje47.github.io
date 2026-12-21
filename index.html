@@ -43822,19 +43822,10 @@ __modules["streak.js"] = (() => {
 //   the missed one) it can be restored, if exactly one day was missed and the run before it
 //   was at least MIN_SHOWN days. A restored date counts as played.
 // - One free restore per calendar month (FREE_PER_MONTH). START OVER dismisses the offer.
-// - A Daily that went live late (GRACE_DATES) never breaks a streak: finished (any time) it
-//   counts, missed it is skipped like a date without a game. A restore spent on it is given back.
 
 const MIN_SHOWN = 2;
 const FREE_PER_MONTH = 1;
 const STORE_KEY = "daily-geography:streak:v1";
-
-// Daily days that were not playable for the whole of their own date (UTC), so missing them
-// was not the player's fault (21 December 2026, team request: "we can't have people losing
-// their streak because we didn't make days"). Add a date here whenever a Daily day goes live
-// after its date has started, and always when a past date gets a Daily day afterwards.
-// - 2026-12-08 (Sugar and Spice): online at 16:01 UTC that day (the calendar had ended on 7 December).
-const GRACE_DATES = new Set(["2026-12-08"]);
 
 const addDays = (key, n) => {
   const date = new Date(`${key}T00:00:00Z`);
@@ -43845,7 +43836,7 @@ const addDays = (key, n) => {
 // Which dates count: { played: Set, games: [dateKey…] ascending, up to today }.
 function streakInput(records, today) {
   const games = records.filter(day => !day.noGame && day.dateKey <= today).map(day => day.dateKey).sort();
-  const played = new Set(records.filter(day => day.completed && (!day.finishedOn || day.finishedOn === day.dateKey || GRACE_DATES.has(day.dateKey))).map(day => day.dateKey));
+  const played = new Set(records.filter(day => day.completed && (!day.finishedOn || day.finishedOn === day.dateKey)).map(day => day.dateKey));
   return { games: [...new Set(games)], played };
 }
 
@@ -43854,8 +43845,6 @@ function streakInput(records, today) {
 function getStreak({ games, played }, today, store = {}) {
   const restored = new Set((store.restored || []).map(entry => entry.date));
   const counts = key => played.has(key) || restored.has(key);
-  // A grace date that wasn't played is no game at all for this player.
-  games = games.filter(key => !GRACE_DATES.has(key) || counts(key));
   const todayIsGame = games.at(-1) === today;
   const doneToday = todayIsGame && counts(today);
   const past = todayIsGame && !doneToday ? games.slice(0, -1) : games;
@@ -43884,7 +43873,7 @@ function getStreak({ games, played }, today, store = {}) {
 // Free restores left this month.
 function restoresLeft(store, today) {
   const month = today.slice(0, 7);
-  return Math.max(0, FREE_PER_MONTH - (store.restored || []).filter(entry => entry.on?.slice(0, 7) === month && !GRACE_DATES.has(entry.date)).length);
+  return Math.max(0, FREE_PER_MONTH - (store.restored || []).filter(entry => entry.on?.slice(0, 7) === month).length);
 }
 
 // ---------------------------------------------------------------------------
@@ -43909,7 +43898,7 @@ function mergeStreakStores(a = {}, b = {}) {
   };
 }
 
-return { MIN_SHOWN, FREE_PER_MONTH, GRACE_DATES, streakInput, getStreak, restoresLeft, loadStreakStore, saveStreakStore, mergeStreakStores };
+return { MIN_SHOWN, FREE_PER_MONTH, streakInput, getStreak, restoresLeft, loadStreakStore, saveStreakStore, mergeStreakStores };
 })();
 
 // ---- screens.js
@@ -59416,8 +59405,21 @@ function renderTentTile() {
 // The day streak (streak.js, streak-view.js): the flame after your name and its restore.
 // ---------------------------------------------------------------------------
 let streakStore = loadStreakStore();
+// A one-time gift (21 December 2026, team request): 8 December only went live at 16:01 UTC
+// that day, so players who had finished 7 December but not 8 December on its date lost their
+// streak through no fault of their own. They get 8 December as a restore, once. `on: "gift"`
+// keeps it from using up the month's free restore. The streak rules themselves are unchanged.
+const GIFT_DATE = "2026-12-08", GIFT_AFTER = "2026-12-07";
+function giftLateDay(days) {
+  const onTime = day => day?.completed && (!day.finishedOn || day.finishedOn === day.dateKey);
+  const byDate = new Map(days.map(day => [day.dateKey, day]));
+  if (!onTime(byDate.get(GIFT_AFTER)) || onTime(byDate.get(GIFT_DATE))) return;
+  if (streakStore.restored.some(entry => entry.date === GIFT_DATE)) return;
+  storeStreak({ ...streakStore, restored: [...streakStore.restored, { date: GIFT_DATE, on: "gift" }].sort((a, b) => a.date.localeCompare(b.date)) });
+}
 function currentStreak(days) {
   if (!days) { try { days = archive.loadDays(); } catch { days = []; } }
+  giftLateDay(days);
   return getStreak(streakInput(days, today), today, streakStore);
 }
 function storeStreak(next) {
