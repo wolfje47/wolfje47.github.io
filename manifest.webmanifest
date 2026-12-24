@@ -1,6 +1,6 @@
 {
-  "name": "Expedition: Daily Geography Game",
-  "short_name": "Expedition",
+  "name": "Terratory.gg: Daily Geography Game",
+  "short_name": "Terratory.gg",
   "description": "The daily geography challenge.",
   "start_url": "./",
   "scope": "./",
