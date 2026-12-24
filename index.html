@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.GAME_SITE = "game"; window.GAME_BUILD = "9ce3d24-my1nx2tm";</script>
+<script>window.GAME_SITE = "game"; window.GAME_BUILD = "cc657a7-my24y19i";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -8991,6 +8991,46 @@ body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .ma
 :is(#scoreBurst, #roundInfo) .source-details { border: 2px dashed rgba(42, 34, 56, 0.35); border-radius: 0; background: var(--pr-paper); color: var(--nb-ink); }
 :is(#scoreBurst, #roundInfo) .source-details :is(p, b, li) { color: var(--nb-ink); }
 :is(#scoreBurst, #roundInfo) .source-details a { color: #2a4f9a; }
+
+/* ---------- Live invites as a notebook page (24 December 2026, team request) ----------
+   "Who do you want to play?" and "Sky wants a live duel!" (live-invite.js): a page in a
+   leather band like the friends book, a ruled line per person, Versus violet as the ink. */
+.live-invite-overlay .live-invite.modal {
+  --text: var(--nb-ink); --muted: var(--nb-ink-soft); --faint: var(--nb-faint); --accent: #a98be0;
+  display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: min(460px, 100%); max-width: none; max-height: min(720px, calc(100dvh - 32px));
+  padding: 26px 24px 22px; overflow: hidden; border: 10px solid var(--nb-leather); border-radius: 10px; outline: 2px dashed var(--nb-stitch); outline-offset: -7px;
+  background: repeating-linear-gradient(var(--nb-paper) 0 21px, var(--nb-line) 21px 22px); color: var(--nb-ink); box-shadow: 0 0 0 3px var(--nb-leather-d), 0 24px 60px rgba(0, 0, 0, 0.6);
+  backdrop-filter: none; -webkit-backdrop-filter: none; text-align: left;
+}
+.live-invite > * { flex: none; }
+.live-invite .modal-badge { align-self: flex-start; margin: 0; padding: 6px 8px 4px; border: 3px double #6a34b8; border-radius: 0; background: rgba(106, 52, 184, 0.08); color: #6a34b8; font: 9px/1.2 var(--font-display); letter-spacing: var(--ls-pixel); transform: rotate(-2deg); }
+.live-invite h2 { color: var(--nb-ink); font: 700 22px/1.25 var(--font-body); letter-spacing: normal; text-shadow: none; text-transform: none; }
+.live-invite p { color: var(--nb-ink-soft); font: 500 14px/1.45 var(--font-body); }
+.live-invite .live-invite-list { flex: 0 1 auto; display: block; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--nb-ink); background: var(--pr-paper); box-shadow: 3px 4px 0 rgba(42, 34, 56, 0.3); scrollbar-width: thin; scrollbar-color: rgba(42, 34, 56, 0.45) transparent; }
+.live-invite-list li + li { border-top: 1px solid rgba(42, 34, 56, 0.2); }
+.live-invite .live-invite-empty { padding: 14px; color: var(--nb-ink-soft); font: 500 14px/1.45 var(--font-body); }
+.live-invite .live-invite-person { grid-template-columns: 40px minmax(0, 1fr) auto 22px; gap: 12px; min-height: 52px; padding: 5px 12px; border: 0; border-radius: 0; background: none; color: var(--nb-ink); font: 600 16px var(--font-body); }
+.live-invite .live-invite-person:hover { background: rgba(255, 212, 92, 0.3); }
+.live-invite .live-invite-person:focus-visible { outline: 2px solid var(--nb-ink); outline-offset: -3px; }
+.live-invite .live-invite-person.is-picked { background: #ffd45c; }
+.live-invite-portrait { display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; overflow: hidden; border: 2px solid var(--nb-ink); border-radius: 50%; background: #a9c6d8; }
+.live-invite .live-invite-person small { color: var(--nb-ink-soft); font-size: 8px; }
+.live-invite .live-invite-tick { display: grid; place-items: center; box-sizing: border-box; width: 22px; height: 22px; border: 2px solid var(--nb-ink); border-radius: 2px; background: #f8f1dd; }
+.live-invite .live-invite-person.is-picked .live-invite-tick { border-color: var(--nb-ink); background: #f8f1dd; box-shadow: none; }
+/* The tick, in pen. */
+.live-invite-person.is-picked .live-invite-tick::after { content: ""; width: 6px; height: 12px; margin-top: -4px; border: solid #6a34b8; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.live-invite .live-invite-actions { flex-wrap: nowrap; gap: 12px; margin-top: 6px; padding: 0 4px 4px 0; }
+.live-invite .live-invite-actions .btn { flex: 0 0 auto; }
+.live-invite .live-invite-actions .btn:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-invite .live-invite-face { align-self: center; overflow: hidden; border: 2px solid var(--nb-ink); background: #a9c6d8; }
+#liveInvite .live-invite { width: min(400px, 100%); }
+#liveInvite .live-invite-actions { justify-content: center; }
+#liveInvite .live-invite :is(h2, p) { text-align: center; }
+#liveInvite .live-invite .modal-badge { align-self: center; }
+@media (max-width: 760px) {
+  .live-invite-overlay .live-invite.modal { padding: 20px 14px 14px; }
+  .live-invite .live-invite-actions .btn:last-child { flex: 1 1 auto; }
+}
 
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -49491,6 +49531,10 @@ async function openLivePicker({ preselect = [] } = {}) {
   const { back, card } = overlay("livePicker");
   card.append(element("span", "modal-badge", t("live.badge")), element("h2", "", t(inLobby ? "live.titleLobby" : "live.title")),
     element("p", "", inLobby ? t("live.textLobby", { n: max }) : t("live.text")));
+  // Whoever you came for (their ⚔ in Crew) first, so the tick is in view.
+  contacts = [...contacts].sort((a, b) => preselect.includes(b.user_id) - preselect.includes(a.user_id));
+  // FRIEND or CREW only says something when the list has both.
+  const mixed = new Set(contacts.map(contact => Boolean(contact.is_friend))).size > 1;
   const picked = new Set(preselect.filter(id => contacts.some(contact => contact.user_id === id)).slice(0, max));
   const go = button("btn btn-primary live-invite-go", "", () => send());
   const list = element("ul", "live-invite-list");
@@ -49504,8 +49548,10 @@ async function openLivePicker({ preselect = [] } = {}) {
       update();
     });
     choice.dataset.id = contact.user_id;
-    choice.append(createHeadshot(contact.look, 26, "live-invite-head"), element("span", "live-invite-name", contact.display_name),
-      element("small", "", t(contact.is_friend ? "live.friend" : "live.crew")), element("i", "live-invite-tick"));
+    const portrait = element("span", "live-invite-portrait");
+    portrait.appendChild(createHeadshot(contact.look, 32, "live-invite-head"));
+    choice.append(portrait, element("span", "live-invite-name", contact.display_name),
+      element("small", "", mixed ? t(contact.is_friend ? "live.friend" : "live.crew") : ""), element("i", "live-invite-tick"));
     row.appendChild(choice);
     list.appendChild(row);
   });
@@ -49514,10 +49560,17 @@ async function openLivePicker({ preselect = [] } = {}) {
   card.append(list, actions);
 
   function update() {
-    list.querySelectorAll(".live-invite-person").forEach(node => node.classList.toggle("is-picked", picked.has(node.dataset.id)));
+    list.querySelectorAll(".live-invite-person").forEach(node => {
+      const on = picked.has(node.dataset.id);
+      node.classList.toggle("is-picked", on);
+      node.setAttribute("aria-pressed", String(on));
+    });
     const n = picked.size;
     go.disabled = !n;
-    const first = contacts.find(contact => picked.has(contact.user_id))?.display_name || "";
+    // On the button a long name is its first word, cut if that's long too.
+    const full = contacts.find(contact => picked.has(contact.user_id))?.display_name || "";
+    const word = full.length > 14 ? full.split(" ")[0] : full;
+    const first = word.length > 14 ? `${word.slice(0, 13)}…` : word;
     go.textContent = !n ? t("live.pick", { n: max }) : inLobby ? t("live.inviteN", { n }) : n === 1 ? t("live.duelWith", { name: first }) : t("live.partyOf", { n: n + 1 });
     go.classList.toggle("px-mail", Boolean(n) && inLobby);
     go.classList.toggle("px-swords", n === 1 && !inLobby);
