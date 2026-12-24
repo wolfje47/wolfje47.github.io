@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.GAME_SITE = "game"; window.GAME_BUILD = "3ff7c5d-my1ma2um";</script>
+<script>window.GAME_SITE = "game"; window.GAME_BUILD = "a33b5e1-my1n34sr";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -44351,6 +44351,17 @@ async function initAuth(onChange) {
 
 const getUser = () => user;
 
+// The account as it is on the server now. The session in this browser keeps the copy from
+// when it was made, without what another device saved since (a restored streak, say).
+async function refreshUser() {
+  const supabase = await getClient();
+  if (!supabase || !user) return null;
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (data?.user?.id === user?.id) user = data.user;
+  return user;
+}
+
 // A name and picture to show, from whatever the provider shares.
 function getProfile(account = user) {
   const meta = account?.user_metadata || {};
@@ -44745,7 +44756,7 @@ async function getPlaytestFeedback() {
 }
 
 
-return { PROVIDERS, isConfigured, initAuth, getUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveCampOwned, saveCampDropped, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, getFriendBook, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
+return { PROVIDERS, isConfigured, initAuth, getUser, refreshUser, getProfile, hasChosenName, signIn, sendEmailLink, verifyEmailCode, takeAuthRedirectError, getAccountLanguage, saveLanguage, getAccountUnits, saveUnits, saveBase, saveCampPitched, saveTent, saveTentColor, saveCampOwned, saveCampDropped, saveStreak, saveTentLook, saveAtlasQuiet, signOut, pullDays, pushDay, getMyProfile, setDisplayName, addFriend, removeFriend, getFriends, getFriendBook, createGroup, setGroupKind, setGroupAdmin, addToGroup, leaveGroup, getGroups, createChallenge, getChallenge, setPublicTent, getCrewTents, getCrewPicks, sendNudge, takeNudges, setGroupWebhook, getGroupWebhook, testGroupPost, setPublicLook, joinGroup, renameGroup, newJoinCode, removeFromGroup, getGroupBoard, callDuel, watchDuel, getDuelHistory, findOpenDuel, sendReaction, getDayReactions, takeReactions, getLiveContacts, sendMatchInvites, takeMatchInvites, sendPlaytestFeedback, currentUser, isPlaytestTeam, getPlaytestFeedback };
 })();
 
 // ---- profanity.js
@@ -58400,7 +58411,7 @@ const { setJourneyLook } = __modules["journey-explorer.js"];
 const { getAccountUnits, getDuelHistory, saveUnits } = __modules["auth.js"];
 const { DUEL_ROUNDS, PARTY_MIN_START, matchIceberg, normalizeAnswer, rematchHost, rematchIn, rematchReady, rematchSeats, seatsOf, standings, countsAsMatch, playedToTheEnd } = __modules["duel-rules.js"];
 const { askForName } = __modules["name-prompt.js"];
-const { getAccountLanguage, getProfile, getUser, hasChosenName, initAuth, saveCampDropped, saveCampOwned, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
+const { getAccountLanguage, getProfile, getUser, hasChosenName, initAuth, saveCampDropped, saveCampOwned, saveStreak, isConfigured: isAuthConfigured, pullDays, pushDay, refreshUser, saveLanguage, sendEmailLink, sendPlaytestFeedback, signIn, signOut, takeAuthRedirectError, verifyEmailCode } = __modules["auth.js"];
 const { initPlaytest } = __modules["playtest.js"];
 const { initPlaytestDashboard } = __modules["playtest-dashboard.js"];
 const { ROUND_PICTURES } = __modules["round-pictures.js"];
@@ -64090,6 +64101,7 @@ const mainMenu = initializeMainMenu({
     isGameViewVisible = false;
     if (dateMovedOn()) return;
     showMenuGlobe();
+    backToPage();
     community?.refreshGlance();
     // Something earned for your camp comes first (a supply drop), then a new explorer rank's
     // tent (its own party); then the tent asks for a base.
@@ -64183,14 +64195,26 @@ function reloadActiveDay() {
 // the account, and where both have one, the further one wins. Days this browser holds for
 // another account are dropped first (they're safe in that account).
 const DROPS_SETTLED_KEY = "daily-geography:camp-drops-settled:v1";
-async function mergeAccountDays() {
+// Whether this browser has the days it should: a guest's are all here, an account's only once
+// they came in. Until then a missing day may just not have arrived, so no restore is offered.
+let daysKnown = false;
+// `again`: a later look at the account (keepDaysInSync), which leaves a running game alone.
+// Returns whether the account's days came in.
+async function mergeAccountDays({ again = false } = {}) {
   try {
     const me = getUser().id;
+    const stillMe = () => getUser()?.id === me;
     const owner = readDayOwner();
-    if (owner && owner !== me) clearLocalDays();
+    let pulled = Boolean(owner && owner !== me);
+    if (pulled) clearLocalDays();
     localStorage.setItem(DAY_OWNER_KEY, me);
-    const remote = new Map((await pullDays()).map(row => [row.date, row.state]));
-    let pulled = false;
+    // Restores made on another device come along with the days.
+    const [rows, account] = await Promise.all([pullDays(), refreshUser().catch(() => null)]);
+    // Signed out meanwhile, or a game started: not now.
+    if (!stillMe() || (again && isGameViewVisible)) return false;
+    const restores = JSON.stringify(streakStore);
+    if (account) syncStreak(account);
+    const remote = new Map(rows.map(row => [row.date, row.state]));
     remote.forEach((state, dateKey) => {
       const account = splitAccountDay(state);
       MODES.forEach(mode => {
@@ -64198,8 +64222,17 @@ async function mergeAccountDays() {
         if (getSaveProgress(account[mode], dateKey, mode) > getSaveProgress(readJson(key), dateKey, mode)) { localStorage.setItem(key, JSON.stringify(account[mode])); pulled = true; }
       });
     });
+    daysKnown = true;
+    // The menu was drawn before these days were here (24 December 2026, bug: the streak was
+    // missing until you reloaded the page).
+    if (pulled || JSON.stringify(streakStore) !== restores) {
+      reloadActiveDay();
+      renderProfileChip();
+      renderSidePanel();
+      renderHero();
+    }
     await pushDaysAhead(remote);
-    reloadActiveDay();
+    if (!stillMe()) return false;
     // Camp items those days earn were earned elsewhere (another device, or before this
     // browser): they are yours without a crate. Supply drops are for a day finished here
     // (9 December 2026, the team got 20 crates for things they already had). The first
@@ -64210,10 +64243,45 @@ async function mergeAccountDays() {
       absorbDrops();
       localStorage.setItem(DROPS_SETTLED_KEY, "1");
     }
+    return true;
   } catch (error) {
     console.warn("Couldn't load your days from your account.", error);
+    return false;
   }
 }
+
+// The account's days again without a reload: on coming back to the page (you may have played
+// on another device), when the connection returns, and a few times after a failed try (a phone
+// that just woke up often has no connection yet). One at a time, and only in the menu.
+const DAYS_FRESH_MS = 60 * 1000;
+const DAYS_RETRY_MS = [3000, 10000, 30000];
+let daysSyncedAt = 0, daysSyncing = null, daysRetryTimer = 0;
+function keepDaysInSync({ again = true, tries = 0 } = {}) {
+  clearTimeout(daysRetryTimer);
+  const me = getUser()?.id;
+  if (!me) return Promise.resolve(false);
+  if (daysSyncing?.me === me) return daysSyncing.done;
+  const done = mergeAccountDays({ again }).then(ok => {
+    if (daysSyncing?.done === done) daysSyncing = null;
+    if (getUser()?.id !== me) return false;
+    if (ok) {
+      daysSyncedAt = Date.now();
+      setTimeout(offerStreakRestore, 900);
+    } else if (!isGameViewVisible && tries < DAYS_RETRY_MS.length) {
+      daysRetryTimer = setTimeout(() => keepDaysInSync({ tries: tries + 1 }), DAYS_RETRY_MS[tries]);
+    }
+    return ok;
+  });
+  daysSyncing = { me, done };
+  return done;
+}
+function backToPage() {
+  if (document.hidden || !getUser() || isGameViewVisible || Date.now() - daysSyncedAt < DAYS_FRESH_MS) return;
+  keepDaysInSync();
+}
+document.addEventListener("visibilitychange", backToPage);
+window.addEventListener("focus", backToPage);
+window.addEventListener("online", backToPage);
 
 // Signing out: anything not in the account yet goes there first, then this browser
 // forgets the account's days, so whoever plays or signs in next starts fresh. If saving
@@ -64432,6 +64500,7 @@ function openStreakRestore(broken) {
 const STREAK_ASKED_KEY = "daily-geography:streak-asked:v1";
 function offerStreakRestore() {
   if (dateMovedOn()) return;
+  if (!daysKnown) return;
   const { broken } = currentStreak();
   // No free restore left this month: the offer can't help, so it doesn't open by itself
   // (the cracked flame still opens it on a tap, and says why).
@@ -64741,6 +64810,8 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
 renderAccount(null);
 initAuth(account => {
   setTimeout(() => community?.openPendingJoin(), 0);
+  daysKnown = !account;
+  daysSyncedAt = 0;
   // Signed in: the account's language wins; an account without one takes this browser's.
   if (account) {
     syncBase(account);
@@ -64758,13 +64829,17 @@ initAuth(account => {
   }
   if (!account) { setGuest(true); mergeOwned([]); mergeDropped([]); }
   renderAccount(account);
-  if (account) mergeAccountDays().then(() => setTimeout(offerBetaDrop, 3000));
+  if (account) keepDaysInSync({ again: false }).then(() => setTimeout(offerBetaDrop, 3000));
   // A name first (your sign-in name is private), then the first pitch.
   if (account && !hasChosenName(account)) offerNamePrompt(() => { if (shouldOfferFirstPitch(getUser())) offerFirstPitch(); });
   else if (account && shouldOfferFirstPitch(account)) offerFirstPitch();
   community?.onAccountChange(account);
   crewCard?.forget();
   if (account) duel?.signedIn();
+}).then(() => {
+  // No accounts at all (not set up, or unreachable): this browser's days are all there is.
+  if (!getUser()) daysKnown = true;
+  setTimeout(offerStreakRestore, 900);
 });
 
 // Phones: the globe sits in the gap between the top bar and the round's sheet, so it's
