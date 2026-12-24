@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.GAME_SITE = "game"; window.GAME_BUILD = "a33b5e1-my1n34sr";</script>
+<script>window.GAME_SITE = "game"; window.GAME_BUILD = "9ce3d24-my1nx2tm";</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Added to a phone's home screen it opens like an app: full screen, in the game's colours. -->
@@ -8862,6 +8862,136 @@ body:has(#communityModal .pcard-wrap, #crewSheet:not([hidden]), .fbook-wrap) .ma
 #gameView .side .known-chips > .fact-hint, #gameView .side .known-chips > .fact-direction { color: #2a4f9a; }
 #gameView .side .known-chips > .fact-miss { color: var(--nb-faint); border-style: dashed; }
 
+/* ---------- Highs & Lows' ranking as a stamp album (24 December 2026, the team's pick B
+   from mockups/ranking-page; stamp-album.js) ----------
+   A stamp is paper with holes round its edge (--hole apart, so its sides are a multiple of
+   that), a printed frame in its heat colour as ink, the flag, the name, and its rank and
+   figure as the value. Under the stamps the whole ranking as a printed register. */
+.stamp {
+  --hole: 8px; --stamp-ink: color-mix(in srgb, var(--heat, #a3243a) 55%, #2a1a12);
+  position: relative; flex: none; box-sizing: border-box; width: 88px; height: 112px; padding: calc(var(--hole) * 0.62);
+  background: radial-gradient(circle, transparent 0 calc(var(--hole) * 0.28), #f8f1dd calc(var(--hole) * 0.28 + 0.6px)) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole) var(--hole);
+  filter: drop-shadow(2px 3px 1px rgba(40, 20, 5, 0.4)); color: var(--nb-ink); text-align: center;
+}
+.stamp.is-big { width: 104px; height: 128px; }
+.stamp-face { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; padding: 5px 5px 3px; border: 2px solid var(--stamp-ink); background: #f8f1dd; box-shadow: inset 0 0 0 2px #f8f1dd, inset 0 0 0 3px color-mix(in srgb, var(--stamp-ink) 45%, transparent); }
+.stamp .stamp-flag { flex: none; display: block; width: 100%; height: 38px; margin: 0; border: 1px solid var(--nb-ink); border-radius: 0; box-shadow: none; object-fit: cover; }
+.stamp.is-big .stamp-flag { height: 50px; }
+.stamp-name { flex: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; min-height: 0; margin: auto 0; max-height: 36px; overflow: hidden; font: 700 11px/12px var(--font-body); flex: 0 1 auto; }
+.stamp.is-big .stamp-name { font-size: 12px; }
+.stamp-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 4px; color: var(--stamp-ink); font: 700 11px/14px var(--font-mono); white-space: nowrap; }
+.stamp-foot.is-long { flex-direction: column; align-items: center; gap: 0; font-size: 10px; line-height: 12px; }
+.stamp-foot.is-long + .stamp-name, .stamp-face:has(.stamp-foot.is-long) .stamp-name { -webkit-line-clamp: 2; max-height: 24px; }
+.stamp-rank { font: 8px/14px var(--font-display); font-style: normal; }
+.stamp-foot.is-long .stamp-rank { line-height: 11px; }
+.stamp-tag { position: absolute; z-index: 2; top: -7px; right: -5px; padding: 5px 6px 4px; border: 2px solid var(--nb-ink); background: #ffd45c; color: var(--nb-ink); font: 8px/1 var(--font-display); letter-spacing: var(--ls-pixel); }
+.stamp-postmark { position: absolute; z-index: 1; left: -10px; top: -12px; width: 62px; height: 62px; color: var(--nb-ink); opacity: 0.7; transform: rotate(-14deg); pointer-events: none; }
+.stamp-postmark svg { display: block; width: 100%; height: 100%; }
+.stamp-postmark text { font: 8px var(--font-display); }
+
+.stamp-album { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; container-type: inline-size; }
+.stamp-row { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 12px 8px 4px 10px; }
+.stamp-row > :nth-child(1) { transform: rotate(-2deg); }
+.stamp-row > :nth-child(2) { transform: rotate(1.5deg); }
+.stamp-row > :nth-child(3) { transform: rotate(-1deg); }
+.stamp-row > :nth-child(4) { transform: rotate(2.5deg); }
+/* No room for four: #3 is in the list. */
+@container (max-width: 420px) { .stamp-row.has-mine > :nth-child(3) { display: none; } }
+
+.stamp-register { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--nb-ink); background: var(--pr-paper); color: var(--nb-ink); box-shadow: 3px 4px 0 rgba(42, 34, 56, 0.3); }
+.register-head, .register-row { display: grid; align-items: center; column-gap: 10px; padding: 0 12px; }
+.register-head { flex: none; grid-template-columns: auto 1fr auto; column-gap: 24px; height: 26px; background: var(--nb-ink); color: var(--pr-paper); font: 8px/27px var(--font-display); letter-spacing: var(--ls-pixel); text-transform: uppercase; white-space: nowrap; }
+.register-list, .register-last { margin: 0; padding: 0; list-style: none; }
+.register-list { position: relative; flex: 1 1 auto; min-height: 0; max-height: 252px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(42, 34, 56, 0.45) transparent; }
+.register-last { flex: none; border-top: 2px solid var(--nb-ink); }
+.register-last:empty { display: none; }
+.register-row { grid-template-columns: 44px 30px minmax(0, 1fr) auto; height: 36px; border-bottom: 1px solid rgba(42, 34, 56, 0.18); font: 500 15px/20px var(--font-body); }
+.register-list .register-row:last-child, .register-last .register-row { border-bottom: 0; }
+.register-row .register-flag { width: 30px; height: 20px; border: 1px solid var(--nb-ink); border-radius: 0; box-shadow: none; object-fit: cover; }
+.register-rank { color: var(--nb-ink-soft); font: 700 13px var(--font-mono); }
+.register-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.register-value { font: 700 14px var(--font-mono); }
+.register-row.is-pick { background: #ffd45c; box-shadow: inset 0 2px var(--nb-ink), inset 0 -2px var(--nb-ink); font-weight: 700; }
+.register-row.is-pick .register-rank { color: var(--nb-ink); }
+
+/* Your rank as an ink stamp beside your pick. */
+/* (The printed flags drop the info card's picture shadow.) */
+.stamp-album.stamp-album .stamp-flag { border: 1px solid var(--nb-ink); box-shadow: none; }
+.stamp-album.stamp-album .register-flag { border: 1px solid var(--nb-ink); box-shadow: none; }
+#scoreBurst #scoreBurstAnswer:has(.burst-rank) .burst-answer-kicker { line-height: 1.5; }
+#scoreBurst #scoreBurstAnswer:has(.burst-rank) { position: relative; padding-right: 118px; }
+.burst-rank { position: absolute; top: 6px; right: 6px; min-width: 78px; padding: 9px 9px 6px; border: 4px double #a3243a; color: #a3243a; font: 14px/1.2 var(--font-display); letter-spacing: var(--ls-pixel); text-align: center; transform: rotate(-4deg); }
+.burst-rank small { display: block; margin-top: 3px; font: 8px/1.3 var(--font-display); }
+
+@media (min-width: 761px) {
+  /* The album takes the page under your pick: no facts row (the stamps say the same). */
+  #scoreBurst .is-paged.is-extreme .burst-page-answer .info-facts { display: none; }
+  #scoreBurst .is-paged.is-extreme .burst-page-answer .info-body:not(#_) { grid-row: 2 / 5; display: flex; flex-direction: column; gap: 4px; overflow: hidden; padding: 0 4px 5px 0; }
+  #scoreBurst .is-paged.is-extreme .info-body > :not(.stamp-album) { flex: none; }
+  #scoreBurst .is-paged.is-extreme .info-body .stamp-album { flex: 1 1 0; }
+  #scoreBurst .is-paged.is-extreme .register-list { max-height: none; }
+  /* Reading the source: it opens in place, and the page scrolls. */
+  #scoreBurst .is-paged.is-extreme .info-body:has(.source-toggle[aria-expanded="true"]):not(#_) { overflow-y: auto; }
+  #scoreBurst .is-paged.is-extreme .info-body:has(.source-toggle[aria-expanded="true"]) .stamp-album { flex: none; height: 320px; }
+}
+@media (min-width: 761px) and (min-height: 860px) {
+  @container (min-width: 520px) {
+    .stamp { --hole: 12px; width: 108px; height: 132px; }
+    .stamp.is-big { width: 132px; height: 156px; }
+    .stamp .stamp-flag { height: 46px; }
+    .stamp.is-big .stamp-flag { height: 66px; }
+    .stamp-name { font-size: 12px; line-height: 13px; max-height: 39px; }
+    .stamp.is-big .stamp-name { font-size: 14px; }
+    .stamp-foot { font-size: 12px; }
+    .stamp-postmark { left: -14px; top: -16px; width: 80px; height: 80px; }
+  }
+}
+@media (max-width: 760px) {
+  /* The list takes what the page has left, so its last row stays above NEXT; with the
+     source open the page scrolls. */
+  #scoreBurst .is-paged.is-extreme .burst-info:not(.hidden) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .score-burst-card.is-extreme .burst-info .info-body > .stamp-album { flex: 1 1 0; min-height: 270px; padding-bottom: 5px; }
+  #scoreBurst .is-extreme .register-list { max-height: none; }
+}
+
+/* The climb: the stamp of the country going by, and the number stamp rolling to your rank;
+   your points as an ink stamp when it lands. */
+.climb-card .climb-counter { align-items: center; justify-content: center; gap: 8px 22px; flex-wrap: nowrap; }
+.climb-card .climb-counter .stamp { transform: rotate(-3deg); }
+.climb-card #climbRank { display: flex; gap: 3px; padding: 5px; border-radius: 4px; background: var(--nb-ink); box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3); filter: none; }
+.climb-card #climbRank i { width: 30px; height: 40px; background: linear-gradient(#9d9477, #f8f1dd 32% 68%, #9d9477); color: var(--nb-ink); font: 18px/43px var(--font-display); font-style: normal; text-align: center; }
+.climb-card .climb-window { border: 2px solid var(--nb-ink); background: var(--pr-paper); -webkit-mask-image: none; mask-image: none; box-sizing: content-box; width: calc(100% - 4px); }
+.climb-card .climb-window::after { right: 0; left: 0; border-width: 2px 0; }
+.climb-card .climb-row { border-bottom: 1px solid rgba(42, 34, 56, 0.18); box-shadow: none; }
+.climb-card .climb-row-flag { height: 18px; border: 1px solid var(--nb-ink); border-radius: 0; }
+.climb-card .climb-row-value { color: var(--nb-ink); font-size: 14px; }
+.climb-card .climb-row.is-you, .climb-card .climb-window.is-free .climb-row.is-you { background: #ffd45c; outline: 0; box-shadow: inset 0 2px var(--nb-ink), inset 0 -2px var(--nb-ink); animation: none; }
+.climb-card .climb-points { box-sizing: border-box; padding: 9px 14px 6px; border: 4px double #a3243a; color: #a3243a; font: 22px/1.2 var(--font-display); text-align: center; transform: rotate(-3deg); }
+.climb-card .climb-result { gap: 8px; animation: none; }
+.climb-card .climb-result:not(.is-waiting) .climb-points { animation: ink-slam 0.28s steps(5) both; }
+@keyframes ink-slam { from { transform: rotate(-12deg) scale(2.1); opacity: 0; } }
+@media (min-width: 761px) {
+  /* It always fits the window; the map gives up what's missing (playExtremeClimb). */
+  .climb-card { max-height: calc(100dvh - 2rem); overflow: hidden; }
+  /* The line under the points is empty while the card is measured: its room is kept. */
+  .climb-card .climb-line { min-height: calc(2 * 1.35em); line-height: 1.35; }
+}
+@media (min-width: 761px) and (max-height: 940px) { .climb-card .climb-kicker { display: none; } }
+@media (max-width: 760px), (max-height: 700px) {
+  .climb-card .climb-points { padding: 7px 12px 4px; font-size: 18px; }
+  .climb-card .climb-result { gap: 5px; }
+}
+/* A short screen: the number stamp alone, so the list and CONTINUE keep their room. */
+@media (max-height: 760px) and (max-width: 760px), (max-height: 700px) {
+  .climb-card .climb-counter .stamp { display: none; }
+  .climb-card #climbRank i { width: 26px; height: 32px; font: 15px/35px var(--font-display); }
+}
+@media (prefers-reduced-motion: reduce) { .climb-card .climb-result:not(.is-waiting) .climb-points { animation: none; } }
+/* The source's details, opened: a note on the page, its links in ink. */
+:is(#scoreBurst, #roundInfo) .source-details { border: 2px dashed rgba(42, 34, 56, 0.35); border-radius: 0; background: var(--pr-paper); color: var(--nb-ink); }
+:is(#scoreBurst, #roundInfo) .source-details :is(p, b, li) { color: var(--nb-ink); }
+:is(#scoreBurst, #roundInfo) .source-details a { color: #2a4f9a; }
+
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10823,8 +10953,9 @@ const EN = {
   "climb.bestIn": "Best in {continent}!",
   "climb.jointBestIn": "Joint best in {continent}!",
   "climb.bestInOther": "Best in {continent}: {name} (#{rank}).",
-  "ladder.more": "⋮ {n} more",
-  "ladder.youRank": "YOU #{rank}",
+  "album.number": "NO.",
+  "album.country": "COUNTRY",
+  "album.value": "FIGURE",
 
   // Score card
   "burst.gotIt": "YOU GOT IT",
@@ -10838,8 +10969,8 @@ const EN = {
   "burst.painted": "YOU PAINTED {found} OF {total}",
   "burst.rightOrder": "THE RIGHT ORDER · {label}",
   "burst.spotOn": "SPOT ON · YOU FOUND THE {near}",
-  "burst.yourPick": "YOUR PICK · #{rank} OF {count}",
-  "burst.yourPickJoint": "YOUR PICK · JOINT #{rank} OF {count}",
+  "burst.yourPick": "YOUR PICK",
+  "burst.yourPickJoint": "YOUR PICK · JOINT",
   "burst.andMore": "{name} and {n} more",
 
   // Info cards
@@ -13216,8 +13347,9 @@ const NL = {
   "climb.bestIn": "Beste in {continent}!",
   "climb.jointBestIn": "Gedeeld beste in {continent}!",
   "climb.bestInOther": "Beste in {continent}: {name} (#{rank}).",
-  "ladder.more": "⋮ nog {n}",
-  "ladder.youRank": "JIJ #{rank}",
+  "album.number": "NR.",
+  "album.country": "LAND",
+  "album.value": "CIJFER",
 
   // Scorekaart
   "burst.gotIt": "GERADEN",
@@ -13231,8 +13363,8 @@ const NL = {
   "burst.painted": "JE KLEURDE {found} VAN {total}",
   "burst.rightOrder": "DE JUISTE VOLGORDE · {label}",
   "burst.spotOn": "RAAK · JE VOND DE {near}",
-  "burst.yourPick": "JOUW KEUZE · #{rank} VAN {count}",
-  "burst.yourPickJoint": "JOUW KEUZE · GEDEELD #{rank} VAN {count}",
+  "burst.yourPick": "JOUW KEUZE",
+  "burst.yourPickJoint": "JOUW KEUZE · GEDEELD",
   "burst.andMore": "{name} en nog {n}",
 
   // Infokaarten
@@ -57387,6 +57519,103 @@ function createWorldMap(canvas, colorOf, { view = null } = {}) {
 return { createWorldMap };
 })();
 
+// ---- stamp-album.js
+__modules["stamp-album.js"] = (() => {
+// Highs & Lows' ranking as a stamp album (24 December 2026, the team's pick B from
+// mockups/ranking-page): countries as postage stamps, the whole ranking as a printed list
+// under them, and the number stamp whose wheels roll to your rank in the climb. Only the
+// drawing; engine.js says what goes on them. CSS: the end of style.css.
+const { createFlagImage } = __modules["ui.js"];
+const { countryName } = __modules["i18n.js"];
+
+const el = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+// The flag big enough for a stamp (the lists use the small file).
+const sharpen = image => { image.src = image.src.replace("/w80/", "/w320/"); };
+
+// A stamp. `set({ country, rank, value, color })` changes what's on it (the climb flicks
+// through them), with the small flag the list already loaded; `sharp()` gets the big one.
+function createStamp(entry, { big = false, tag = "", postmark = "" } = {}) {
+  const stamp = el("div", `stamp${big ? " is-big" : ""}${tag ? " is-mine" : ""}`);
+  const face = el("div", "stamp-face"), name = el("b", "stamp-name"), foot = el("span", "stamp-foot");
+  const rank = el("i", "stamp-rank"), value = el("span", "stamp-value");
+  let flag = el("i", "stamp-flag");
+  foot.append(rank, value);
+  face.append(flag, name, foot);
+  stamp.append(face);
+  if (tag) stamp.append(el("span", "stamp-tag", tag));
+  if (postmark) stamp.append(createPostmark(postmark));
+  const set = next => {
+    const image = createFlagImage(next.country, "stamp-flag");
+    image.loading = "eager";
+    image.alt = "";
+    flag.replaceWith(image);
+    flag = image;
+    name.textContent = countryName(next.country);
+    rank.textContent = `#${next.rank}`;
+    value.textContent = next.value;
+    // Too wide for one line: the rank over the figure.
+    foot.classList.toggle("is-long", rank.textContent.length + next.value.length > 8);
+    stamp.style.setProperty("--heat", next.color);
+  };
+  set(entry);
+  return { element: stamp, set, sharp: () => sharpen(flag) };
+}
+
+// A round cancellation mark with a word along its top.
+let postmarks = 0;
+function createPostmark(word) {
+  const box = el("span", "stamp-postmark");
+  box.setAttribute("aria-hidden", "true");
+  const id = `postmark-${postmarks += 1}`;
+  box.innerHTML = `<svg viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="25"/><path id="${id}" d="M14 47a31 31 0 0 1 62 0" stroke="none"/><text fill="currentColor" stroke="none"><textPath href="#${id}" startOffset="50%" text-anchor="middle"></textPath></text><path d="M27 40h36M25 46h40M27 52h36"/></svg>`;
+  box.querySelector("textPath").textContent = word;
+  return box;
+}
+
+// The album: the top three and yours as stamps, and every country in a list opened at your
+// pick, with the last place always in view under it. `entries`: [{ country, rank, value,
+// color, mine }], best first; `words`: { you, near, number, country, value }.
+function createStampAlbum(entries, words) {
+  const album = el("div", "stamp-album");
+  const stamps = el("div", "stamp-row");
+  const mineAt = entries.findIndex(entry => entry.mine);
+  entries.slice(0, 3).forEach((entry, index) => stamps.append(createSharp(entry, { big: index === 0, tag: entry.mine ? words.you : "", postmark: index === 0 ? words.near : "" })));
+  if (mineAt > 2) {
+    stamps.append(createSharp(entries[mineAt], { tag: words.you }));
+    stamps.classList.add("has-mine");
+  }
+  const register = el("div", "stamp-register");
+  const head = el("div", "register-head");
+  head.append(el("span", "", words.number), el("span", "", words.country), el("span", "", words.value));
+  const list = el("ol", "register-list"), last = el("ol", "register-last");
+  entries.forEach((entry, index) => {
+    const row = el("li", `register-row${entry.mine ? " is-pick" : ""}`);
+    if (entry.mine) row.setAttribute("aria-current", "true");
+    row.append(el("span", "register-rank", `#${entry.rank}`), createFlagImage(entry.country, "register-flag"), el("span", "register-name", countryName(entry.country)), el("span", "register-value", entry.value));
+    (index && index === entries.length - 1 ? last : list).append(row);
+  });
+  register.append(head, list, last);
+  album.append(stamps, register);
+  return { element: album, list, pick: list.querySelector(".is-pick") };
+}
+function createSharp(entry, options) {
+  const stamp = createStamp(entry, options);
+  stamp.sharp();
+  return stamp.element;
+}
+
+// The number stamp's wheels: "#026".
+function setWheels(container, rank, digits) {
+  const text = `#${String(rank).padStart(digits, "0")}`;
+  while (container.children.length < text.length) container.append(el("i", ""));
+  while (container.children.length > text.length) container.lastChild.remove();
+  [...text].forEach((character, index) => { if (container.children[index].textContent !== character) container.children[index].textContent = character; });
+  container.setAttribute("aria-label", `#${rank}`);
+}
+
+return { createStamp, createStampAlbum, setWheels };
+})();
+
 // ---- photo-zoom.js
 __modules["photo-zoom.js"] = (() => {
 // A photo full screen, to zoom into (1 December 2026, playtest: "tapping on a photo should
@@ -58438,6 +58667,7 @@ const { shouldOfferFirstPitch, showFirstPitch } = __modules["first-pitch.js"];
 const { createWorldMap } = __modules["world-map.js"];
 const { createStreakBurst, createStreakChip, openRestore, restoreDeadline } = __modules["streak-view.js"];
 const { STREAK_TIERS, createStreakBadge, nextTier, tierFor } = __modules["streak-badges.js"];
+const { createStamp, createStampAlbum, setWheels } = __modules["stamp-album.js"];
 const { openStreakRoad } = __modules["streak-road.js"];
 const { closePillMenu, openPillMenu } = __modules["pill-menu.js"];
 const { getStreak, loadStreakStore, mergeStreakStores, restoresLeft, saveStreakStore, streakInput } = __modules["streak.js"];
@@ -59220,8 +59450,8 @@ function getRoundInfo(round) {
       };
     }
     case "extreme": {
-      // The pecking order: a bar from top to bottom with you on it, and the ladder around
-      // the top, your pick and the other end. No big flag: it read as your own pick.
+      // The ranking as a stamp album (createRankingAlbum). No big flag: it read as your own
+      // pick.
       const standings = getStandings(round.stat, round.find);
       const stat = standings.stat;
       const state = day.rounds[plan.indexOf(round)];
@@ -59234,11 +59464,7 @@ function getRoundInfo(round) {
         title: stat.name,
         text: `${lead} ${t("source.from", { source: stat.source, year: stat.year ? `, ${stat.year}` : "" })}`,
         textElement: () => createSourceLine(stat, `${lead} `),
-        extra: () => [
-          // Just you on the bar (its end label and the ladder mark #1).
-          renderPeckingBar(Object.assign(document.createElement("div"), { className: "pecking" }), standings, pick ? [{ rank: pick.heat, label: t("ladder.youRank", { rank: pick.rank }), kind: "pick" }] : []),
-          createLadder(standings, state?.pick, { full: true })
-        ],
+        extra: () => [createRankingAlbum(standings, state?.pick)],
         facts: [[near.charAt(0) + near.slice(1).toLowerCase(), countryName(winner)], [t("info.yourPick"), pick ? t("common.rankOf", { rank: pick.rank, count: standings.count }) : "–"], [above, pick ? t("common.countries", { n: pick.rank - 1 }) : "–"]],
         picture: null
       };
@@ -59415,7 +59641,7 @@ function renderBurstAnswer(round, result) {
     const pickCountry = getCountry(state.pick);
     const [near, farEnd] = extremeEnds(round.find);
     const pickEntry = standings.ranks[state.pick];
-    kicker = pick.perfect ? t("burst.spotOn", { near }) : t(pickEntry.tied > 1 ? "burst.yourPickJoint" : "burst.yourPick", { rank: pick.rank, count: standings.count });
+    kicker = pick.perfect ? t("burst.spotOn", { near }) : t(pickEntry.tied > 1 ? "burst.yourPickJoint" : "burst.yourPick");
     name = countryName(pickCountry);
     countryOverride = pickCountry;
     const off = pick.offBy === null || pick.perfect ? "" : ` · ${t("common.off", { n: Math.round(pick.offBy * 100) })}`;
@@ -59432,6 +59658,7 @@ function renderBurstAnswer(round, result) {
     ];
   }
   setText("scoreBurstAnswerKicker", kicker);
+  setBurstRank(round, result);
   setText("scoreBurstAnswerName", name);
   setText("scoreBurstAnswerNote", note);
   const shownCountry = countryOverride || country;
@@ -59440,6 +59667,16 @@ function renderBurstAnswer(round, result) {
   list.replaceChildren(...items);
   list.classList.toggle("hidden", !items.length);
   list.classList.toggle("is-order", round.type === "rank");
+}
+
+// Highs & Lows: your rank as an ink stamp beside your pick (24 December 2026).
+function setBurstRank(round, result) {
+  const box = document.getElementById("scoreBurstAnswer");
+  box.querySelector(".burst-rank")?.remove();
+  if (round.type !== "extreme" || !result.result) return;
+  const stamp = Object.assign(document.createElement("span"), { className: "burst-rank", textContent: `#${result.result.rank} ` });
+  stamp.append(Object.assign(document.createElement("small"), { textContent: t("climb.of", { count: getStandings(round.stat, round.find).count }) }));
+  box.append(stamp);
 }
 
 // The score card as two pages (18 November 2026, docs/design-standard-plan.md): the
@@ -59858,77 +60095,29 @@ function extremeEnds(find) {
   return find === "average" ? [t("find.average"), t("find.furthest")] : find === "highest" ? [t("find.highest"), t("find.lowest")] : [t("find.lowest"), t("find.highest")];
 }
 
-// The pecking order as one bar, hot (#1) to cold (last), with a pin per mark
-// ({ rank, label, kind: "stop" | "pick" | "answer" }), to show how far up or down it came.
-// Each end says what its colour means, with the figure there ("HIGHEST · $288,002").
-function renderPeckingBar(container, standings, marks) {
-  const [near, far] = extremeEnds(standings.find);
-  const { stat, sorted } = standings;
-  const end = (label, value, side) => {
-    const element = Object.assign(document.createElement("span"), { className: `pecking-end is-${side}` });
-    element.append(Object.assign(document.createElement("b"), { textContent: label }), Object.assign(document.createElement("small"), { textContent: value }));
-    return element;
-  };
-  const track = Object.assign(document.createElement("div"), { className: "pecking-track" });
-  marks.forEach(mark => track.appendChild(createPeckingPin(mark, standings.count)));
-  container.replaceChildren(
-    end(near, formatValue(stat, standings.find === "average" ? standings.target : sorted[0].value, { unit: false, find: standings.find }), "near"),
-    track,
-    end(far, formatValue(stat, sorted.at(-1).value, { unit: false, find: standings.find }), "far")
-  );
-  return container;
-}
-
-function createPeckingPin(mark, count) {
-  const pin = Object.assign(document.createElement("span"), { className: `pecking-pin is-${mark.kind}` });
-  movePeckingPin(pin, mark, count);
-  return pin;
-}
-
-function movePeckingPin(pin, { rank, label }, count) {
-  pin.style.setProperty("--at", `${count > 1 ? (rank - 1) / (count - 1) * 100 : 0}%`);
-  pin.textContent = label;
-}
-
-// The pecking order: every country, scrolling, opened at your pick ({ full: true }), or
-// just the top three, your pick with the countries either side of it and the other end,
-// with the gaps between them counted.
-function createLadder(standings, pickIso, { full = false } = {}) {
-  const { sorted, count, stat } = standings;
-  const pickIndex = sorted.findIndex(entry => entry.iso === pickIso);
-  const shown = full ? sorted.map((entry, index) => index)
-    : [...new Set([0, 1, 2, pickIndex - 1, pickIndex, pickIndex + 1, count - 1])].filter(index => index >= 0 && index < count).sort((a, b) => a - b);
-  const ladder = Object.assign(document.createElement("ol"), { className: `ladder${full ? " is-full" : ""}` });
-  let previous = -1;
-  shown.forEach(index => {
-    if (index > previous + 1) ladder.appendChild(Object.assign(document.createElement("li"), { className: "ladder-gap", textContent: t("ladder.more", { n: index - previous - 1 }) }));
-    previous = index;
-    const entry = sorted[index];
-    const country = getCountry(entry.iso);
-    const row = Object.assign(document.createElement("li"), { className: `ladder-row${entry.rank === 1 ? " is-answer" : ""}${entry.iso === pickIso ? " is-pick" : ""}` });
-    row.style.setProperty("--heat", heatColor(entry.heat, count));
-    row.append(
-      Object.assign(document.createElement("span"), { className: "ladder-rank", textContent: `#${entry.rank}` }),
-      createFlagImage(country, "ladder-flag"),
-      Object.assign(document.createElement("span"), { className: "ladder-name", textContent: countryName(country) }),
-      ...(entry.iso === pickIso ? [Object.assign(document.createElement("span"), { className: "ladder-you", textContent: t("common.you") })] : []),
-      Object.assign(document.createElement("span"), { className: "ladder-value", textContent: formatValue(stat, entry.value, { unit: false, find: standings.find }) })
-    );
-    ladder.appendChild(row);
+// The ranking after a Highs & Lows round (stamp-album.js): the top three and your pick as
+// stamps, and every country in a list that opens at your pick.
+const albumEntry = (standings, entry) => ({
+  country: getCountry(entry.iso),
+  rank: entry.rank,
+  value: formatValue(standings.stat, entry.value, { unit: false, find: standings.find }),
+  color: heatColor(entry.heat, standings.count)
+});
+function createRankingAlbum(standings, pickIso) {
+  const { sorted, stat, find } = standings;
+  const unit = stat.prefix ? "" : unitText(stat.unit || "");
+  const { element, list, pick } = createStampAlbum(sorted.map(entry => ({ ...albumEntry(standings, entry), mine: entry.iso === pickIso })), {
+    you: t("common.you"),
+    near: extremeEnds(find)[0],
+    number: t("album.number"),
+    country: t("album.country"),
+    // The unit heads the figures when it's short enough; the line above always says it.
+    value: unit && unit.length <= 22 ? unit : t("album.value")
   });
-  if (!full) return ladder;
-  // The full ranking: #1 and the last stay in view above and below the list that scrolls
-  // (separate lists, so nothing scrolls underneath them).
-  const rows = [...ladder.children];
-  const pinned = side => Object.assign(document.createElement("ol"), { className: `ladder is-pinned is-${side}` });
-  const top = pinned("top");
-  top.appendChild(rows[0]);
-  const bottom = pinned("bottom");
-  if (rows.length > 1) bottom.appendChild(rows.at(-1));
-  const wrap = Object.assign(document.createElement("div"), { className: "ladder-pinned" });
-  wrap.append(top, ladder, ...(rows.length > 1 ? [bottom] : []));
-  scrollToPick(ladder, ladder.querySelector(".is-pick"));
-  return wrap;
+  // Your pick in the middle; when it's the last place it's the row under the list, so the
+  // list opens at its end.
+  scrollToPick(list, pick || (pickIso ? list.lastElementChild : null));
+  return element;
 }
 
 // Scroll a list so your pick's row sits in its middle, once the list is on screen (it may
@@ -61338,9 +61527,16 @@ function playExtremeClimb(standings, pick, state, tour) {
   list.replaceChildren(...rows);
   const target = sorted.findIndex(entry => entry.iso === pick.iso);
   const start = count - 1;
+  // The stamp of the country going by, and the number stamp rolling to your rank.
+  const counter = overlay.querySelector(".climb-counter");
+  counter.querySelector(".stamp")?.remove();
+  const stamp = createStamp(albumEntry(standings, sorted[start]));
+  counter.prepend(stamp.element);
+  rankText.replaceChildren();
+  rankText.style.color = "";
   const showRank = index => {
-    rankText.textContent = `#${sorted[index].rank}`;
-    rankText.style.color = heatColor(sorted[index].heat, count);
+    setWheels(rankText, sorted[index].rank, String(count).length);
+    stamp.set(albumEntry(standings, sorted[index]));
   };
   showRank(start);
   overlay.classList.remove("hidden");
@@ -61407,6 +61603,7 @@ function playExtremeClimb(standings, pick, state, tour) {
       cancelAnimationFrame(frame);
       if (!keepScroll) place(target);
       showRank(target);
+      stamp.sharp();
       lightTo(target);
       map.setPick(pick.iso);
       // The countries above you, in a quick wave up to the top.
@@ -61437,6 +61634,8 @@ function playExtremeClimb(standings, pick, state, tour) {
           : t("climb.bestInOther", { continent: placeName(country.continent), name: countryName(getCountry(continentBest.iso)), rank: continentBest.rank })}`);
       const pointsText = document.getElementById("climbPoints");
       pointsText.textContent = "+0";
+      // As wide as the final number, so the ink stamp around it doesn't grow as it counts.
+      pointsText.style.minWidth = `calc(${points.toLocaleString(locale()).length + 1}ch + 38px)`;
       result.classList.remove("is-waiting");
       const countStart = performance.now() + 250;
       const countUp = now => {
